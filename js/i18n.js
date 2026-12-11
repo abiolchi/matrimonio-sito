@@ -52,6 +52,8 @@ window.TRANSLATIONS = {
     errClosed: "Le risposte sono chiuse. Se devi cambiare qualcosa, scrivici direttamente.",
     errNetwork: "Problema di connessione. Riprova tra poco.",
     demoNote: "Modalità di prova: le risposte restano solo in questo browser. Codici di prova:",
+    provaBanner: "Modalità di prova: niente viene inviato a Google.",
+    provaExit: "Esci dalla prova",
 
     /* RSVP – modulo */
     hello: "Ciao {names}!",
@@ -143,6 +145,8 @@ window.TRANSLATIONS = {
     errClosed: "Les réponses sont closes. Si vous devez changer quelque chose, écrivez-nous directement.",
     errNetwork: "Problème de connexion. Réessayez dans un instant.",
     demoNote: "Mode test : les réponses restent uniquement dans ce navigateur. Codes de test :",
+    provaBanner: "Mode test : rien n'est envoyé à Google.",
+    provaExit: "Quitter le mode test",
 
     hello: "Bonjour {names} !",
     helloSub: "Voici votre invitation personnelle.",
@@ -226,6 +230,8 @@ window.TRANSLATIONS = {
     errClosed: "Replies are now closed. If you need to change something, please write to us directly.",
     errNetwork: "Connection problem. Please try again shortly.",
     demoNote: "Test mode: answers stay in this browser only. Test codes:",
+    provaBanner: "Test mode: nothing is sent to Google.",
+    provaExit: "Leave test mode",
 
     hello: "Hi {names}!",
     helloSub: "Here is your personal invitation.",
