@@ -7,8 +7,17 @@ Sito del matrimonio di Max & Alice a Lerici (Golfo dei Poeti, Liguria).
 
 Leggi anche README.md e apps-script/GUIDA.md.
 
-## Stato attuale: pagina "Save the date"
-- `index.html` è per ora una save the date che raccoglie i contatti, **un modulo per invito** (singolo, coppia o famiglia): nomi, email, cellulare WhatsApp; facoltativi, raggruppati sotto «Se siete in coppia»: seconda email e secondo cellulare. Niente "aggiungi un'altra persona".
+## Stato attuale: pagina di benvenuto (fase RSVP)
+- `index.html` = benvenuto: solo «Alice & Max», la data 19 · 09 · 2027 e la casella del codice personale (niente luoghi né programma).
+  File suoi: `css/benvenuto.css`, `js/benvenuto-i18n.js` (`window.WELCOME_TRANSLATIONS`), `js/benvenuto.js`.
+  Codice controllato con `?action=lookup` (stesso dell'RSVP); se giusto → `sito-completo.html?code=…`. Anche `?code=…` nel link entra subito.
+  Il dispositivo ricorda il codice (`localStorage` `guestCode` = `{ code, names }`): «Bentornati, …» + Entra + «Non siete voi?». Endpoint vuoto = ogni codice passa (lo controlla poi il sito).
+  Tutti gli invitati sono invitati anche al civile.
+- Il repository è pubblico: ciò che sta in HTML/JS non è segreto. Info riservate solo dallo script, dopo il codice.
+- Prossimo passo: le pagine raggiungibili con il codice (area personale: programma, RSVP, info pratiche).
+
+## La vecchia save the date (`save-the-date.html`, senza link)
+- `save-the-date.html` era la save the date che raccoglie i contatti, **un modulo per invito** (singolo, coppia o famiglia): nomi, email, cellulare WhatsApp; facoltativi, raggruppati sotto «Se siete in coppia»: seconda email e secondo cellulare. Niente "aggiungi un'altra persona".
   Poi «Indirizzo di casa (facoltativo)», senza spiegazioni (Alice e Max non sanno ancora se lo useranno): via, scala/interno, CAP, città, paese (Europa + UK, nomi da `Intl.DisplayNames`, iniziale it → IT, fr → BE, en → GB).
   Tutto o niente: se uno dei campi è scritto servono via, CAP (formato per paese in `ZIP_FORMATS`; IE può mancare) e città. Payload `address: { street, street2, zip, city, country }` o `null`.
   I codici paese di `ZIP_FORMATS` (sito) e `COUNTRY_NAMES_IT` (Code.gs) devono coincidere: lo verifica il controllo.
@@ -16,8 +25,7 @@ Leggi anche README.md e apps-script/GUIDA.md.
   In alto una banda fissa (`.std-bar`, sticky) con «A & M» e le lingue. Per spostare il cursore su un campo usare `focusInView()` (lo porta a metà schermo): con `focus()` semplice Chrome lo lascia sotto la banda.
   Colonna sinistra: programma (domenica a Villa Marigola in grande, poi "Il giorno prima" con civile e aperitivo del sabato affiancati; niente orari precisi), poi la foto. Colonna destra: il modulo.
   File suoi: `css/save-the-date.css` (dopo `css/style.css`), `js/save-the-date-i18n.js` (`window.STD_TRANSLATIONS`), `js/save-the-date.js`, foto `assets/img/alice-max.jpg`.
-- Il sito completo è in `sito-completo.html` (nessun link dalla save the date). Rispetto all'originale sono cambiati solo l'acquerello di Villa Marigola (`villa-marigola-giardino.jpg`), il basilico al posto del limone tra i simboli SVG (come nella save the date) e il civile: sabato 18/9, mattina, Lerici / Tellaro (anche in `js/i18n.js` e nelle colonne/Riepilogo di `Code.gs`). Per il resto non modificarlo finché resta nascosto, salvo richiesta.
-- Per tornare al sito completo: `git mv index.html save-the-date.html` e `git mv sito-completo.html index.html` (vedi README).
+- Il sito completo è in `sito-completo.html` (ci si arriva dal benvenuto con il codice). Rispetto all'originale sono cambiati solo l'acquerello di Villa Marigola (`villa-marigola-giardino.jpg`), il basilico al posto del limone tra i simboli SVG (come nella save the date) e il civile: sabato 18/9, mattina, Lerici / Tellaro (anche in `js/i18n.js` e nelle colonne/Riepilogo di `Code.gs`). Per il resto non modificarlo finché resta nascosto, salvo richiesta.
 - Invio: POST `{ action: "contact", name, email, email2, phones: ["+32…"], lang, website, previousEmail? }` (previousEmail se l'email salvata sul dispositivo è cambiata) all'`endpoint` di `js/config.js`; endpoint vuoto = finto invio.
   Numeri: prefissi IT BE FR UK US PL NL CH (iniziale secondo la lingua della pagina: it → IT, fr → BE, en → UK), cifra nazionale tolta (0, o 1 per gli USA; in Italia lo 0 resta), salvati come `+32470123456`.
 - `Code.gs`: `doPost` manda `action === 'contact'` a `saveContact_`, che scrive nella scheda **Contatti** (sempre la prima; colonne "Codice invito" e "Note (private)" solo nostre), colonne Data | Nomi | Email | Email 2 | Cellulare (WhatsApp) | Cellulare 2 | Lingua | Codice invito | Note | Mail di conferma | Via e numero | Scala / interno | CAP | Città | Paese (K–O, `ADDRESS_COLUMN`); aggiorna la riga se l'email principale (o previousEmail) esiste già (Email 2 non conta per i doppioni); se trova la scheda vecchia senza Email 2 inserisce la colonna, max 150 invii ogni 10 minuti, riga nello Storico.
