@@ -62,6 +62,24 @@ nav a { text-decoration: none; }
 }
 .langs button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: var(--cream); }
 
+/* ---------- Area personale: banda fissa con A & M, lingue e menu delle sezioni ---------- */
+.site-bar {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(251, 247, 238, .95); /* --cream, appena trasparente */
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.site-bar .top { padding-top: 8px; padding-bottom: 0; flex-wrap: nowrap; }
+.site-nav {
+  display: flex; flex-wrap: nowrap; gap: 4px 24px; overflow-x: auto; scrollbar-width: none;
+  padding-top: 2px; padding-bottom: 2px;
+}
+.site-nav::-webkit-scrollbar { display: none; }
+.site-nav a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.site-nav a:hover { text-decoration: underline; }
+/* le sezioni si fermano sotto la banda quando si clicca il menu */
+main section[id] { scroll-margin-top: 112px; }
+
 /* ---------- Hero ----------
    ACQUERELLO DI LERICI: l'immagine è assets/img/lerici-golfo.jpg.
    Per cambiarla basta sostituire il file (stesso nome) o il percorso qui sotto.
@@ -121,6 +139,27 @@ nav a { text-decoration: none; }
 .facts dt::after { content: ":"; }
 .facts dd { margin: 0; }
 .map-link { font-size: 15px; font-weight: 500; align-self: flex-start; padding: 10px 0; }
+
+/* ---------- Il giorno prima (sabato) ---------- */
+.saturday { padding-top: 88px; padding-bottom: 40px; }
+.saturday h2, .info-section h2 { text-align: center; }
+.section-intro { max-width: 620px; margin: 12px auto 40px; text-align: center; }
+.cards-one { grid-template-columns: minmax(0, 760px); justify-content: center; }
+.card-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.card-wide img { height: 100%; aspect-ratio: auto; }
+.card-icon { background: var(--sand); display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; }
+.card-icon svg { width: 96px; height: 96px; color: var(--navy); }
+.card-note { margin: 4px 0 0; }
+.card-note.small { font-size: 14px; font-style: italic; color: var(--navy-soft); }
+
+/* ---------- Come arrivare, dove dormire, in zona ---------- */
+.info-section { padding-top: 88px; padding-bottom: 88px; display: flex; flex-direction: column; align-items: center; }
+.info-section .section-intro { margin-bottom: 8px; }
+.info-grid { width: 100%; margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.info { border: 1px solid var(--line); border-radius: 4px; padding: 24px 24px 28px; background: #fff; }
+.info h3 { font-style: italic; font-size: 28px; margin-bottom: 8px; }
+.soon { margin: 0; font-size: 15px; font-style: italic; color: var(--navy-soft); }
+.stay { background: var(--sand); }
 
 /* ---------- Viaggio ---------- */
 .travel {
@@ -279,6 +318,12 @@ footer p { margin: 0; }
 
 /* ---------- Telefono ---------- */
 @media (max-width: 560px) {
+  .card-wide { grid-template-columns: 1fr; }
+  .card-wide img { aspect-ratio: 4 / 3; }
+  .card-icon { aspect-ratio: 3 / 1; }
+  .card-icon svg { width: 72px; height: 72px; }
+  .site-nav { gap: 4px 18px; font-size: 14px; }
+  .saturday, .info-section { padding-top: 64px; padding-bottom: 56px; }
   h2 { font-size: 42px; }
   nav { gap: 16px; }
   .rsvp { padding: 56px 12px; }

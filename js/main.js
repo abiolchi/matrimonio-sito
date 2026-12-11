@@ -146,6 +146,11 @@
   }
 
   var isDemo = window.PROVA.active;
+  // codice ricordato su questo dispositivo (stessa chiave del benvenuto; in prova una chiave a parte)
+  var STORE_KEY = isDemo ? "guestCodeProva" : "guestCode";
+  function savedCode() {
+    try { var s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); return (s && s.code) || ""; } catch (e) { return ""; }
+  }
   var api = isDemo ? demoApi() : remoteApi(CFG.endpoint);
   if (api.warm) {
     api.warm();
@@ -266,7 +271,12 @@
     // Lingua dell'invito, se l'ospite non ne ha scelta una
     if (!langChosenByUser() && state.guest.lang && state.guest.lang !== current) setLang(state.guest.lang);
 
-    go("part1", $("hello"));
+    // il dispositivo si ricorda il codice (come il benvenuto)
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ code: res.guest.code, names: res.guest.names })); } catch (e) {}
+
+    // aprendo la pagina si resta in cima (le informazioni vengono prima); col pulsante si va all'RSVP
+    if (state.auto) { state.auto = false; go("part1", null, true); }
+    else go("part1", $("hello"));
   }
 
   /* ---------- Righe per persona ---------- */
@@ -411,7 +421,7 @@
 
   /* ---------- Navigazione tra i passi ---------- */
 
-  function go(step, focusEl) {
+  function go(step, focusEl, stay) {
     state.step = step;
     stepCode.hidden = step !== "code";
     form.hidden = step !== "part1" && step !== "part2";
@@ -419,7 +429,7 @@
     $("part2").hidden = step !== "part2";
     thanks.hidden = step !== "thanks";
     render();
-    panel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    if (!stay) panel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     if (focusEl) focusEl.focus({ preventScroll: true });
   }
 
@@ -432,14 +442,9 @@
   $("back-btn").addEventListener("click", function () { go("part1"); });
 
   $("not-me").addEventListener("click", function () {
-    state.guest = null;
-    codeInput.value = "";
-    if (history.replaceState && location.search.indexOf("code=") > -1) {
-      var p = new URLSearchParams(location.search);
-      p.delete("code");
-      history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "") + location.hash);
-    }
-    go("code", codeInput);
+    // un altro codice: il dispositivo dimentica questo e si torna al benvenuto
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    location.href = "index.html";
   });
 
   $("edit-btn").addEventListener("click", function () { go("part1", $("hello")); });
@@ -561,10 +566,14 @@
 
   setLang(initialLang());
 
-  // Link personale: …/?code=LIMONE-4K7
-  var urlCode = new URLSearchParams(location.search).get("code");
-  if (urlCode) {
-    codeInput.value = urlCode;
-    checkCode(urlCode);
+  // Area personale: ci si entra con il codice (?code=… dal benvenuto o dal link personale,
+  // oppure quello ricordato su questo dispositivo). Senza codice si torna al benvenuto.
+  var startCode = new URLSearchParams(location.search).get("code") || savedCode();
+  if (startCode) {
+    state.auto = true;
+    codeInput.value = startCode;
+    checkCode(startCode);
+  } else {
+    location.replace("index.html");
   }
 })();

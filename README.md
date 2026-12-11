@@ -21,7 +21,8 @@ index.html                 benvenuto: data + codice personale
 css/benvenuto.css          stile in più (si carica dopo css/style.css)
 js/benvenuto-i18n.js       testi del benvenuto nelle tre lingue
 js/benvenuto.js            cambio lingua + controllo del codice + memoria sul dispositivo
-sito-completo.html         il sito con programma, viaggio e RSVP (per ora lo si raggiunge col codice)
+sito-completo.html         l'area personale (solo con il codice): matrimonio, giorno prima, RSVP, come arrivare, dormire, in zona
+DA-COMPLETARE.md           la lista di informazioni da scrivere nell'area personale
 save-the-date.html         la vecchia save the date con il modulo contatti, senza link: non serve più
 ```
 
