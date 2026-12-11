@@ -110,14 +110,8 @@
     };
   }
 
-  // Gli stessi 4 invitati di prova creati nel Google Sheet da "Prepara il foglio"
-  var DEMO_GUESTS = [
-    { code: "LIMONE-4K7", names: ["Giulia", "Marco"], lang: "it", civil: true },
-    { code: "ONDA-9RT", names: ["Claire"], lang: "fr", civil: true },
-    { code: "VILLA-2G3", names: ["Alice"], lang: "en", civil: false},
-    { code: "VELA-3MX", names: ["Luca", "Sara", "Tommaso"], lang: "it", civil: true },
-    { code: "SOLE-8PW", names: ["Emma", "James"], lang: "en", civil: true }
-  ];
+  // invitati finti e interruttore della modalità di prova: js/prova.js (?prova=basilico)
+  var DEMO_GUESTS = window.PROVA.guests;
 
   function demoApi() {
     var memory = {};
@@ -151,7 +145,7 @@
     };
   }
 
-  var isDemo = !CFG.endpoint;
+  var isDemo = window.PROVA.active;
   var api = isDemo ? demoApi() : remoteApi(CFG.endpoint);
   if (api.warm) {
     api.warm();

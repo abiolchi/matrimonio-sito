@@ -272,6 +272,56 @@ def welcome_checks(browser):
 
 
 # =========================================================
+# 2c. Modalità di prova: ?prova=basilico (js/prova.js)
+# =========================================================
+
+def prova_checks(browser):
+    section("Modalità di prova (?prova=basilico)")
+    sent = []
+    context, page, errors = open_page(browser, "index.html", "it", sent=sent)
+    google = []
+    context.on("request", lambda r: "script.google.com" in r.url and google.append(r.url))
+    real = {"code": "ALICE-MAX", "names": ["Alice", "Max"]}
+    page.evaluate("v => localStorage.setItem('guestCode', JSON.stringify(v))", real)
+    base = (ROOT / "index.html").as_uri()
+
+    page.goto(base + "?prova=limone")
+    check(page.locator("#prova-bar").count() == 0, "una parola sbagliata (?prova=limone) non attiva la prova")
+
+    page.goto(base + "?prova=basilico")
+    page.wait_for_selector("#prova-bar")
+    page.wait_for_timeout(300)
+    google.clear()  # da qui in poi siamo in prova: nessuna richiesta a Google
+    sent.clear()
+    check(page.locator("#prova-bar").is_visible() and "niente viene inviato" in page.inner_text("#prova-bar"),
+          "?prova=basilico → fascia gialla «Modalità di prova»")
+    check(page.locator("#code-form").is_visible(), "in prova si vede la casella, non il codice vero ricordato")
+    check(page.locator("#demo-codes button").count() == 5, "in prova ci sono i 5 codici finti")
+    page.fill("#code", "ALICE-MAX")
+    page.click("#code-btn")
+    page.wait_for_selector("#code-error:not([hidden])")
+    check(True, "in prova un codice vero non funziona (solo quelli finti)")
+    page.click("#demo-codes button >> text=LIMONE-4K7")
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7"))
+    page.wait_for_selector("#rsvp-form:not([hidden])")
+    check(page.locator("#prova-bar").is_visible(), "la prova resta attiva nel sito, con la sua fascia")
+    page.locator('#part1 input[type="radio"]').first.check()
+    page.wait_for_timeout(200)
+    stored = page.evaluate("[localStorage.getItem('guestCode'), localStorage.getItem('guestCodeProva')]")
+    check(json.loads(stored[0]) == real and "LIMONE-4K7" in (stored[1] or ""),
+          "il codice vero ricordato non cambia (la prova ne usa uno suo)")
+    check(not google and not sent, "in prova non parte nessuna richiesta verso Google" +
+          (f" ({google[0][:80]})" if google else ""))
+    page.click("#prova-exit")
+    page.wait_for_url(re.compile(r"index\.html$"))
+    page.wait_for_selector("#back-box:not([hidden])")
+    check(page.locator("#prova-bar").count() == 0 and "Alice e Max" in page.inner_text("#back-title"),
+          "«Esci dalla prova» → sito normale, con il codice vero ricordato")
+    check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    context.close()
+
+
+# =========================================================
 # 3. Modulo della save the date
 # =========================================================
 
@@ -676,7 +726,7 @@ def main():
     run(static_checks)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for part in (translation_checks, page_checks, welcome_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, mail_checks):
+        for part in (translation_checks, page_checks, welcome_checks, prova_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, mail_checks):
             run(part, browser)
         browser.close()
 

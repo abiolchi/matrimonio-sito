@@ -45,7 +45,7 @@ Leggi anche README.md e apps-script/GUIDA.md.
 - RSVP personalizzato, senza Tally:
   - codice personale per invito (`LIMONE-4K7`), anche via link `?code=…`;
   - dati in Google Sheet + Apps Script (`apps-script/Code.gs`), con le schede Invitati, Risposte (una riga per persona, sostituite a ogni modifica), Storico e Riepilogo;
-  - `js/config.js` → `endpoint` vuoto = modalità di prova con 4 invitati finti (gli stessi di TEST_GUESTS in Code.gs).
+  - Modalità di prova (`js/prova.js`, caricato subito dopo `js/config.js`): `?prova=basilico` sul sito vero (sessionStorage, fascia gialla, «Esci dalla prova») oppure `endpoint` vuoto in locale. Invitati finti in `window.PROVA.guests` (gli stessi di TEST_GUESTS in Code.gs); nessuna richiesta a Google; in prova il benvenuto ricorda il codice in `guestCodeProva`, non in `guestCode`.
   - Il flusso ricalca il vecchio modulo Tally "RSVP - Wedding of Alice & Max" (id eq1dQ0):
     1. Parte 1 (domenica): sì/no per persona; sotto ogni persona compare un riquadro giallo (sunYes / sunNo "Perché?? 🤌🏼"). Niente messaggio libero.
     2. Parte 2 (civile): solo se l'invito ha "Invitati al civile = sì"; sotto ogni persona un messaggio secondo la sua combinazione domenica+civile (msgBoth / msgSundayOnly / msgMondayOnly / msgNone).
@@ -72,7 +72,7 @@ Leggi anche README.md e apps-script/GUIDA.md.
 ## Provare senza toccare il foglio vero
 Il Google Sheet vero contiene (o conterrà) i dati veri degli invitati: **mai** usarlo per le prove.
 1. **Sito** (testi, grafica, modulo): `tests/controlla_sito.py` con la rete Google finta, e a mano la modalità di prova
-   (`endpoint: ""` in `js/config.js`, **solo in locale, mai committato**). Per i controlli nel browser locale servire con
+   (`?prova=basilico` sul sito vero, oppure `endpoint: ""` in `js/config.js`, **solo in locale, mai committato**). Per i controlli nel browser locale servire con
    `python3 -m http.server` e, se cambi un JS, cambiare host (`localhost` ↔ `127.0.0.1`) o ricaricare senza cache: il browser tiene i JS vecchi.
 2. **Script** (`Code.gs`): la logica pura si prova fuori da Google (vedi `linkContacts_` e il foglio finto in `tests/controlla_sito.py`).
    Per il resto, Alice la prova su una **copia del foglio** con il suo deployment di prova; l'indirizzo di prova va in `js/config.js` solo in locale.

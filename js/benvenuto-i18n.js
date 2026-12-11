@@ -17,7 +17,9 @@ window.WELCOME_TRANSLATIONS = {
     backTitle: "Bentornati, {names}!",
     notYou: "Non siete voi? Usate un altro codice",
     and: "e",
-    demoNote: "Modalità di prova: qualsiasi codice porta al sito, che lo controlla da sé.",
+    demoNote: "Codici di prova:",
+    provaBanner: "Modalità di prova: niente viene inviato a Google.",
+    provaExit: "Esci dalla prova",
 
     errCodeEmpty: "Inserite il codice.",
     errCodeWrong: "Non troviamo questo codice. Controllate l'invito e riprovate.",
@@ -38,7 +40,9 @@ window.WELCOME_TRANSLATIONS = {
     backTitle: "Bon retour, {names} !",
     notYou: "Ce n'est pas vous ? Utilisez un autre code",
     and: "et",
-    demoNote: "Mode test : n'importe quel code mène au site, qui le vérifie lui-même.",
+    demoNote: "Codes de test :",
+    provaBanner: "Mode test : rien n'est envoyé à Google.",
+    provaExit: "Quitter le mode test",
 
     errCodeEmpty: "Saisissez le code.",
     errCodeWrong: "Nous ne trouvons pas ce code. Vérifiez votre invitation et réessayez.",
@@ -59,7 +63,9 @@ window.WELCOME_TRANSLATIONS = {
     backTitle: "Welcome back, {names}!",
     notYou: "Not you? Use another code",
     and: "and",
-    demoNote: "Test mode: any code leads to the site, which checks it itself.",
+    demoNote: "Test codes:",
+    provaBanner: "Test mode: nothing is sent to Google.",
+    provaExit: "Leave test mode",
 
     errCodeEmpty: "Please enter your code.",
     errCodeWrong: "We can't find this code. Please check your invitation and try again.",

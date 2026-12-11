@@ -14,7 +14,7 @@ Lo stile è "Limoni": crema, blu mare, accento giallo limone, font Cormorant Gar
 - Se è giusto si entra in `sito-completo.html?code=…`, che apre subito l'invito.
 - Il link personale `alicemaxlerici.it/?code=LIMONE-4K7` entra direttamente.
 - Il dispositivo si ricorda il codice (`localStorage`, chiave `guestCode`): tornando si vede «Bentornati, Giulia e Marco!» con «Entra», e «Non siete voi?» per usare un altro codice.
-- Con `endpoint: ""` (modalità di prova) qualsiasi codice porta al sito, che poi lo controlla con i suoi invitati finti.
+- In modalità di prova (vedi sotto) compaiono i codici finti da cliccare.
 
 ```
 index.html                 benvenuto: data + codice personale
@@ -63,7 +63,16 @@ Non serve nessun build. Per vedere il sito in locale basta aprire `index.html` (
 
 ## Modalità di prova
 
-Finché `js/config.js` ha `endpoint: ""`, la save the date finge di salvare i contatti (non li manda a nessuno) e il modulo RSVP usa 4 invitati finti, con le risposte che restano nel browser:
+**Sul sito vero, anche dal telefono:** aprite **`https://alicemaxlerici.it/?prova=basilico`**.
+- In basso compare una fascia gialla «Modalità di prova: niente viene inviato a Google».
+- Nel benvenuto ci sono i codici finti da cliccare; l'RSVP funziona, ma le risposte restano solo in quel browser. Nessuna richiesta parte verso lo script Google: il foglio vero non viene toccato e nessuna mail parte.
+- Resta attiva passando da una pagina all'altra; si spegne con «Esci dalla prova» o chiudendo la scheda.
+- Il codice vero ricordato sul dispositivo (per esempio quello di `Alice; Max`) non viene toccato.
+- Una parola diversa da `basilico` non fa niente. Il meccanismo sta in `js/prova.js`, con la lista degli invitati finti.
+
+**In locale:** finché `js/config.js` ha `endpoint: ""` (solo sul vostro computer, mai committato) il sito è sempre in modalità di prova, e la save the date finge di salvare i contatti.
+
+Gli invitati finti (gli stessi di `TEST_GUESTS` in `Code.gs`):
 
 | Codice | Invitati | Lingua | Civile |
 |---|---|---|---|
@@ -121,7 +130,7 @@ Nella stessa Pull Request GitHub scrive anche un **commento «Da ricordare per q
 
 Quando il Google Sheet contiene gli invitati veri, **non usatelo per le prove**:
 
-1. **Modifiche al sito** (testi, grafica, modulo): bastano il «Controllo del sito» e, a mano, la **modalità di prova**: in `js/config.js` mettete `endpoint: ""` **solo sul vostro computer** e aprite la pagina con doppio clic. Prima del commit rimettete l'indirizzo vero (se ve lo dimenticate, il controllo diventa rosso).
+1. **Modifiche al sito** (testi, grafica, modulo): bastano il «Controllo del sito» e, a mano, la **modalità di prova**: dopo il merge `alicemaxlerici.it/?prova=basilico`; prima del merge, in locale, `endpoint: ""` in `js/config.js` **solo sul vostro computer** (prima del commit rimettete l'indirizzo vero: se ve lo dimenticate, il controllo diventa rosso).
 2. **Modifiche allo script** (`Code.gs`): nel foglio vero **File → Crea una copia** (es. «Matrimonio – PROVE»); nella copia **Estensioni → Apps Script → Esegui il deployment → Nuovo deployment** (App web): è un indirizzo solo per le prove. Incollate lì il codice nuovo, mettete quell'indirizzo in `js/config.js` solo in locale e provate tutto. Quando funziona: codice nel foglio vero + **nuova versione** del deployment vero, e indirizzo vero di nuovo in `config.js`.
 3. **Prova finale sul foglio vero**: con il **vostro** invito (`Alice; Max` in Invitati), non con quello di un ospite.
 

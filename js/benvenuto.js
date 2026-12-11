@@ -18,7 +18,9 @@
   var LANGS = ["it", "fr", "en"];
   var DEFAULT_LANG = "it";
   var SITE = "sito-completo.html";
-  var STORE_KEY = "guestCode"; // { code, names: [] }
+  var PROVA = window.PROVA;
+  // { code, names: [] }; in prova un'altra chiave, così il codice vero ricordato resta com'è
+  var STORE_KEY = PROVA.active ? "guestCodeProva" : "guestCode";
   var current = DEFAULT_LANG;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -74,18 +76,20 @@
     };
   }
 
-  // senza indirizzo dello script ogni codice passa: lo controlla poi il sito, con i suoi invitati di prova
+  // modalità di prova (js/prova.js): gli invitati finti, nessuna richiesta a Google
+  function normalizeCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function demoApi() {
     return {
       lookup: function (code) {
+        var g = PROVA.guests.filter(function (x) { return normalizeCode(x.code) === normalizeCode(code); })[0];
         return new Promise(function (res) {
-          setTimeout(function () { res({ ok: true, guest: { code: code, names: [] } }); }, 300);
+          setTimeout(function () { res(g ? { ok: true, guest: g } : { ok: false, error: "not_found" }); }, 300);
         });
       }
     };
   }
 
-  var isDemo = !CFG.endpoint;
+  var isDemo = PROVA.active;
   var api = isDemo ? demoApi() : remoteApi(CFG.endpoint);
 
   /* ---------- Memoria su questo dispositivo ---------- */
@@ -197,7 +201,16 @@
      Avvio
      ========================================================= */
 
-  $("demo-note").hidden = !isDemo;
+  if (isDemo) {
+    PROVA.guests.forEach(function (g) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = g.code;
+      b.addEventListener("click", function () { $("code").value = g.code; checkCode(g.code); });
+      $("demo-codes").appendChild(b);
+    });
+    $("demo-note").hidden = false;
+  }
   if (api.warm) api.warm();
   setLang(initialLang());
 

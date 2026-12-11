@@ -66,7 +66,10 @@
           <button type="button" id="logout-btn" class="link-btn" data-i18n="notYou">Non siete voi? Usate un altro codice</button>
         </div>
 
-        <p id="demo-note" class="demo-note" data-i18n="demoNote" hidden>Modalità di prova: qualsiasi codice porta al sito, che lo controlla da sé.</p>
+        <div id="demo-note" class="demo-note" hidden>
+          <span data-i18n="demoNote">Codici di prova:</span>
+          <span id="demo-codes" class="demo-codes"></span>
+        </div>
       </div>
     </div>
   </section>
@@ -93,6 +96,7 @@
 </footer>
 
 <script src="js/config.js"></script>
+<script src="js/prova.js"></script>
 <script src="js/benvenuto-i18n.js"></script>
 <script src="js/benvenuto.js"></script>
 </body>
