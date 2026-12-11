@@ -8,8 +8,12 @@ node_modules/
 # Originali delle immagini (pesanti): nel sito si usano le versioni ottimizzate in assets/img/
 /Gemini_Generated_Image_*.jpg
 /italian hand.jpg
+/Baia_con_sposini.jpeg
 *.textClipping
 
 # Ambiente Python per lanciare i controlli in locale (tests/controlla_sito.py)
 .venv/
 __pycache__/
+
+# Lista degli invitati (dati personali): mai nel repository, che è pubblico
+/Invitati/

@@ -7,31 +7,26 @@ Lo stile è "Limoni": crema, blu mare, accento giallo limone, font Cormorant Gar
 - **Domenica 19/9:** cerimonia simbolica e ricevimento, Villa Marigola, dal pomeriggio fino a tarda notte
 
 
-## Per ora: pagina "Save the date"
+## Pagina di benvenuto (fase RSVP)
 
-Al momento `index.html` è una pagina **save the date** che raccoglie i contatti, un modulo per invito (singolo, coppia o famiglia): nomi, email, cellulare WhatsApp e, facoltativi, una seconda email e un secondo cellulare per l'altra persona della coppia, e l'indirizzo di casa. I contatti finiscono nella scheda **Contatti** del Google Sheet, e lo script manda subito una **mail di conferma** (dal Gmail di Alice, con Max in copia; dettagli in `apps-script/GUIDA.md`, «Mail di conferma»).
-Dopo l'invio i dati restano anche nel browser dell'ospite: tornando sulla pagina dallo stesso dispositivo vede cosa ha salvato e può correggerlo.
-Il sito completo (programma, viaggio, RSVP) è in `sito-completo.html`, uguale a prima salvo il civile spostato a sabato 18/9 e il nuovo acquerello di Villa Marigola: non ha link dalla nuova pagina, ma chi conosce l'indirizzo può ancora aprirlo.
+`index.html` è la porta d'ingresso: «Alice & Max», **solo la data** (19 · 09 · 2027) e una casella per il **codice personale**.
+- Il codice si controlla con lo script Google (stessa richiesta `lookup` dell'RSVP, con il blocco dopo troppi tentativi sbagliati).
+- Se è giusto si entra in `sito-completo.html?code=…`, che apre subito l'invito.
+- Il link personale `alicemaxlerici.it/?code=LIMONE-4K7` entra direttamente.
+- Il dispositivo si ricorda il codice (`localStorage`, chiave `guestCode`): tornando si vede «Bentornati, Giulia e Marco!» con «Entra», e «Non siete voi?» per usare un altro codice.
+- Con `endpoint: ""` (modalità di prova) qualsiasi codice porta al sito, che poi lo controlla con i suoi invitati finti.
 
 ```
-index.html                 save the date: hero, programma + foto, modulo contatti
-css/save-the-date.css      stile in più (si carica dopo css/style.css)
-js/save-the-date-i18n.js   testi della save the date nelle tre lingue
-js/save-the-date.js        cambio lingua + controllo dei numeri + invio
-assets/img/alice-max.jpg   la nostra foto (bianco e nero, 900×724)
-sito-completo.html         il sito completo, identico a prima
+index.html                 benvenuto: data + codice personale
+css/benvenuto.css          stile in più (si carica dopo css/style.css)
+js/benvenuto-i18n.js       testi del benvenuto nelle tre lingue
+js/benvenuto.js            cambio lingua + controllo del codice + memoria sul dispositivo
+sito-completo.html         il sito con programma, viaggio e RSVP (per ora lo si raggiunge col codice)
+save-the-date.html         la vecchia save the date con il modulo contatti, senza link: non serve più
 ```
 
-### Tornare al sito completo
-
-Quando è il momento di aprire l'RSVP:
-
-```bash
-git mv index.html save-the-date.html
-git mv sito-completo.html index.html
-```
-
-Poi commit e push. Non serve cambiare nient'altro: il sito completo è già aggiornato con il civile di sabato, e lo script Google gestisce sia l'RSVP sia i contatti.
+Attenzione: il repository è pubblico, quindi tutto quello che sta nei file HTML/JS si può leggere anche senza codice.
+Il codice nasconde i contenuti, non li protegge: le informazioni davvero riservate devono arrivare dallo script Google, solo a chi ha il codice giusto.
 
 ## Come funziona l'RSVP
 
@@ -48,8 +43,9 @@ Sito statico (GitHub Pages)  ──codice invito──▶  Google Apps Script  �
 ## Struttura
 
 ```
-index.html                 per ora la save the date (vedi sopra)
+index.html                 benvenuto: data + codice (vedi sopra)
 sito-completo.html         sito completo: hero, programma, viaggio, RSVP
+save-the-date.html         la vecchia save the date (modulo contatti)
 css/style.css              stile; colori e font in :root
 js/config.js               indirizzo dello script Google (vuoto = modalità di prova)
 js/i18n.js                 TUTTI i testi nelle tre lingue
@@ -63,7 +59,7 @@ tests/promemoria.py        promemoria «Da ricordare» scritto nelle Pull Reques
 .github/workflows/         la pipeline di GitHub Actions
 ```
 
-Non serve nessun build. Per vedere il sito in locale basta aprire `index.html` (la save the date) o `sito-completo.html` nel browser.
+Non serve nessun build. Per vedere il sito in locale basta aprire `index.html` (il benvenuto), `sito-completo.html` o `save-the-date.html` nel browser.
 
 ## Modalità di prova
 

@@ -1,0 +1,63 @@
+/* =========================================================
+   Pagina di benvenuto — si carica DOPO css/style.css e ne riusa
+   colori, font, pulsanti e campi. Qui solo quello che è nuovo.
+   ========================================================= */
+
+/* ---------- Banda fissa in alto (A & M + lingue) ---------- */
+.welcome-bar {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(251, 247, 238, .94); /* --cream, appena trasparente */
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.welcome-bar .top { padding-top: 10px; padding-bottom: 10px; flex-wrap: nowrap; }
+
+/* ---------- Acquerello, nomi, data e codice: tutto nella prima schermata ---------- */
+/* Acquerello della baia (gli sposi sulla terrazza in basso a destra sono solo un dettaglio):
+   stessa sfumatura verso il basso delle altre pagine (css/style.css, sezione Hero), appena più visibile.
+   Sul telefono l'inquadratura va sulle case colorate e sul castello (vedi in fondo). */
+.welcome::before {
+  background-image: url("../assets/img/baia-sposini.jpg");
+  background-position: 72% bottom;
+  opacity: .42;
+}
+.welcome .hero-inner {
+  min-height: calc(100vh - 70px); min-height: calc(100svh - 70px);
+  justify-content: center; gap: 16px; padding-top: 40px; padding-bottom: 64px;
+}
+.welcome-date {
+  font-family: var(--serif); font-weight: 500;
+  font-size: clamp(36px, 6vw, 56px); line-height: 1.1; letter-spacing: .06em;
+}
+
+.welcome-card {
+  width: 100%; max-width: 420px; margin-top: 24px;
+  background: rgba(255, 255, 255, .92); border: 1px solid var(--line); border-radius: 8px;
+  padding: 28px 28px 30px; text-align: left;
+}
+.welcome-card .help { margin: 0; font-size: 14px; line-height: 1.5; color: var(--navy-soft); font-style: italic; }
+.welcome-card .field .help { margin: -2px 0 2px; }
+#code { text-transform: uppercase; letter-spacing: .08em; }
+#code::placeholder { text-transform: none; letter-spacing: .08em; color: #9aa6b6; }
+.field input[aria-invalid="true"] { border-color: var(--error); }
+
+/* tornando dallo stesso dispositivo */
+.welcome-back { display: flex; flex-direction: column; align-items: stretch; gap: 16px; text-align: center; }
+.welcome-back h2 { font-style: italic; font-size: 36px; line-height: 1.15; overflow-wrap: anywhere; }
+.welcome-back h2:focus { outline: none; }
+.link-btn {
+  min-height: 44px; padding: 0 8px; align-self: center;
+  background: none; border: 0; color: var(--navy-soft); font: inherit; font-size: 14px;
+  text-decoration: underline; cursor: pointer;
+}
+.link-btn:hover { color: var(--navy); }
+
+.demo-note { margin: 16px 0 0; }
+
+/* ---------- Telefono ---------- */
+@media (max-width: 560px) {
+  .welcome .hero-inner { padding-left: 16px; padding-right: 16px; padding-top: 24px; }
+  .welcome .hero-inner > svg { width: 160px; height: auto; }
+  .welcome-card { padding: 22px 18px 24px; }
+  .welcome::before { background-position: 46% bottom; } /* le case colorate e il castello */
+}

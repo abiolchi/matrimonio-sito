@@ -22,7 +22,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = {
-    "save the date": ("index.html", "STD_TRANSLATIONS"),
+    "benvenuto": ("index.html", "WELCOME_TRANSLATIONS"),
+    "save the date": ("save-the-date.html", "STD_TRANSLATIONS"),
     "sito completo": ("sito-completo.html", "TRANSLATIONS"),
 }
 LANGS = ["it", "fr", "en"]
@@ -110,7 +111,8 @@ def translation_checks(browser):
     section("Traduzioni")
     page = browser.new_page()
     for name, (html, var, keys) in PAGES.items():
-        script = {"TRANSLATIONS": "js/i18n.js", "STD_TRANSLATIONS": "js/save-the-date-i18n.js"}[var]
+        script = {"TRANSLATIONS": "js/i18n.js", "STD_TRANSLATIONS": "js/save-the-date-i18n.js",
+                  "WELCOME_TRANSLATIONS": "js/benvenuto-i18n.js"}[var]
         page.set_content("<!doctype html><title>t</title>")
         page.add_script_tag(content=(ROOT / script).read_text(encoding="utf-8"))
         data = page.evaluate(f"window.{var}")
@@ -190,7 +192,7 @@ def page_checks(browser):
                 if size_name == "telefono":
                     wide = page.evaluate("document.documentElement.scrollWidth")
                     check(wide <= size[0], f"[{where}] niente scroll orizzontale (larghezza {wide}px)")
-                if html == "index.html":
+                if html == "save-the-date.html":
                     # la banda con le lingue resta in alto anche in fondo alla pagina, e si può cliccare
                     reachable = page.evaluate("""() => {
                         document.documentElement.style.scrollBehavior = 'auto';
@@ -202,6 +204,71 @@ def page_checks(browser):
                     check(reachable, f"[{where}] in fondo alla pagina le lingue sono ancora visibili in alto")
                 check(not errors, f"[{where}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
                 context.close()
+
+
+# =========================================================
+# 2b. Pagina di benvenuto: il codice personale
+# =========================================================
+
+def welcome_checks(browser):
+    section("Benvenuto: codice personale")
+    guest = {"code": "LIMONE-4K7", "names": ["Giulia", "<b>Marco</b>"], "lang": "it", "civil": True}
+    context, page, errors = open_page(browser, "index.html", "it", guest=guest)
+    visible = lambda sel: page.locator(sel).is_visible()
+
+    shown = page.evaluate("document.querySelector('main').innerText")
+    check("19 · 09 · 2027" in shown and "Villa" not in shown and "Lerici" not in shown,
+          "si vede solo la data (niente luoghi né programma)")
+    check(visible("#code-form") and not visible("#back-box"), "prima visita: c'è la casella del codice")
+    page.click("#code-btn")
+    check(visible("#code-error") and "codice" in page.inner_text("#code-error"), "codice vuoto → messaggio d'errore")
+
+    # codice sbagliato: lo script finto risponde senza invitato
+    page.route(re.compile(r"script\.google\.com.*action=lookup"), lambda r: r.fulfill(
+        status=200, content_type="application/json", body=json.dumps({"ok": False, "error": "notfound"})))
+    page.fill("#code", "PROVA-000")
+    page.click("#code-btn")
+    page.wait_for_selector("#code-error:not([hidden])")
+    check("Non troviamo" in page.inner_text("#code-error") and page.url.split("?")[0].endswith("index.html"),
+          "codice sbagliato → messaggio, si resta sulla pagina")
+    page.unroute(re.compile(r"script\.google\.com.*action=lookup"))
+    page.route(re.compile(r"script\.google\.com.*action=lookup"), lambda r: r.fulfill(
+        status=200, content_type="application/json", body=json.dumps({"ok": False, "error": "busy"})))
+    page.click("#code-btn")
+    page.wait_for_function("document.getElementById('code-error').textContent.includes('Troppi')")
+    check(True, "troppi tentativi → messaggio «Troppi tentativi»")
+    page.unroute(re.compile(r"script\.google\.com.*action=lookup"))
+
+    # codice giusto → si entra nel sito, che riconosce subito l'invito
+    page.fill("#code", "limone-4k7")
+    page.click("#code-btn")
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code="))
+    check("code=LIMONE-4K7" in page.url, "codice giusto → si entra nel sito con il codice")
+    page.wait_for_selector("#rsvp-form:not([hidden])")
+    check(True, "il sito apre subito l'RSVP dell'invito")
+    saved = page.evaluate("JSON.parse(localStorage.getItem('guestCode') || 'null')")
+    check(saved and saved.get("code") == "LIMONE-4K7", "il dispositivo si ricorda il codice")
+
+    # tornando: «Bentornati», niente casella
+    page.goto((ROOT / "index.html").as_uri() + "?lang=it")
+    page.wait_for_selector("#back-box:not([hidden])")
+    title = page.inner_text("#back-title")
+    check(not visible("#code-form") and "Giulia e <b>Marco</b>" in title,
+          "tornando: «Bentornati, Giulia e Marco!» (i nomi sono solo testo)")
+    check("code=LIMONE-4K7" in (page.get_attribute("#enter-link", "href") or ""), "tornando: «Entra» porta al sito con il codice")
+    page.click("#lang-fr" if page.locator("#lang-fr").count() else '.langs button[data-lang="fr"]')
+    check("Bon retour" in page.inner_text("#back-title") and " et " in page.inner_text("#back-title"), "tornando, in francese: «Bon retour, … et …»")
+    page.click("#logout-btn")
+    check(visible("#code-form") and not visible("#back-box") and page.evaluate("localStorage.getItem('guestCode')") is None
+          and page.evaluate("document.activeElement.id") == "code",
+          "«Non siete voi?» → il dispositivo dimentica il codice e torna la casella")
+
+    # link personale …/?code=…
+    page.goto((ROOT / "index.html").as_uri() + "?code=LIMONE-4K7&lang=en")
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7"))
+    check(True, "link personale ?code=… → si entra direttamente")
+    check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    context.close()
 
 
 # =========================================================
@@ -235,7 +302,7 @@ def under_bar(page, element_id):
 def form_checks(browser):
     section("Save the date: modulo contatti")
     sent = []
-    context, page, errors = open_page(browser, "index.html", "it", sent=sent)
+    context, page, errors = open_page(browser, "save-the-date.html", "it", sent=sent)
 
     page.click("#send-btn")
     check(page.evaluate("document.activeElement.id") == "name", "modulo vuoto: il cursore va sul primo campo")
@@ -609,7 +676,7 @@ def main():
     run(static_checks)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for part in (translation_checks, page_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, mail_checks):
+        for part in (translation_checks, page_checks, welcome_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, mail_checks):
             run(part, browser)
         browser.close()
 
