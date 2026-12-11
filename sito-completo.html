@@ -14,19 +14,25 @@
 </head>
 <body>
 
-<header class="wrap top">
-  <a class="mono" href="#top" aria-label="Alice &amp; Max">A &amp; M</a>
-  <nav aria-label="Menu">
-    <a href="#day" data-i18n="navDay">Programma</a>
-    <a href="#travel" data-i18n="navTravel">Viaggio e alloggio</a>
-    <a href="#rsvp" data-i18n="navRsvp">RSVP</a>
+<!-- banda fissa in alto: A & M, lingue e (sotto) il menu delle sezioni -->
+<div class="site-bar">
+  <header class="wrap top">
+    <a class="mono" href="#top" aria-label="Alice &amp; Max">A &amp; M</a>
     <div class="langs" role="group" aria-label="Lingua / Langue / Language">
       <button type="button" data-lang="it" aria-pressed="true">IT</button>
       <button type="button" data-lang="fr" aria-pressed="false">FR</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
     </div>
+  </header>
+  <nav class="wrap site-nav" aria-label="Menu">
+    <a href="#day" data-i18n="navWedding">Il matrimonio</a>
+    <a href="#saturday" data-i18n="navSaturday">Il giorno prima</a>
+    <a href="#rsvp" data-i18n="navRsvp">RSVP</a>
+    <a href="#travel" data-i18n="navTravel">Come arrivare</a>
+    <a href="#stay" data-i18n="navStay">Dove dormire</a>
+    <a href="#around" data-i18n="navAround">In zona</a>
   </nav>
-</header>
+</div>
 
 <main id="top">
 
@@ -48,43 +54,84 @@
     </div>
   </section>
 
-  <!-- ======================= PROGRAMMA ======================= -->
+  <!-- =========================================================
+       AREA PERSONALE (ci si arriva dal benvenuto, con il codice).
+       Scheletro: le parti "presto qui" / "in preparazione" sono da completare,
+       la lista di cosa scrivere è in DA-COMPLETARE.md.
+       ========================================================= -->
+
+  <!-- ======================= IL MATRIMONIO (domenica) ======================= -->
   <section id="day" class="day">
     <div class="wrap">
-      <h2 data-i18n="dayTitle">Programma</h2>
-      <div class="cards">
-        <article class="card">
+      <h2 data-i18n="weddingTitle">Il matrimonio</h2>
+      <div class="cards cards-one">
+        <article class="card card-wide">
           <img src="assets/img/villa-marigola-giardino.jpg" width="800" height="793" loading="lazy" alt="" data-i18n-alt="altVilla">
           <div class="card-body">
             <div class="card-day" data-i18n="ev1Day">Domenica 19 settembre 2027</div>
             <h3 class="title" data-i18n="ev1Title">Cerimonia simbolica e ricevimento</h3>
             <dl class="facts">
-              <div><dt data-i18n="labelTime">Orario</dt><dd>16:00 – 02:00</dd></div>
+              <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev1Time">dal pomeriggio fino a tarda notte</dd></div>
               <div><dt data-i18n="labelPlace">Luogo</dt><dd>Villa Marigola, Lerici</dd></div>
+              <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSoon">presto qui</dd></div>
             </dl>
             <a class="map-link" href="https://maps.app.goo.gl/RPm8QRS6ktQr2fqP8" target="_blank" rel="noopener" data-i18n="mapLink">Apri su Google Maps</a>
-          </div>
-        </article>
-        <article class="card">
-          <img src="assets/img/castello-lerici.jpg" width="800" height="796" loading="lazy" alt="" data-i18n-alt="altCastle">
-          <div class="card-body">
-            <div class="card-day" data-i18n="ev2Day">Sabato 18 settembre 2027</div>
-            <h3 class="title" data-i18n="ev2Title">Matrimonio civile</h3>
-            <dl class="facts">
-              <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev2Time">Mattina</dd></div>
-              <div><dt data-i18n="labelPlace">Luogo</dt><dd>Lerici / Tellaro</dd></div>
-            </dl>
           </div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- ======================= VIAGGIO ======================= -->
-  <section id="travel" class="wrap travel">
-    <h2 data-i18n="travelTitle">Viaggio e alloggio</h2>
-    <p data-i18n="travelBody">Stiamo preparando consigli su come arrivare a Lerici e dove dormire. Torna presto a trovarci.</p>
-    <div class="rule" aria-hidden="true"></div>
+  <!-- ======================= IL GIORNO PRIMA (sabato) ======================= -->
+  <section id="saturday" class="wrap saturday">
+    <h2 data-i18n="satTitle">Il giorno prima</h2>
+    <p class="section-intro" data-i18n="satIntro">Sabato 18 settembre, per chi arriva già il giorno prima, altri momenti di festa insieme.</p>
+    <div class="cards">
+      <article class="card">
+        <img src="assets/img/castello-lerici.jpg" width="800" height="796" loading="lazy" alt="" data-i18n-alt="altCastle">
+        <div class="card-body">
+          <div class="card-day" data-i18n="satMorning">Sabato 18 · mattina</div>
+          <h3 class="title" data-i18n="ev2Title">Matrimonio civile</h3>
+          <dl class="facts">
+            <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev2Time">12:30</dd></div>
+            <div><dt data-i18n="labelPlace">Luogo</dt><dd>Lerici</dd></div>
+            <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSoon">presto qui</dd></div>
+          </dl>
+          <p class="card-note" data-i18n="ev2After">Seguito da un rinfresco.</p>
+          <p class="card-note small" data-i18n="ev2Change">L'orario e il luogo potrebbero cambiare di poco (forse un'ora prima, forse a Tellaro): vi aggiorneremo qui.</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M33 8v36" fill="none"/><path d="M33 10l15 30H33z" fill="#FBF7EE"/><path d="M31 15L19 40h12z" fill="#E8B931"/><path d="M12 45h40l-6 7H18z" fill="currentColor"/><path d="M4 59c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none"/></g></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-day" data-i18n="satAfternoon">Sabato 18 · pomeriggio</div>
+          <h3 class="title" data-i18n="evBoatTitle">Giro in barca a Portovenere e Palmaria</h3>
+          <dl class="facts">
+            <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="evBoatTime">circa 14:30 – 18:30 (da confermare)</dd></div>
+            <div><dt data-i18n="labelDuration">Durata</dt><dd data-i18n="evBoatDuration">4 ore</dd></div>
+            <div><dt data-i18n="labelCost">Costo</dt><dd data-i18n="evBoatCost">80 € a persona</dd></div>
+            <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSoon">presto qui</dd></div>
+          </dl>
+          <p class="card-note" data-i18n="evBoatNote">Facoltativo: vi diremo presto come prenotare.</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 40a14 14 0 0 1 28 0z" fill="#E8B931"/><path d="M32 20v-7M20 27l-5-5M44 27l5-5M13 38H6M51 38h7" fill="none"/><path d="M4 47c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none"/><path d="M4 55c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none" opacity=".55"/></g></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-day" data-i18n="satEvening">Sabato 18 · sera</div>
+          <h3 class="title" data-i18n="evAperTitle">Apericena al tramonto</h3>
+          <dl class="facts">
+            <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="evAperTime">al tramonto</dd></div>
+            <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="evAperPlace">Lerici / San Terenzio (da definire)</dd></div>
+            <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSoon">presto qui</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
   </section>
 
   <!-- ======================= RSVP ======================= -->
@@ -236,6 +283,49 @@
       </div>
 
     </div>
+  </section>
+
+  <!-- ======================= COME ARRIVARE ======================= -->
+  <section id="travel" class="wrap info-section">
+    <h2 data-i18n="travelTitle">Come arrivare a Lerici e a Villa Marigola</h2>
+    <div class="info-grid">
+      <article class="info">
+        <h3 data-i18n="travelPlane">In aereo</h3>
+        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
+      </article>
+      <article class="info">
+        <h3 data-i18n="travelTrain">In treno</h3>
+        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
+      </article>
+      <article class="info">
+        <h3 data-i18n="travelCar">In auto</h3>
+        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
+      </article>
+      <article class="info">
+        <h3 data-i18n="travelParking">Parcheggiare a Lerici</h3>
+        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
+      </article>
+      <article class="info">
+        <h3 data-i18n="travelVilla">Da Lerici a Villa Marigola</h3>
+        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================= DOVE DORMIRE ======================= -->
+  <section id="stay" class="stay">
+    <div class="wrap info-section">
+      <h2 data-i18n="stayTitle">Dove dormire</h2>
+      <p class="section-intro" data-i18n="stayBody">Presto qui i nostri consigli e la mappa degli hotel vicini, da aprire con un clic.</p>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ======================= COSA FARE IN ZONA ======================= -->
+  <section id="around" class="wrap info-section">
+    <h2 data-i18n="aroundTitle">Cosa fare in zona</h2>
+    <p class="section-intro" data-i18n="aroundBody">Per chi resta qualche giorno in più: presto qui le nostre idee tra Lerici, Portovenere e le Cinque Terre.</p>
+    <div class="rule" aria-hidden="true"></div>
   </section>
 
 </main>

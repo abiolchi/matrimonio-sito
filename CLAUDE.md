@@ -14,7 +14,11 @@ Leggi anche README.md e apps-script/GUIDA.md.
   Il dispositivo ricorda il codice (`localStorage` `guestCode` = `{ code, names }`): «Bentornati, …» + Entra + «Non siete voi?». Endpoint vuoto = ogni codice passa (lo controlla poi il sito).
   Tutti gli invitati sono invitati anche al civile.
 - Il repository è pubblico: ciò che sta in HTML/JS non è segreto. Info riservate solo dallo script, dopo il codice.
-- Prossimo passo: le pagine raggiungibili con il codice (area personale: programma, RSVP, info pratiche).
+- **Area personale** = `sito-completo.html`, solo con il codice (`?code=…` o quello ricordato; senza codice → `index.html`).
+  Entrando si resta in cima (prima le informazioni); «Non sei tu?» dimentica il codice e torna al benvenuto.
+  Banda fissa `.site-bar` (A & M, lingue, menu che scorre di lato sul telefono). Sezioni in quest'ordine (`AREA_SECTIONS` nei controlli):
+  `#day` Il matrimonio (domenica) · `#saturday` Il giorno prima (civile 12:30 Lerici + rinfresco, barca Portovenere/Palmaria 80 € ~14:30–18:30, apericena al tramonto Lerici/San Terenzio) · `#rsvp` · `#travel` Come arrivare (aereo, treno, auto, parcheggi, Villa Marigola) · `#stay` Dove dormire (mappa hotel) · `#around` Cosa fare in zona.
+  È uno **scheletro**: «presto qui» / «In preparazione» da riempire; ogni evento ha la riga Dress code. Lista di cosa scrivere in `DA-COMPLETARE.md` (allergie → nell'RSVP, con Code.gs).
 
 ## La vecchia save the date (`save-the-date.html`, senza link)
 - `save-the-date.html` era la save the date che raccoglie i contatti, **un modulo per invito** (singolo, coppia o famiglia): nomi, email, cellulare WhatsApp; facoltativi, raggruppati sotto «Se siete in coppia»: seconda email e secondo cellulare. Niente "aggiungi un'altra persona".

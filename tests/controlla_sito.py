@@ -157,7 +157,11 @@ def fake_google(context, guest=None, sent=None):
     context.route(re.compile(r"^https?://"), handle)
 
 
-def open_page(browser, html, lang, size=(1280, 900), **fake):
+def open_page(browser, html, lang, size=(1280, 900), query="", **fake):
+    # l'area personale (sito-completo.html) si apre solo con un codice: senza, torna al benvenuto
+    if html == "sito-completo.html" and "code=" not in query:
+        query += "&code=" + (fake.get("guest") or {}).get("code", "LIMONE-4K7")
+        fake.setdefault("guest", {"code": "LIMONE-4K7", "names": ["Giulia", "Marco"], "lang": lang, "civil": True})
     context = browser.new_context(viewport={"width": size[0], "height": size[1]})
     context.set_default_timeout(10000)
     fake_google(context, **fake)
@@ -165,7 +169,7 @@ def open_page(browser, html, lang, size=(1280, 900), **fake):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: m.type == "error" and errors.append(m.text))
-    page.goto((ROOT / html).as_uri() + f"?lang={lang}")
+    page.goto((ROOT / html).as_uri() + f"?lang={lang}" + query)
     page.wait_for_load_state("load")
     return context, page, errors
 
@@ -268,6 +272,52 @@ def welcome_checks(browser):
     page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7"))
     check(True, "link personale ?code=… → si entra direttamente")
     check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    context.close()
+
+
+# =========================================================
+# 2b-bis. Area personale (sito-completo.html): solo con il codice
+# =========================================================
+
+AREA_SECTIONS = ["day", "saturday", "rsvp", "travel", "stay", "around"]
+
+
+def area_checks(browser):
+    section("Area personale")
+    context, page, errors = open_page(browser, "index.html", "it")
+    page.goto((ROOT / "sito-completo.html").as_uri() + "?lang=it")
+    page.wait_for_url(re.compile(r"index\.html$"))
+    check(True, "senza codice si torna al benvenuto")
+    context.close()
+
+    for size_name, size in SIZES.items():
+        context, page, errors = open_page(browser, "sito-completo.html", "it", size)
+        page.wait_for_selector("#part1:not([hidden])")
+        found = page.evaluate("ids => ids.filter(id => document.getElementById(id))", AREA_SECTIONS)
+        links = page.evaluate("() => [...document.querySelectorAll('.site-nav a')].map(a => a.getAttribute('href').slice(1))")
+        check(found == AREA_SECTIONS and links == AREA_SECTIONS,
+              f"[{size_name}] sezioni nell'ordine giusto, ognuna nel menu" + ("" if found == links == AREA_SECTIONS else f" ({found} / {links})"))
+        page.click('.site-nav a[href="#travel"]')
+        page.wait_for_timeout(900)
+        ok = page.evaluate("""() => {
+            const bar = document.querySelector('.site-bar').getBoundingClientRect();
+            const h = document.querySelector('#travel h2').getBoundingClientRect();
+            return h.top >= bar.bottom - 1 && h.top < window.innerHeight / 2;
+        }""")
+        check(ok, f"[{size_name}] il menu porta alla sezione, che non finisce sotto la banda")
+        check(page.locator(".site-bar").is_visible() and page.evaluate("document.querySelector('.site-bar').getBoundingClientRect().top") == 0,
+              f"[{size_name}] la banda con lingue e menu resta in alto")
+        check(not errors, f"[{size_name}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+        context.close()
+
+    # «Non sei tu?» → dimentica il codice e torna al benvenuto
+    context, page, errors = open_page(browser, "sito-completo.html", "it")
+    page.wait_for_selector("#part1:not([hidden])")
+    check(page.evaluate("localStorage.getItem('guestCode')") is not None, "entrando, il dispositivo si ricorda il codice")
+    page.click("#not-me")
+    page.wait_for_url(re.compile(r"index\.html$"))
+    check(page.evaluate("localStorage.getItem('guestCode')") is None and page.locator("#code-form").is_visible(),
+          "«Non sei tu?» → dimentica il codice e torna al benvenuto")
     context.close()
 
 
@@ -459,10 +509,9 @@ def rsvp_checks(browser):
     guest = {"code": "PROVA-1", "names": ["Giulia", "Marco"], "lang": "it", "civil": True}
     sent = []
     context, page, errors = open_page(browser, "sito-completo.html", "it", guest=guest, sent=sent)
-    page.fill("#code", "PROVA-1")
-    page.click("#code-btn")
     page.wait_for_selector("#part1:not([hidden])")
     check("Giulia" in page.inner_text("#hello"), "codice: saluta per nome")
+    check(page.evaluate("window.scrollY") == 0, "entrando con il codice si resta in cima (prima le informazioni)")
     page.check('input[name="sun-0"][value="yes"]', force=True)
     page.check('input[name="sun-1"][value="yes"]', force=True)
     page.click("#next-btn")
@@ -726,7 +775,7 @@ def main():
     run(static_checks)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for part in (translation_checks, page_checks, welcome_checks, prova_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, mail_checks):
+        for part in (translation_checks, page_checks, welcome_checks, area_checks, prova_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, mail_checks):
             run(part, browser)
         browser.close()
 
