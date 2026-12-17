@@ -3,26 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alice &amp; Max · 19.09.2027</title>
-  <meta name="description" content="Alice & Max · 19.09.2027">
+  <title>Alice &amp; Max · 19.09.2027 · Lerici</title>
+  <meta name="description" content="Alice & Max · 19 settembre 2027 · Lerici">
   <meta name="theme-color" content="#FBF7EE">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/benvenuto.css">
+  <link rel="stylesheet" href="css/save-the-date.css">
+  <link rel="stylesheet" href="css/attesa.css">
 </head>
 <body>
 
 <!-- =========================================================
-     BENVENUTO — la porta d'ingresso: solo la data e il codice personale.
-     Con un codice giusto si entra nel sito vero e proprio (per ora sito-completo.html).
-     Il dispositivo si ricorda il codice: tornando, basta "Entra".
+     AVVISO «SITO IN PREPARAZIONE» — la pagina principale per ora.
+     In alto l'avviso (codice personale e RSVP in arrivo a inizio anno),
+     sotto le informazioni essenziali della save the date e la foto, senza modulo.
+     Il benvenuto con il codice è pronto in benvenuto.html (per ora senza link).
      ========================================================= -->
 
-<!-- banda fissa in alto: le lingue restano a portata di mano -->
-<div class="welcome-bar">
+<!-- banda fissa in alto: le lingue restano a portata di mano anche scorrendo -->
+<div class="std-bar">
   <header class="wrap top">
     <span class="mono" aria-label="Alice &amp; Max">A &amp; M</span>
     <div class="langs" role="group" aria-label="Lingua / Langue / Language">
@@ -34,9 +36,26 @@
 </div>
 
 <main>
-  <!-- acquerello del golfo in trasparenza: css/style.css, sezione Hero -->
-  <section class="hero welcome">
+
+  <!-- ======================= HERO: avviso, poi nomi e data (acquerello: css/style.css) ======================= -->
+  <section class="hero std-hero">
     <div class="wrap hero-inner">
+      <div class="wait-notice" id="wait-notice" role="note">
+        <svg class="wait-icon" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M32 61C32 52 31 42 32 26" fill="none"/><path d="M31 48C26 54 12 54 5 44C9 33 25 35 31 48z" fill="#7FA06A"/><path d="M33 42C38 48 52 48 59 38C55 27 39 29 33 42z" fill="#7FA06A"/><path d="M32 30C25 31 17 25 17 17C25 14 31 21 32 30z" fill="#A3BD8A"/><path d="M32 28C39 29 47 23 47 15C39 12 33 19 32 28z" fill="#A3BD8A"/></g></svg>
+        <div>
+          <h2 data-i18n="waitTitle">Ancora un po' di pazienza…</h2>
+          <p data-i18n="waitText">Stiamo aggiornando il sito perché possiate inserire il vostro codice personale e compilare l'RSVP. Contiamo di averlo pronto a inizio anno nuovo!</p>
+          <!-- cuori di incoraggiamento: il totale (di tutti i visitatori) lo tiene lo script Google -->
+          <div class="hearts">
+            <button type="button" id="heart-btn" class="heart-btn">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.4 3.2 4.5 6.9 4.5c2.1 0 3.7 1.1 5.1 3 1.4-1.9 3-3 5.1-3 3.7 0 5.8 3.9 4.4 7.2C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>
+              <span data-i18n="heartBtn">Lasciateci un cuore di incoraggiamento</span>
+            </button>
+            <span id="heart-count" class="heart-count" aria-live="polite" hidden></span>
+          </div>
+        </div>
+      </div>
+
       <svg width="220" height="120" viewBox="0 0 220 120" aria-hidden="true">
         <path d="M50 80 A60 60 0 0 1 170 80" fill="#E8B931"/>
         <path d="M20 88 Q47 78 74 88 T128 88 T182 88 T236 88" fill="none" stroke="#1F3A5F" stroke-width="2"/>
@@ -44,34 +63,57 @@
         <path d="M20 112 Q47 102 74 112 T128 112 T182 112 T236 112" fill="none" stroke="#1F3A5F" stroke-width="2" opacity="0.5"/>
       </svg>
       <h1 class="names">Alice &amp; Max</h1>
-      <div class="welcome-date">19 · 09 · 2027</div>
+      <div class="kicker std-kicker" data-i18n="kicker">Save the date</div>
+      <div class="std-date">19 · 09 · 2027</div>
+      <div class="place" data-i18n="place">Lerici · Golfo dei Poeti</div>
+    </div>
+  </section>
 
-      <div class="welcome-card">
-        <!-- prima visita: il codice -->
-        <form id="code-form" class="stack" novalidate>
-          <div class="field">
-            <label for="code" data-i18n="codeLabel">Il vostro codice personale</label>
-            <p id="code-help" class="help" data-i18n="codeHelp">Lo trovate nell'invito che vi abbiamo mandato.</p>
-            <input id="code" name="code" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LIMONE-4K7" aria-describedby="code-help code-error">
-            <div id="code-error" class="error" role="alert" hidden></div>
-          </div>
-          <button class="btn btn-wide" type="submit" id="code-btn" data-i18n="enterBtn">Entra</button>
-          <p id="code-wait" class="wait" role="status" data-i18n="slowWait" hidden>Un attimo, ci vuole qualche secondo…</p>
-        </form>
-
-        <!-- visita successiva dallo stesso dispositivo: il codice è già noto -->
-        <div id="back-box" class="welcome-back" hidden>
-          <h2 id="back-title" tabindex="-1"></h2>
-          <a id="enter-link" class="btn btn-wide" href="sito-completo.html" data-i18n="enterBtn">Entra</a>
-          <button type="button" id="logout-btn" class="link-btn" data-i18n="notYou">Non siete voi? Usate un altro codice</button>
+  <!-- ======================= PROGRAMMA | FOTO ======================= -->
+  <section class="wrap std wait-info" aria-labelledby="events-title">
+    <div class="std-events">
+      <h2 id="events-title" data-i18n="eventsTitle">Programma</h2>
+      <article class="std-event">
+        <img src="assets/img/villa-marigola-giardino.jpg" width="800" height="793" alt="" data-i18n-alt="altVilla">
+        <div>
+          <div class="card-day" data-i18n="ev1Day">Domenica 19 settembre 2027</div>
+          <h3 data-i18n="ev1Title">Cerimonia simbolica e ricevimento</h3>
+          <dl class="facts">
+            <div><dt data-i18n="labelWhen">Quando</dt><dd data-i18n="ev1When">Dal pomeriggio fino a tarda notte</dd></div>
+            <div><dt data-i18n="labelPlace">Luogo</dt><dd>Villa Marigola, Lerici</dd></div>
+          </dl>
+          <a class="map-link" href="https://maps.app.goo.gl/RPm8QRS6ktQr2fqP8" target="_blank" rel="noopener" data-i18n="mapLink">Apri su Google Maps</a>
         </div>
+      </article>
 
-        <div id="demo-note" class="demo-note" hidden>
-          <span data-i18n="demoNote">Codici di prova:</span>
-          <span id="demo-codes" class="demo-codes"></span>
+      <p class="std-joy" data-i18n="joyText">Saremmo felicissimi di avervi con noi a festeggiare questo giorno, non vediamo l'ora!</p>
+
+      <!-- eventi collaterali, per chi è già in zona il giorno prima -->
+      <div class="std-before">
+        <div class="card-day" data-i18n="beforeDay">Sabato 18 settembre 2027 · Il giorno prima</div>
+        <p class="std-before-note" data-i18n="beforeNote">Per chi è già in zona: due momenti in più, prima della festa di domenica.</p>
+        <div class="std-before-events">
+          <article class="std-mini">
+            <h3 data-i18n="ev2Title">Matrimonio civile</h3>
+            <dl class="facts">
+              <div><dt data-i18n="labelWhen">Quando</dt><dd data-i18n="ev2When">Sabato 18, mattina</dd></div>
+              <div><dt data-i18n="labelPlace">Luogo</dt><dd>Lerici / Tellaro</dd></div>
+            </dl>
+          </article>
+          <article class="std-mini">
+            <h3 data-i18n="ev3Title">Aperitivo di benvenuto</h3>
+            <dl class="facts">
+              <div><dt data-i18n="labelWhen">Quando</dt><dd data-i18n="ev3When">Sabato 18, sera</dd></div>
+              <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="ev3Place">Da definire</dd></div>
+            </dl>
+          </article>
         </div>
       </div>
     </div>
+
+    <figure class="std-photo">
+      <img src="assets/img/alice-max.jpg" width="900" height="724" loading="lazy" alt="" data-i18n-alt="altPhoto">
+    </figure>
   </section>
 </main>
 
@@ -96,8 +138,7 @@
 </footer>
 
 <script src="js/config.js"></script>
-<script src="js/prova.js"></script>
-<script src="js/benvenuto-i18n.js"></script>
-<script src="js/benvenuto.js"></script>
+<script src="js/attesa-i18n.js"></script>
+<script src="js/attesa.js"></script>
 </body>
 </html>

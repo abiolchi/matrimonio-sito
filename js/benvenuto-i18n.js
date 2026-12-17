@@ -1,7 +1,7 @@
 /* =========================================================
-   TESTI DELLA PAGINA DI BENVENUTO (index.html) in italiano, francese e inglese.
+   TESTI DELLA PAGINA DI BENVENUTO (benvenuto.html) in italiano, francese e inglese.
 
-   - Ogni chiave corrisponde a un elemento con data-i18n="chiave" in index.html
+   - Ogni chiave corrisponde a un elemento con data-i18n="chiave" in benvenuto.html
      (oppure viene usata da js/benvenuto.js).
    - Una chiave nuova va aggiunta in TUTTE e tre le lingue.
    - {names} viene sostituito con i nomi dell'invito ("Giulia e Marco").

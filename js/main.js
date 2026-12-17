@@ -444,7 +444,7 @@
   $("not-me").addEventListener("click", function () {
     // un altro codice: il dispositivo dimentica questo e si torna al benvenuto
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-    location.href = "index.html";
+    location.href = "benvenuto.html";
   });
 
   $("edit-btn").addEventListener("click", function () { go("part1", $("hello")); });
@@ -574,6 +574,6 @@
     codeInput.value = startCode;
     checkCode(startCode);
   } else {
-    location.replace("index.html");
+    location.replace("benvenuto.html");
   }
 })();

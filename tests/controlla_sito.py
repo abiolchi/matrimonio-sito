@@ -22,7 +22,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = {
-    "benvenuto": ("index.html", "WELCOME_TRANSLATIONS"),
+    "avviso (pagina principale)": ("index.html", "WAIT_TRANSLATIONS"),
+    "benvenuto": ("benvenuto.html", "WELCOME_TRANSLATIONS"),
     "save the date": ("save-the-date.html", "STD_TRANSLATIONS"),
     "sito completo": ("sito-completo.html", "TRANSLATIONS"),
 }
@@ -112,7 +113,7 @@ def translation_checks(browser):
     page = browser.new_page()
     for name, (html, var, keys) in PAGES.items():
         script = {"TRANSLATIONS": "js/i18n.js", "STD_TRANSLATIONS": "js/save-the-date-i18n.js",
-                  "WELCOME_TRANSLATIONS": "js/benvenuto-i18n.js"}[var]
+                  "WELCOME_TRANSLATIONS": "js/benvenuto-i18n.js", "WAIT_TRANSLATIONS": "js/attesa-i18n.js"}[var]
         page.set_content("<!doctype html><title>t</title>")
         page.add_script_tag(content=(ROOT / script).read_text(encoding="utf-8"))
         data = page.evaluate(f"window.{var}")
@@ -144,9 +145,14 @@ def fake_google(context, guest=None, sent=None):
             return route.fulfill(status=200, body="", content_type="text/css")
         if "script.google.com" in url:
             if req.method == "POST":
+                data = json.loads(req.post_data or "{}")
                 if sent is not None:
-                    sent.append(json.loads(req.post_data or "{}"))
+                    sent.append(data)
                 body = {"ok": True, "updatedAt": "2027-01-01T10:00:00.000Z"}
+                if data.get("action") == "heart":
+                    body = {"ok": True, "hearts": 41 + int(data.get("count") or 0)}
+            elif "action=hearts" in url:
+                body = {"ok": True, "hearts": 41}
             elif "action=lookup" in url and guest:
                 body = {"ok": True, "guest": guest, "previous": None}
             else:
@@ -158,7 +164,7 @@ def fake_google(context, guest=None, sent=None):
 
 
 def open_page(browser, html, lang, size=(1280, 900), query="", **fake):
-    # l'area personale (sito-completo.html) si apre solo con un codice: senza, torna al benvenuto
+    # l'area personale (sito-completo.html) si apre solo con un codice: senza, torna al benvenuto (benvenuto.html)
     if html == "sito-completo.html" and "code=" not in query:
         query += "&code=" + (fake.get("guest") or {}).get("code", "LIMONE-4K7")
         fake.setdefault("guest", {"code": "LIMONE-4K7", "names": ["Giulia", "Marco"], "lang": lang, "civil": True})
@@ -196,7 +202,7 @@ def page_checks(browser):
                 if size_name == "telefono":
                     wide = page.evaluate("document.documentElement.scrollWidth")
                     check(wide <= size[0], f"[{where}] niente scroll orizzontale (larghezza {wide}px)")
-                if html == "save-the-date.html":
+                if html in ("save-the-date.html", "index.html"):
                     # la banda con le lingue resta in alto anche in fondo alla pagina, e si può cliccare
                     reachable = page.evaluate("""() => {
                         document.documentElement.style.scrollBehavior = 'auto';
@@ -211,13 +217,63 @@ def page_checks(browser):
 
 
 # =========================================================
-# 2b. Pagina di benvenuto: il codice personale
+# 2a. Pagina principale: l'avviso «sito in preparazione»
+# =========================================================
+
+def wait_checks(browser):
+    section("Pagina principale: avviso «sito in preparazione»")
+    for size_name, size in SIZES.items():
+        context, page, errors = open_page(browser, "index.html", "it", size)
+        top = page.evaluate("""() => {
+            const n = document.getElementById('wait-notice').getBoundingClientRect();
+            const h = document.querySelector('h1.names').getBoundingClientRect();
+            return n.top < h.top && n.bottom <= window.innerHeight;
+        }""")
+        check(page.locator("#wait-notice").is_visible() and "pazienza" in page.inner_text("#wait-notice") and top,
+              f"[{size_name}] in cima, prima dei nomi, l'avviso «Ancora un po' di pazienza…»")
+        shown = page.inner_text("main")
+        check(all(w in shown for w in ["19 · 09 · 2027", "Villa Marigola", "Matrimonio civile", "Aperitivo di benvenuto"]),
+              f"[{size_name}] sotto: data, programma di domenica e del sabato")
+        check(page.locator(".std-photo img").is_visible(), f"[{size_name}] c'è la foto di Alice e Max")
+        check(page.locator("form, input, textarea, select").count() == 0, f"[{size_name}] nessun modulo né casella")
+        check(not errors, f"[{size_name}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+        context.close()
+    context, page, errors = open_page(browser, "index.html", "en")
+    page.click('.langs button[data-lang="fr"]')
+    check("patience" in page.inner_text("#wait-notice") and page.get_attribute(".std-photo img", "alt").startswith("Alice et Max"),
+          "cambiando lingua cambiano avviso e testi alternativi delle immagini")
+    context.close()
+
+    # cuori di incoraggiamento: totale dallo script, clic ravvicinati in una sola richiesta
+    sent = []
+    context, page, errors = open_page(browser, "index.html", "it", sent=sent)
+    page.wait_for_selector("#heart-count:not([hidden])")
+    check(page.inner_text("#heart-count") == "41 cuori finora", "cuori: si vede il totale arrivato dallo script (41)")
+    for _ in range(3):
+        page.click("#heart-btn")
+    flying = page.locator(".flying-heart").count()
+    check(flying > 0 and page.inner_text("#heart-count") == "44 cuori finora",
+          f"cuori: a ogni clic volano dei cuoricini ({flying}) e il contatore sale subito")
+    page.wait_for_timeout(1300)
+    hearts = [x for x in sent if x.get("action") == "heart"]
+    check(hearts == [{"action": "heart", "count": 3}], "cuori: 3 clic ravvicinati → una sola richiesta allo script con count 3" +
+          ("" if len(hearts) == 1 else f" ({hearts})"))
+    page.wait_for_timeout(1500)
+    check(page.locator(".flying-heart").count() == 0, "cuori: i cuoricini spariscono dalla pagina dopo il volo")
+    page.click('.langs button[data-lang="en"]')
+    check(page.inner_text("#heart-count") == "44 hearts so far", "cuori: il contatore cambia lingua")
+    check(not errors, "cuori: nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    context.close()
+
+
+# =========================================================
+# 2b. Pagina di benvenuto (benvenuto.html, per ora senza link): il codice personale
 # =========================================================
 
 def welcome_checks(browser):
     section("Benvenuto: codice personale")
     guest = {"code": "LIMONE-4K7", "names": ["Giulia", "<b>Marco</b>"], "lang": "it", "civil": True}
-    context, page, errors = open_page(browser, "index.html", "it", guest=guest)
+    context, page, errors = open_page(browser, "benvenuto.html", "it", guest=guest)
     visible = lambda sel: page.locator(sel).is_visible()
 
     shown = page.evaluate("document.querySelector('main').innerText")
@@ -233,7 +289,7 @@ def welcome_checks(browser):
     page.fill("#code", "PROVA-000")
     page.click("#code-btn")
     page.wait_for_selector("#code-error:not([hidden])")
-    check("Non troviamo" in page.inner_text("#code-error") and page.url.split("?")[0].endswith("index.html"),
+    check("Non troviamo" in page.inner_text("#code-error") and page.url.split("?")[0].endswith("benvenuto.html"),
           "codice sbagliato → messaggio, si resta sulla pagina")
     page.unroute(re.compile(r"script\.google\.com.*action=lookup"))
     page.route(re.compile(r"script\.google\.com.*action=lookup"), lambda r: r.fulfill(
@@ -254,7 +310,7 @@ def welcome_checks(browser):
     check(saved and saved.get("code") == "LIMONE-4K7", "il dispositivo si ricorda il codice")
 
     # tornando: «Bentornati», niente casella
-    page.goto((ROOT / "index.html").as_uri() + "?lang=it")
+    page.goto((ROOT / "benvenuto.html").as_uri() + "?lang=it")
     page.wait_for_selector("#back-box:not([hidden])")
     title = page.inner_text("#back-title")
     check(not visible("#code-form") and "Giulia e <b>Marco</b>" in title,
@@ -268,7 +324,7 @@ def welcome_checks(browser):
           "«Non siete voi?» → il dispositivo dimentica il codice e torna la casella")
 
     # link personale …/?code=…
-    page.goto((ROOT / "index.html").as_uri() + "?code=LIMONE-4K7&lang=en")
+    page.goto((ROOT / "benvenuto.html").as_uri() + "?code=LIMONE-4K7&lang=en")
     page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7"))
     check(True, "link personale ?code=… → si entra direttamente")
     check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
@@ -284,9 +340,9 @@ AREA_SECTIONS = ["day", "saturday", "rsvp", "travel", "stay", "around"]
 
 def area_checks(browser):
     section("Area personale")
-    context, page, errors = open_page(browser, "index.html", "it")
+    context, page, errors = open_page(browser, "benvenuto.html", "it")
     page.goto((ROOT / "sito-completo.html").as_uri() + "?lang=it")
-    page.wait_for_url(re.compile(r"index\.html$"))
+    page.wait_for_url(re.compile(r"benvenuto\.html$"))
     check(True, "senza codice si torna al benvenuto")
     context.close()
 
@@ -315,7 +371,7 @@ def area_checks(browser):
     page.wait_for_selector("#part1:not([hidden])")
     check(page.evaluate("localStorage.getItem('guestCode')") is not None, "entrando, il dispositivo si ricorda il codice")
     page.click("#not-me")
-    page.wait_for_url(re.compile(r"index\.html$"))
+    page.wait_for_url(re.compile(r"benvenuto\.html$"))
     check(page.evaluate("localStorage.getItem('guestCode')") is None and page.locator("#code-form").is_visible(),
           "«Non sei tu?» → dimentica il codice e torna al benvenuto")
     context.close()
@@ -328,12 +384,12 @@ def area_checks(browser):
 def prova_checks(browser):
     section("Modalità di prova (?prova=basilico)")
     sent = []
-    context, page, errors = open_page(browser, "index.html", "it", sent=sent)
+    context, page, errors = open_page(browser, "benvenuto.html", "it", sent=sent)
     google = []
     context.on("request", lambda r: "script.google.com" in r.url and google.append(r.url))
     real = {"code": "ALICE-MAX", "names": ["Alice", "Max"]}
     page.evaluate("v => localStorage.setItem('guestCode', JSON.stringify(v))", real)
-    base = (ROOT / "index.html").as_uri()
+    base = (ROOT / "benvenuto.html").as_uri()
 
     page.goto(base + "?prova=limone")
     check(page.locator("#prova-bar").count() == 0, "una parola sbagliata (?prova=limone) non attiva la prova")
@@ -363,7 +419,7 @@ def prova_checks(browser):
     check(not google and not sent, "in prova non parte nessuna richiesta verso Google" +
           (f" ({google[0][:80]})" if google else ""))
     page.click("#prova-exit")
-    page.wait_for_url(re.compile(r"index\.html$"))
+    page.wait_for_url(re.compile(r"benvenuto\.html$"))
     page.wait_for_selector("#back-box:not([hidden])")
     check(page.locator("#prova-bar").count() == 0 and "Alice e Max" in page.inner_text("#back-title"),
           "«Esci dalla prova» → sito normale, con il codice vero ricordato")
@@ -623,6 +679,10 @@ window.makeSpreadsheet = function (tabs) {
     sendEmail: m => { window.mails.push(m); window.mailQuota -= m.to.split(',').length + (m.cc ? 1 : 0); }
   };
   window.Session = { getEffectiveUser: () => ({ getEmail: () => 'alice@example.com' }) };
+  const props = {};
+  window.PropertiesService = { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = String(v); } }) };
+  window.ContentService = { MimeType: { JSON: 'json' }, createTextOutput: s => ({ setMimeType: () => JSON.parse(s) }) };
+  window.scriptCache = cache;
   return ss;
 };
 """
@@ -673,6 +733,34 @@ def sheet_checks(browser):
     check(a["leftBg"] == 0 and a["leftNotes"] == 0, "Contatti svuotato: il controllo toglie tutti i colori e le note 🔎")
     check(a["ourNote"] == "nota nostra", "Contatti svuotato: le vostre note restano")
     check(r["formulas"] == 0 and "vuota" in r["alert"], "Invitati svuotato: via anche le formule rimaste, e lo dice")
+    page.close()
+
+
+def hearts_script_checks(browser):
+    section("Cuori di incoraggiamento nello script (Code.gs)")
+    page = browser.new_page()
+    page.set_content("<!doctype html><title>t</title>")
+    page.add_script_tag(content=(ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"))
+    page.add_script_tag(content=FAKE_SHEETS_JS)
+    r = page.evaluate("""() => {
+        makeSpreadsheet({});
+        const post = d => doPost({ postData: { contents: JSON.stringify(d) } });
+        const out = {};
+        out.start = doGet({ parameter: { action: 'hearts' } });
+        out.three = post({ action: 'heart', count: 3 });
+        out.many = post({ action: 'heart', count: 500 });
+        out.bad = post({ action: 'heart', count: 'tanti' });
+        out.after = doGet({ parameter: { action: 'hearts' } });
+        scriptCache.hearts = String(MAX_HEARTS_PER_WINDOW - 5);  // quasi al limite dei 10 minuti
+        out.capped = post({ action: 'heart', count: 20 });
+        out.full = post({ action: 'heart', count: 1 });
+        return out;
+    }""")
+    check(r["start"] == {"ok": True, "hearts": 0}, "all'inizio: 0 cuori")
+    check(r["three"]["hearts"] == 3, "3 clic → 3 cuori")
+    check(r["many"]["hearts"] == 23, "una richiesta conta al massimo 20 cuori")
+    check(r["bad"]["ok"] is False and r["after"]["hearts"] == 23, "un numero non valido non cambia niente")
+    check(r["capped"]["hearts"] == 28 and r["full"]["hearts"] == 28, "oltre 1000 cuori in 10 minuti non si conta più (bot)")
     page.close()
 
 
@@ -775,7 +863,7 @@ def main():
     run(static_checks)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for part in (translation_checks, page_checks, welcome_checks, area_checks, prova_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, mail_checks):
+        for part in (translation_checks, page_checks, wait_checks, welcome_checks, area_checks, prova_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, hearts_script_checks, mail_checks):
             run(part, browser)
         browser.close()
 

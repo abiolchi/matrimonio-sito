@@ -1,0 +1,64 @@
+/* =========================================================
+   Avviso «sito in preparazione» (index.html) — si carica DOPO css/style.css
+   e css/save-the-date.css e ne riusa banda, hero, programma e foto.
+   Qui solo l'avviso e la disposizione senza modulo.
+   ========================================================= */
+
+/* ---------- L'avviso, come un post-it giallo in cima ---------- */
+.wait-notice {
+  display: flex; align-items: center; gap: 16px;
+  width: 100%; max-width: 640px; margin-bottom: 16px;
+  background: #fdf3cf; border-left: 4px solid var(--lemon); border-radius: 6px;
+  padding: 18px 22px; text-align: left;
+  box-shadow: 0 1px 0 var(--line);
+}
+.wait-icon { flex: 0 0 auto; color: var(--navy); }
+.wait-notice h2 { font-style: italic; font-size: 28px; line-height: 1.15; margin: 0 0 4px; }
+.wait-notice p { margin: 0; line-height: 1.55; }
+
+/* ---------- Programma a sinistra, foto a destra ---------- */
+.wait-info { align-items: center; }
+.wait-info .std-photo { max-width: 460px; justify-self: center; width: calc(100% - 20px); }
+
+/* ---------- Telefono ---------- */
+@media (max-width: 860px) {
+  .wait-info .std-photo { width: calc(100% - 20px); }
+}
+@media (max-width: 560px) {
+  .wait-notice { padding: 14px 14px; gap: 12px; align-items: flex-start; }
+  .wait-icon { width: 36px; height: 36px; }
+  .wait-notice h2 { font-size: 24px; }
+  .wait-info .std-photo { width: calc(100% - 14px); }
+}
+
+/* ---------- Cuori di incoraggiamento ---------- */
+.hearts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.heart-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 8px 16px;
+  background: #fff; color: #C8553D; border: 1px solid #E59A7E; border-radius: 24px;
+  font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+  transition: transform .12s ease, background .12s ease;
+}
+.heart-btn span { color: var(--navy); }
+.heart-btn:hover { background: #fff6f1; }
+.heart-btn:active { transform: scale(.95); }
+.heart-count { font-size: 14px; font-style: italic; color: var(--navy-soft); }
+
+/* i cuoricini che volano: position fixed, partono dal pulsante e salgono */
+.flying-heart {
+  position: fixed; z-index: 20; pointer-events: none;
+  animation: heart-fly 1.4s ease-out forwards;
+}
+@keyframes heart-fly {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.4) rotate(0); }
+  15%  { opacity: 1; transform: translate(calc(var(--dx) * .15), -20px) scale(1.1) rotate(calc(var(--rot) * .3)); }
+  100% { opacity: 0; transform: translate(var(--dx), -150px) scale(.9) rotate(var(--rot)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flying-heart { animation-name: heart-fade; }
+  @keyframes heart-fade { 0% { opacity: 1; } 100% { opacity: 0; } }
+}
+@media (max-width: 560px) {
+  .heart-btn { font-size: 14px; padding: 8px 14px; }
+}
