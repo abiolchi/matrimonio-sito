@@ -41,7 +41,7 @@
     ],
     exit: function () {
       try { sessionStorage.removeItem(KEY); } catch (e) {}
-      location.href = "index.html";
+      location.href = "benvenuto.html";
     }
   };
 

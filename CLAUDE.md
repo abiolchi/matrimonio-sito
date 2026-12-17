@@ -7,14 +7,20 @@ Sito del matrimonio di Max & Alice a Lerici (Golfo dei Poeti, Liguria).
 
 Leggi anche README.md e apps-script/GUIDA.md.
 
-## Stato attuale: pagina di benvenuto (fase RSVP)
-- `index.html` = benvenuto: solo «Alice & Max», la data 19 · 09 · 2027 e la casella del codice personale (niente luoghi né programma).
+## Stato attuale: avviso «sito in preparazione» (dicembre 2026)
+- `index.html` = avviso in cima («Ancora un po' di pazienza…»: codice personale e RSVP pronti a inizio anno nuovo), sotto programma della save the date + foto, **nessun modulo**.
+  File suoi: `css/attesa.css` (dopo `style.css` e `save-the-date.css`), `js/attesa-i18n.js` (`window.WAIT_TRANSLATIONS`, programma copiato da `save-the-date-i18n.js`), `js/attesa.js` (lingue + cuori). Non carica `prova.js`.
+  Pulsante «Lasciateci un cuore di incoraggiamento» (`#heart-btn`, `#heart-count`): cuoricini che volano + contatore condiviso,
+  in `Code.gs` (`heartCount_`/`addHearts_`, proprietà script `hearts`, max 20 a richiesta e 1000 ogni 10 min); clic ravvicinati = una sola POST.
+- `benvenuto.html` = il benvenuto con il codice, pronto ma senza link (prova: `benvenuto.html?prova=basilico`). Area personale senza codice, «Non sei tu?» ed «Esci dalla prova» portano qui.
+  Quando l'RSVP apre: tornerà `index.html` (rinominare e aggiornare `js/main.js`, `js/prova.js`, controlli, README).
+- `benvenuto.html` = benvenuto: solo «Alice & Max», la data 19 · 09 · 2027 e la casella del codice personale (niente luoghi né programma).
   File suoi: `css/benvenuto.css`, `js/benvenuto-i18n.js` (`window.WELCOME_TRANSLATIONS`), `js/benvenuto.js`.
   Codice controllato con `?action=lookup` (stesso dell'RSVP); se giusto → `sito-completo.html?code=…`. Anche `?code=…` nel link entra subito.
   Il dispositivo ricorda il codice (`localStorage` `guestCode` = `{ code, names }`): «Bentornati, …» + Entra + «Non siete voi?». Endpoint vuoto = ogni codice passa (lo controlla poi il sito).
   Tutti gli invitati sono invitati anche al civile.
 - Il repository è pubblico: ciò che sta in HTML/JS non è segreto. Info riservate solo dallo script, dopo il codice.
-- **Area personale** = `sito-completo.html`, solo con il codice (`?code=…` o quello ricordato; senza codice → `index.html`).
+- **Area personale** = `sito-completo.html`, solo con il codice (`?code=…` o quello ricordato; senza codice → `benvenuto.html`).
   Entrando si resta in cima (prima le informazioni); «Non sei tu?» dimentica il codice e torna al benvenuto.
   Banda fissa `.site-bar` (A & M, lingue, menu che scorre di lato sul telefono). Sezioni in quest'ordine (`AREA_SECTIONS` nei controlli):
   `#day` Il matrimonio (domenica) · `#saturday` Il giorno prima (civile 12:30 Lerici + rinfresco, barca Portovenere/Palmaria 80 € ~14:30–18:30, apericena al tramonto Lerici/San Terenzio) · `#rsvp` · `#travel` Come arrivare (aereo, treno, auto, parcheggi, Villa Marigola) · `#stay` Dove dormire (mappa hotel) · `#around` Cosa fare in zona.

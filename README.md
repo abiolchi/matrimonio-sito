@@ -7,17 +7,33 @@ Lo stile è "Limoni": crema, blu mare, accento giallo limone, font Cormorant Gar
 - **Domenica 19/9:** cerimonia simbolica e ricevimento, Villa Marigola, dal pomeriggio fino a tarda notte
 
 
-## Pagina di benvenuto (fase RSVP)
+## Pagina principale per ora: l'avviso «sito in preparazione»
 
-`index.html` è la porta d'ingresso: «Alice & Max», **solo la data** (19 · 09 · 2027) e una casella per il **codice personale**.
+`index.html` mostra in cima un avviso («Ancora un po' di pazienza…»: codice personale e RSVP arriveranno a inizio anno nuovo)
+e sotto le informazioni essenziali della save the date (programma di domenica e del sabato) con la foto, **senza modulo**.
+File suoi: `css/attesa.css` (dopo `css/style.css` e `css/save-the-date.css`), `js/attesa-i18n.js` (`window.WAIT_TRANSLATIONS`), `js/attesa.js` (solo le lingue).
+Il programma è copiato da `js/save-the-date-i18n.js`: se cambia, va cambiato in entrambi.
+
+Nell'avviso c'è il pulsante «Lasciateci un cuore di incoraggiamento»: a ogni clic volano dei cuoricini e il contatore sale.
+Il totale (di tutti i visitatori) lo tiene lo script Google: `GET ?action=hearts` e `POST { action: "heart", count }`
+(al massimo 20 per richiesta e 1000 ogni 10 minuti in tutto, contro i bot). Sta nelle **proprietà dello script**
+(Apps Script → Impostazioni progetto → Proprietà script, chiave `hearts`), non nel foglio: per azzerarlo si cancella lì.
+Senza indirizzo dello script o in modalità di prova il contatore resta solo nel browser.
+
+Quando l'RSVP sarà pronto: rimettere il benvenuto come pagina principale (`benvenuto.html` → `index.html`, e i rimandi in `js/main.js` e `js/prova.js`).
+
+## Pagina di benvenuto (pronta, per ora senza link)
+
+`benvenuto.html` è la porta d'ingresso: «Alice & Max», **solo la data** (19 · 09 · 2027) e una casella per il **codice personale**.
 - Il codice si controlla con lo script Google (stessa richiesta `lookup` dell'RSVP, con il blocco dopo troppi tentativi sbagliati).
 - Se è giusto si entra in `sito-completo.html?code=…`, che apre subito l'invito.
-- Il link personale `alicemaxlerici.it/?code=LIMONE-4K7` entra direttamente.
+- Il link personale `alicemaxlerici.it/benvenuto.html?code=LIMONE-4K7` entra direttamente (`/?code=…` quando tornerà pagina principale).
 - Il dispositivo si ricorda il codice (`localStorage`, chiave `guestCode`): tornando si vede «Bentornati, Giulia e Marco!» con «Entra», e «Non siete voi?» per usare un altro codice.
 - In modalità di prova (vedi sotto) compaiono i codici finti da cliccare.
 
 ```
-index.html                 benvenuto: data + codice personale
+index.html                 per ora: avviso «sito in preparazione» + programma e foto
+benvenuto.html             benvenuto: data + codice personale (per ora senza link)
 css/benvenuto.css          stile in più (si carica dopo css/style.css)
 js/benvenuto-i18n.js       testi del benvenuto nelle tre lingue
 js/benvenuto.js            cambio lingua + controllo del codice + memoria sul dispositivo
@@ -44,7 +60,8 @@ Sito statico (GitHub Pages)  ──codice invito──▶  Google Apps Script  �
 ## Struttura
 
 ```
-index.html                 benvenuto: data + codice (vedi sopra)
+index.html                 avviso «sito in preparazione» (vedi sopra)
+benvenuto.html             benvenuto: data + codice (vedi sopra)
 sito-completo.html         sito completo: hero, programma, viaggio, RSVP
 save-the-date.html         la vecchia save the date (modulo contatti)
 css/style.css              stile; colori e font in :root
@@ -60,11 +77,11 @@ tests/promemoria.py        promemoria «Da ricordare» scritto nelle Pull Reques
 .github/workflows/         la pipeline di GitHub Actions
 ```
 
-Non serve nessun build. Per vedere il sito in locale basta aprire `index.html` (il benvenuto), `sito-completo.html` o `save-the-date.html` nel browser.
+Non serve nessun build. Per vedere il sito in locale basta aprire `index.html` (l'avviso), `benvenuto.html`, `sito-completo.html` o `save-the-date.html` nel browser.
 
 ## Modalità di prova
 
-**Sul sito vero, anche dal telefono:** aprite **`https://alicemaxlerici.it/?prova=basilico`**.
+**Sul sito vero, anche dal telefono:** aprite **`https://alicemaxlerici.it/benvenuto.html?prova=basilico`** (finché la pagina principale è l'avviso).
 - In basso compare una fascia gialla «Modalità di prova: niente viene inviato a Google».
 - Nel benvenuto ci sono i codici finti da cliccare; l'RSVP funziona, ma le risposte restano solo in quel browser. Nessuna richiesta parte verso lo script Google: il foglio vero non viene toccato e nessuna mail parte.
 - Resta attiva passando da una pagina all'altra; si spegne con «Esci dalla prova» o chiudendo la scheda.

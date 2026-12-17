@@ -160,9 +160,11 @@ function fillMissingCodes_(sheet) {
    ========================================================= */
 
 // GET ?action=lookup&code=XXX → dati dell'invito e risposte già date
+// GET ?action=hearts           → quanti cuori ha ricevuto la pagina principale
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'lookup') return json_(lookup_(p.code));
+  if (p.action === 'hearts') return json_({ ok: true, hearts: heartCount_() });
   return json_({ ok: true, service: 'rsvp' });
 }
 
@@ -176,6 +178,7 @@ function doPost(e) {
   }
   if (data && data.website) return json_({ ok: true }); // campo trappola compilato: è un bot
   if (data && data.action === 'contact') return json_(saveContact_(data)); // pagina "save the date"
+  if (data && data.action === 'heart') return json_(addHearts_(data.count)); // cuori della pagina principale
   return json_(save_(data || {}));
 }
 
@@ -399,6 +402,38 @@ function contactLimitReached_() {
   return false;
 }
 
+
+
+/* ---------- Cuori di incoraggiamento (pagina principale, index.html) ----------
+   Il totale sta nelle proprietà dello script (Impostazioni progetto → Proprietà script, chiave "hearts"),
+   non nel foglio. Per azzerarlo: cancellare la proprietà o metterla a 0. */
+
+var MAX_HEARTS_PER_REQUEST = 20;   // il sito manda i clic a gruppi
+var MAX_HEARTS_PER_WINDOW = 1000;  // tutti insieme, ogni 10 minuti: oltre non si conta più (bot)
+var HEARTS_WINDOW_SECONDS = 600;
+
+function heartCount_() {
+  return Number(PropertiesService.getScriptProperties().getProperty('hearts') || 0);
+}
+
+function addHearts_(count) {
+  var n = Math.min(Math.floor(Number(count) || 0), MAX_HEARTS_PER_REQUEST);
+  if (n < 1) return { ok: false, error: 'bad_request' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var cache = CacheService.getScriptCache();
+    var recent = Number(cache.get('hearts') || 0);
+    n = Math.min(n, MAX_HEARTS_PER_WINDOW - recent);
+    if (n < 1) return { ok: true, hearts: heartCount_() };
+    var total = heartCount_() + n;
+    PropertiesService.getScriptProperties().setProperty('hearts', String(total));
+    cache.put('hearts', String(recent + n), HEARTS_WINDOW_SECONDS);
+    return { ok: true, hearts: total };
+  } finally {
+    lock.releaseLock();
+  }
+}
 
 
 /* ---------- Save the date: mail di conferma ---------- */

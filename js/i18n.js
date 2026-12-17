@@ -1,7 +1,7 @@
 /* =========================================================
    TESTI DEL SITO in italiano, francese e inglese.
 
-   - Ogni chiave corrisponde a un elemento con data-i18n="chiave" in index.html
+   - Ogni chiave corrisponde a un elemento con data-i18n="chiave" nella pagina
      (oppure viene usata da js/main.js).
    - Una chiave nuova va aggiunta in TUTTE e tre le lingue.
    - Le chiavi che finiscono con "_one" sono la versione per una sola persona

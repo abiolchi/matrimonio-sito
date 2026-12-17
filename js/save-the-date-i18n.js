@@ -1,7 +1,7 @@
 /* =========================================================
    TESTI DELLA PAGINA "SAVE THE DATE" in italiano, francese e inglese.
 
-   - Ogni chiave corrisponde a un elemento con data-i18n="chiave" in index.html
+   - Ogni chiave corrisponde a un elemento con data-i18n="chiave" nella pagina
      (oppure viene usata da js/save-the-date.js).
    - data-i18n-alt → testo alternativo di un'immagine,
      data-i18n-aria → aria-label (es. il menu del prefisso).
