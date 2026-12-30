@@ -155,9 +155,26 @@ main section[id] { scroll-margin-top: 112px; }
 /* ---------- Come arrivare, dove dormire, in zona ---------- */
 .info-section { padding-top: 88px; padding-bottom: 88px; display: flex; flex-direction: column; align-items: center; }
 .info-section .section-intro { margin-bottom: 8px; }
-.info-grid { width: 100%; margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
-.info { border: 1px solid var(--line); border-radius: 4px; padding: 24px 24px 28px; background: #fff; }
-.info h3 { font-style: italic; font-size: 28px; margin-bottom: 8px; }
+/* riquadri da aprire con un clic (<details>) */
+.toggles { width: 100%; max-width: 760px; margin-top: 40px; border-top: 1px solid var(--line); }
+.toggle { border-bottom: 1px solid var(--line); }
+.toggle summary { min-height: 64px; padding: 12px 4px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; list-style: none; }
+.toggle summary::-webkit-details-marker { display: none; }
+.toggle summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 6px; border: solid var(--navy); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); transition: transform .2s; }
+.toggle[open] summary::after { transform: translateY(3px) rotate(225deg); }
+.toggle h3 { margin: 0; font-style: italic; font-size: 28px; }
+.toggle-body { padding: 0 4px 24px; }
+.toggle-body p { margin: 0 0 12px; }
+/* link in evidenza, a forma di pulsante chiaro */
+.go-btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; margin-top: 4px; padding: 8px 20px; border: 1.5px solid var(--navy); border-radius: 999px; font-size: 16px; font-weight: 500; line-height: 1.3; color: var(--navy); text-decoration: none; }
+.go-btn::after { content: "\2197"; }
+.go-btn:hover { background: var(--navy); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .toggle summary::after { transition: none; } }
+.airports { width: 100%; margin: 12px 0 16px; border-collapse: collapse; }
+.airports th, .airports td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.airports thead th { font-size: 14px; font-weight: 500; color: var(--navy-soft); }
+.airports tbody th { font-weight: 500; }
+.airports td { white-space: nowrap; }
 .soon { margin: 0; font-size: 15px; font-style: italic; color: var(--navy-soft); }
 .stay { background: var(--sand); }
 
