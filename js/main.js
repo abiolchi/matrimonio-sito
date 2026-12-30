@@ -176,6 +176,7 @@
 
   var state = {
     guest: null,      // { code, names[], children[], plusOne, needsEmail, lang }
+    answered: false,  // ha già risposto a tutto: il pulsante in alto porta alle risposte
     closed: false,    // passata la data limite: si guarda ma non si cambia
     previous: null,   // risposte già date
     people: [],       // { name, child, sun, mon, ape, boat (true/false/null), diet, allergies }
@@ -287,6 +288,7 @@
     state.people = guest.names.map(person(false)).concat((guest.children || []).map(person(true)));
     state.plus = { on: false, name: "", mon: null, ape: null, boat: null, diet: "none", allergies: "" };
     var complete = fillFromPrevious();
+    state.answered = complete;
 
     $("website").value = "";
     $("email").value = "";
@@ -625,6 +627,7 @@
         if (res && res.ok) {
           state.previous = { updatedAt: res.updatedAt, people: payload.people };
           state.fresh = true;
+          state.answered = true;
           state.mail = res.mail || "";
           if (email) state.guest.needsEmail = false;
           go("thanks", $("thanks-title"));
@@ -652,6 +655,7 @@
     if (!state.guest) return;
     var n = count();
 
+    $("cta").textContent = t(state.answered ? "ctaAnswered" : "cta", n);
     $("hello").textContent = fill(t("hello"), { names: listNames(allNames()) });
     $("hello-sub").textContent = t("helloSub", n);
     var already = $("already");
@@ -661,7 +665,7 @@
     EVENTS.forEach(function (ev) { $("q-" + ev.id).textContent = t(ev.question, n + (plusHasRow(ev.id) ? 1 : 0)); });
 
     state.people.forEach(function (p, i) {
-      // domenica: "Evviva!" oppure "Perché?? 🤌🏼"
+      // domenica: "Evviva!" oppure "Ci dispiace… 🤌🏼"
       showFeedback("sun-fb-" + i, p.sun === null ? null : p.sun ? "sunYes" : "sunNo");
       // sabato, quando ha risposto a civile e apericena: messaggio secondo la combinazione con domenica
       showFeedback("ape-fb-" + i, saturdayMessage(p.sun, p.mon, p.ape));
