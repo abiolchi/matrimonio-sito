@@ -20,7 +20,9 @@ Il totale (di tutti i visitatori) lo tiene lo script Google: `GET ?action=hearts
 (Apps Script → Impostazioni progetto → Proprietà script, chiave `hearts`), non nel foglio: per azzerarlo si cancella lì.
 Senza indirizzo dello script o in modalità di prova il contatore resta solo nel browser.
 
-Quando l'RSVP sarà pronto: rimettere il benvenuto come pagina principale (`benvenuto.html` → `index.html`, e i rimandi in `js/main.js` e `js/prova.js`).
+Quando l'RSVP sarà pronto: rimettere il benvenuto come pagina principale (`benvenuto.html` → `index.html`, e i rimandi in `js/main.js` e `js/prova.js`), togliendo il `noindex` dalla nuova `index.html`.
+
+Le altre pagine (`benvenuto.html`, `sito-completo.html`, `save-the-date.html`) hanno `<meta name="robots" content="noindex">`: i motori di ricerca non devono mostrarle. Restano però pubbliche per chi conosce l'indirizzo.
 
 ## Pagina di benvenuto (pronta, per ora senza link)
 

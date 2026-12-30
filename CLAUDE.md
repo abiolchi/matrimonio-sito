@@ -13,7 +13,8 @@ Leggi anche README.md e apps-script/GUIDA.md.
   Pulsante «Lasciateci un cuore di incoraggiamento» (`#heart-btn`, `#heart-count`): cuoricini che volano + contatore condiviso,
   in `Code.gs` (`heartCount_`/`addHearts_`, proprietà script `hearts`, max 20 a richiesta e 1000 ogni 10 min); clic ravvicinati = una sola POST.
 - `benvenuto.html` = il benvenuto con il codice, pronto ma senza link (prova: `benvenuto.html?prova=basilico`). Area personale senza codice, «Non sei tu?» ed «Esci dalla prova» portano qui.
-  Quando l'RSVP apre: tornerà `index.html` (rinominare e aggiornare `js/main.js`, `js/prova.js`, controlli, README).
+  Quando l'RSVP apre: tornerà `index.html` (rinominare, togliere il `noindex` e aggiornare `js/main.js`, `js/prova.js`, controlli, README).
+- Tutte le pagine tranne `index.html` hanno `noindex` (lo verifica il controllo): vale anche per eventuali pagine nuove nascoste.
 - `benvenuto.html` = benvenuto: solo «Alice & Max», la data 19 · 09 · 2027 e la casella del codice personale (niente luoghi né programma).
   File suoi: `css/benvenuto.css`, `js/benvenuto-i18n.js` (`window.WELCOME_TRANSLATIONS`), `js/benvenuto.js`.
   Codice controllato con `?action=lookup` (stesso dell'RSVP); se giusto → `sito-completo.html?code=…`. Anche `?code=…` nel link entra subito.
