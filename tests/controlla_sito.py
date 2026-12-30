@@ -527,8 +527,8 @@ def stay_checks(browser):
         page.click("#hotel-uno summary")
         uno = page.locator("#hotel-uno").inner_text()
         check(page.locator(".hotel[open]").count() == 1 and "20%" in uno.replace("\u202f", "").replace("\xa0", ""), f"[{size_name}] uno alla volta, con lo sconto calcolato")
-        check(page.locator("#hotel-due .stars").inner_text() == "★★★★" and "étoiles à définir" in page.locator("#hotel-uno summary").inner_text(),
-              f"[{size_name}] stelle per tutti; se mancano, «da definire»")
+        check(page.locator("#hotel-due .stars").inner_text() == "★★★★" and page.locator("#hotel-uno .hotel-area").inner_text() == "Lerici",
+              f"[{size_name}] le stelle, solo per chi le ha")
         flats = page.evaluate("() => [...document.querySelectorAll('.stay-flats a')].map(a => a.href)")
         check(flats == ["https://terremarine.it/", "https://solemarproperties.it/"], f"[{size_name}] i due siti per gli appartamenti")
         page.click('#map button[aria-label="Hotel Tre"]')  # Playwright si ferma se un altro punto lo copre

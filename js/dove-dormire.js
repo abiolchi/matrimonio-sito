@@ -80,9 +80,12 @@
     var sum = el("summary"), left = el("span", "hotel-main"), right = el("span", "hotel-price");
     left.appendChild(el("span", "hotel-name", h.name));
     var area = el("span", "hotel-area", h.area);
-    var stars = h.stars ? el("span", "stars", "★".repeat(h.stars)) : el("span", "stars-tbd", t("starsTbd"));
-    if (h.stars) { stars.setAttribute("role", "img"); stars.setAttribute("aria-label", t("stars", { n: h.stars })); }
-    area.appendChild(stars);
+    if (h.stars) { // se non le sappiamo, non si scrive niente
+      var stars = el("span", "stars", "★".repeat(h.stars));
+      stars.setAttribute("role", "img");
+      stars.setAttribute("aria-label", t("stars", { n: h.stars }));
+      area.appendChild(stars);
+    }
     left.appendChild(area);
     if (!h.info) left.appendChild(el("span", "hotel-until", h.until ? t("until", { d: h.until[lang] }) : t("untilTbd")));
     if (!h.info) {

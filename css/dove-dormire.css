@@ -73,7 +73,6 @@ button.hotel-dot { cursor: pointer; }
 #hotels h3 + p { margin: 0 0 8px; font-size: 15px; color: var(--navy-soft); }
 .hotel-group { border-top: 1px solid var(--line); }
 .stars { margin-left: 10px; color: #8A6A00; letter-spacing: .1em; }
-.stars-tbd { margin-left: 10px; font-size: 14px; font-style: italic; color: var(--navy-soft); }
 .stay-foot { font-size: 14px; color: var(--navy-soft); }
 
 .hotel { border-bottom: 1px solid var(--line); scroll-margin-top: 112px; }
