@@ -10,35 +10,35 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 
 ## 1. Il matrimonio (domenica 19, Villa Marigola)
 - [ ] Orario preciso (oggi: «dal pomeriggio fino a tarda notte»; da Code.gs/CLAUDE.md 16:00–02:00)
-- [ ] Dress code
+- [x] Dress code: formale
 - [ ] Dove ci si ritrova / a che ora arrivare
 - [ ] Una riga sul programma della giornata (cerimonia, aperitivo, cena, festa)?
 
 ## 2. Il giorno prima (sabato 18)
 **Matrimonio civile**
-- [ ] Orario definitivo (oggi 12:30, forse un'ora prima)
+- [ ] Orario definitivo (oggi «da definire, tarda mattinata»)
 - [ ] Luogo esatto (Lerici o Tellaro) + link Google Maps
 - [ ] Dove si fa il rinfresco
-- [ ] Dress code
+- [x] Dress code: elegante estivo
 
-**Giro in barca a Portovenere e Palmaria**
-- [ ] Orario esatto (oggi «circa 14:30 – 18:30»)
+**Giro in barca a Portovenere e Palmaria** (solo nell'RSVP)
+- [ ] Orario esatto (oggi «pomeriggio, da confermare», circa 4 ore)
 - [ ] Punto di partenza + link Maps
-- [ ] Come prenotare e come pagare gli 80 € (entro quando?) — magari una domanda nell'RSVP
+- [ ] Come prenotare e come pagare gli 80 € (entro quando?)
 - [ ] Cosa portare (costume, crema solare, giacca leggera…)
 - [ ] Cosa succede se c'è brutto tempo
-- [ ] Dress code
 
 **Apericena al tramonto**
 - [ ] Luogo (Lerici o San Terenzio) + link Maps
 - [ ] Orario (tramonto a metà settembre ≈ 19:15)
-- [ ] Offerto da voi o a carico degli ospiti?
-- [ ] Dress code
+- [x] Offerto da voi (scritto nell'RSVP)
+- [x] Dress code: elegante estivo
 
 ## 3. RSVP
-- [ ] Data limite per rispondere (oggi c'è «[DATA]» nel testo dell'RSVP)
-- [ ] **Allergie ed esigenze alimentari** da aggiungere all'RSVP (cambia anche `Code.gs`: nuova colonna in Risposte)
-- [ ] Domanda sul giro in barca nell'RSVP? (sì / no / forse)
+- [x] Data limite: 30 aprile 2027
+- [x] Allergie ed esigenze alimentari
+- [x] Interesse per il giro in barca
+- [ ] In Invitati: colonna J «+1» e colonna K «Bambini»
 
 ## 4. Come arrivare a Lerici e a Villa Marigola
 **In aereo**
@@ -72,6 +72,6 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 
 ## 7. Proposte ancora da decidere
 - [ ] Contatti: a chi scrivere per domande (WhatsApp / email)
-- [ ] Bambini: invitati? qualcosa per loro?
+- [ ] Bambini: nell'RSVP ci sono; menu bambini, seggioloni o animazione?
 - [ ] Lista nozze / regalo (coordinate solo dallo script, mai nel sito pubblico)
 - [ ] Meteo e cosa portare (sera fresca vicino al mare, scarpe comode per giardino e scalini)

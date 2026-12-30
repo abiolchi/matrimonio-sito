@@ -7,8 +7,9 @@
 /* ---------- Impostazioni ---------- */
 
 // Data limite per rispondere (formato AAAA-MM-GG). Vuoto = sempre aperto.
-// Dopo questa data il modulo non accetta più risposte né modifiche.
-var RSVP_DEADLINE = '';
+// Dopo questa data gli ospiti vedono le loro risposte ma non possono più cambiarle.
+// Se la cambiate, cambiate anche i testi del sito (rsvpDeadline e closedNote in js/i18n.js).
+var RSVP_DEADLINE = '2027-04-30';
 
 // Protezione contro chi prova codici a caso: dopo troppi codici sbagliati
 // in poco tempo, il modulo si blocca per qualche minuto.
@@ -53,8 +54,19 @@ var CONFIRM_PENDING = '⏳ da inviare';
 var SITE_URL = 'https://alicemaxlerici.it';
 
 var GUEST_HEADERS =['Codice', 'Nomi (separati da ;)', 'Lingua (it / fr / en)', 'Invitati al civile (sì / no)', 'Note (private)'];
+// "Invitati al civile" non si usa più: tutti gli inviti vedono tutti gli eventi (la colonna resta per non spostare le altre).
+// Dopo le colonne F–I (email e cellulari, vedi INVITE_LINK_HEADERS) ce ne sono due vostre:
+// J = "sì" se quell'invito può portare un accompagnatore; K = nomi dei bambini separati da ";".
+var GUEST_EXTRA_HEADERS = ['+1 (sì / no)', 'Bambini (separati da ;)'];
+var GUEST_EXTRA_COLUMN = 10;
 // Nel codice "monday" vuol dire il matrimonio civile (nome rimasto da quando era di lunedì: ora è sabato 18/9).
-var ANSWER_HEADERS = ['Data risposta', 'Codice', 'Nome', 'Domenica 19/9 – cerimonia e ricevimento', 'Sabato 18/9 – matrimonio civile', 'Lingua', '+1 (accompagnatore)'];
+var ANSWER_HEADERS = ['Data risposta', 'Codice', 'Nome', 'Domenica 19/9 – cerimonia e ricevimento', 'Sabato 18/9 – matrimonio civile', 'Lingua', '+1 (accompagnatore)',
+  'Sabato 18/9 – apericena di benvenuto', 'Sabato 18/9 – giro in barca (interesse)', 'Esigenze alimentari', 'Allergie', 'Bambino', 'Mail di conferma'];
+var ANSWER_MAIL_COLUMN = 13; // M, solo sulla prima riga dell'invito: ✓ e gli indirizzi, oppure ⏳
+// Esigenze alimentari: chiave usata dal sito → testo nel foglio
+var DIETS_IT = { none: 'Nessuna', vegetarian: 'Vegetariano', vegan: 'Vegano' };
+// Al massimo tante mail RSVP per invito ogni 6 ore (chi modifica molte volte di seguito): oltre restano ⏳
+var MAX_RSVP_MAILS_PER_INVITE = 5;
 var LOG_HEADERS = ['Data', 'Codice', 'Azione', 'Dettaglio (JSON)'];
 
 // Invitati di prova: gli stessi della modalità di prova del sito.
@@ -65,6 +77,8 @@ var TEST_GUESTS = [
   ['VELA-3MX', 'Luca; Sara; Tommaso', 'it', 'sì', 'PROVA – da cancellare'],
   ['SOLE-8PW', 'Emma; James', 'en', 'sì', 'PROVA – da cancellare']
 ];
+// colonne J e K degli stessi invitati di prova: +1 e bambini
+var TEST_GUESTS_EXTRA = [['no', ''], ['sì', ''], ['no', ''], ['no', 'Leo; Mia']];
 
 var CODE_WORDS = ['LIMONE', 'ONDA', 'VELA', 'FARO', 'SOLE', 'SCOGLIO', 'GABBIANO', 'CASTELLO', 'PORTO', 'BARCA', 'OLIVO', 'MARE'];
 var CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // senza 0/O, 1/I/L per evitare confusioni
@@ -94,23 +108,41 @@ function setupSheets() {
   var guests = getOrCreateSheet_(ss, SHEET_GUESTS, GUEST_HEADERS);
   if (guests.getLastRow() < 2) {
     guests.getRange(2, 1, TEST_GUESTS.length, TEST_GUESTS[0].length).setValues(TEST_GUESTS);
+    guests.getRange(2, GUEST_EXTRA_COLUMN, TEST_GUESTS_EXTRA.length, 2).setValues(TEST_GUESTS_EXTRA);
   }
+  // J e K: se ci avete già scritto altro, non si tocca niente e il messaggio finale lo dice
+  var extraHeader = guests.getRange(1, GUEST_EXTRA_COLUMN, 1, 2);
+  var extraFree = extraHeader.getValues()[0].every(function (h, i) { return h === '' || h === GUEST_EXTRA_HEADERS[i]; });
+  if (extraFree) extraHeader.setValues([GUEST_EXTRA_HEADERS]).setFontWeight('bold');
+  guests.setColumnWidth(GUEST_EXTRA_COLUMN, 100).setColumnWidth(GUEST_EXTRA_COLUMN + 1, 220);
   guests.setColumnWidth(1, 130).setColumnWidth(2, 260).setColumnWidth(3, 140).setColumnWidth(4, 200).setColumnWidth(5, 240);
 
   var answers = getOrCreateSheet_(ss, SHEET_ANSWERS, ANSWER_HEADERS);
-  answers.setColumnWidth(1, 150).setColumnWidth(3, 160).setColumnWidth(4, 260).setColumnWidth(5, 240).setColumnWidth(7, 160);
+  answers.setColumnWidth(1, 150).setColumnWidth(3, 160).setColumnWidth(4, 260).setColumnWidth(5, 240).setColumnWidth(7, 160)
+    .setColumnWidth(8, 240).setColumnWidth(9, 260).setColumnWidth(10, 160).setColumnWidth(11, 260).setColumnWidth(13, 260);
 
   getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS).setColumnWidth(4, 500);
 
   var summary = getOrCreateSheet_(ss, SHEET_SUMMARY, ['Voce', 'Numero']);
   var rows = [
     ['Inviti (nuclei)', '=COUNTA(Invitati!A2:A)'],
-    ['Persone invitate', '=SUMPRODUCT((LEN(TRIM(Invitati!B2:B))>0)*(LEN(Invitati!B2:B)-LEN(SUBSTITUTE(Invitati!B2:B;";";""))+1))'],
+    ['Bambini invitati', '=SUMPRODUCT((LEN(TRIM(Invitati!K2:K))>0)*(LEN(Invitati!K2:K)-LEN(SUBSTITUTE(Invitati!K2:K;";";""))+1))'],
+    ['Persone invitate (senza bambini e +1)', '=SUMPRODUCT((LEN(TRIM(Invitati!B2:B))>0)*(LEN(Invitati!B2:B)-LEN(SUBSTITUTE(Invitati!B2:B;";";""))+1))'],
     ['Inviti che hanno risposto', '=COUNTUNIQUEIFS(Risposte!B2:B;Risposte!B2:B;"<>")'],
     ['Domenica – ci saranno', '=COUNTIF(Risposte!D2:D;"Sì")'],
     ['Domenica – non ci saranno', '=COUNTIF(Risposte!D2:D;"No")'],
     ['Sabato (civile) – ci saranno', '=COUNTIF(Risposte!E2:E;"Sì")'],
     ['Sabato (civile) – non ci saranno', '=COUNTIF(Risposte!E2:E;"No")'],
+    ['Sabato (apericena) – ci saranno', '=COUNTIF(Risposte!H2:H;"Sì")'],
+    ['Sabato (apericena) – non ci saranno', '=COUNTIF(Risposte!H2:H;"No")'],
+    ['Giro in barca – interessati', '=COUNTIF(Risposte!I2:I;"Sì")'],
+    ['Vegetariani', '=COUNTIF(Risposte!J2:J;"Vegetariano")'],
+    ['Vegani', '=COUNTIF(Risposte!J2:J;"Vegano")'],
+    ['Persone con allergie', '=COUNTIF(Risposte!K2:K;"?*")'],
+    ['Bambini – domenica', '=COUNTIFS(Risposte!L2:L;"Sì";Risposte!D2:D;"Sì")'],
+    ['Bambini – civile', '=COUNTIFS(Risposte!L2:L;"Sì";Risposte!E2:E;"Sì")'],
+    ['Bambini – apericena', '=COUNTIFS(Risposte!L2:L;"Sì";Risposte!H2:H;"Sì")'],
+    ['Mail di conferma RSVP da inviare', '=COUNTIF(Risposte!M2:M;"*⏳*")'],
     ['Accompagnatori (+1)', '=COUNTIF(Risposte!G2:G;"Sì")'],
     ['Contatti ricevuti (save the date)', '=COUNTA(Contatti!C2:C)'],
     ['Mail di conferma da inviare', '=COUNTIF(Contatti!J2:J;"*⏳*")'],
@@ -122,8 +154,10 @@ function setupSheets() {
   summary.setColumnWidth(1, 260);
 
   ss.setActiveSheet(guests);
-  SpreadsheetApp.getUi().alert('Fatto! Il foglio è pronto, con 4 invitati di prova.\n\n' +
-    'Ora pubblica lo script come "App web" (vedi la guida, passo 4).');
+  SpreadsheetApp.getUi().alert('Fatto! Il foglio è pronto.\n\n' +
+    'Se è la prima volta, ora pubblica lo script come "App web" (vedi la guida, passo 4).' +
+    (extraFree ? '' : '\n\n⚠️ In Invitati le colonne J e K contengono già altro: spostatelo e rilanciate, ' +
+      'perché servono per «+1» e «Bambini».'));
 }
 
 function generateMissingCodes() {
@@ -192,10 +226,17 @@ function lookup_(rawCode) {
     registerFailure_();
     return { ok: false, error: 'not_found' };
   }
-  if (isClosed_()) return { ok: false, error: 'closed' };
+  var contact = contactForCode_(SpreadsheetApp.getActive(), guest.code);
   return {
     ok: true,
-    guest: { code: guest.code, names: guest.names, lang: guest.lang, civil: guest.civil },
+    closed: isClosed_(), // dopo la data limite: si vedono le risposte, ma non si cambiano
+    guest: {
+      code: guest.code, names: guest.names, children: guest.children, plusOne: guest.plusOne,
+      // la lingua scritta in Invitati, altrimenti quella con cui hanno lasciato i contatti ('' = decide il browser)
+      lang: guest.lang || contact.lang,
+      // solo sì/no: l'indirizzo non esce mai dal foglio
+      needsEmail: !contact.emails.length
+    },
     previous: readAnswers_(guest.code)
   };
 }
@@ -209,60 +250,124 @@ function save_(data) {
   }
   if (isClosed_()) return { ok: false, error: 'closed' };
 
-  // Controlla che le persone corrispondano all'invito e che ogni risposta sia valida.
-  // Chi è invitato da solo può aggiungere un accompagnatore (+1), con il suo nome.
-  var people = Array.isArray(data.people) ? data.people : [];
-  var byName = {}, plus = null, listed = 0;
-  for (var i = 0; i < people.length; i++) {
-    var person = people[i] || {};
-    if (typeof person.sunday !== 'boolean') return { ok: false, error: 'invalid' };
-    if (guest.civil && typeof person.monday !== 'boolean') return { ok: false, error: 'invalid' };
-    if (person.plusOne) {
-      if (plus || guest.names.length !== 1) return { ok: false, error: 'invalid' };
-      var plusName = String(person.name || '').trim().slice(0, 100);
-      if (!plusName) return { ok: false, error: 'invalid' };
-      plus = { name: plusName, sunday: person.sunday, monday: person.monday };
-      continue;
-    }
-    if (guest.names.indexOf(person.name) === -1 || byName[person.name]) return { ok: false, error: 'invalid' };
-    byName[person.name] = person;
-    listed++;
-  }
-  if (listed !== guest.names.length) return { ok: false, error: 'invalid' };
+  var checked = checkPeople_(guest, data.people);
+  if (!checked) return { ok: false, error: 'invalid' };
 
-  var lang = LANGS.indexOf(data.lang) > -1 ? data.lang : guest.lang;
+  var ss = SpreadsheetApp.getActive();
   var now = new Date();
+  var email = String(data.email || '').trim().slice(0, 200);
+  if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(email)) return { ok: false, error: 'invalid' };
+  var mail;
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var ss = SpreadsheetApp.getActive();
-    var sheet = ss.getSheetByName(SHEET_ANSWERS);
+    var log = ss.getSheetByName(SHEET_LOG) || getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS);
+    var contact = contactForCode_(ss, guest.code);
+    var lang = LANGS.indexOf(data.lang) > -1 ? data.lang : (guest.lang || contact.lang || 'it');
+
+    // l'email si accetta solo se l'invito non ne ha ancora una
+    if (email && !contact.emails.length) {
+      saveRsvpEmail_(ss, guest, email, lang, now);
+      contact.emails = [email];
+      log.appendRow([now, guest.code, 'Email dall\'RSVP', safeText_(email)]);
+    }
+
+    var sheet = getAnswersSheet_(ss);
     var hadAnswers = deleteAnswerRows_(sheet, guest.code);
-
-    var row = function (name, p, isPlus) {
+    var yesNo = function (v) { return v ? 'Sì' : 'No'; };
+    var rows = checked.map(function (p) {
       return [
-        now,
-        guest.code,
-        name,
-        p.sunday ? 'Sì' : 'No',
-        guest.civil ? (p.monday ? 'Sì' : 'No') : '—',
-        lang,
-        isPlus ? 'Sì' : ''
+        now, guest.code, safeText_(p.name), yesNo(p.sunday), yesNo(p.monday), lang, p.plusOne ? 'Sì' : '',
+        yesNo(p.aperitif), yesNo(p.boat), p.diet ? DIETS_IT[p.diet] : '', safeText_(p.allergies), p.child ? 'Sì' : '', ''
       ];
-    };
-    var rows = guest.names.map(function (name) { return row(name, byName[name], false); });
-    if (plus) rows.push(row(safeText_(plus.name), plus, true));
-    sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
-
-    ss.getSheetByName(SHEET_LOG).appendRow([
+    });
+    var firstRow = sheet.getLastRow() + 1;
+    sheet.getRange(firstRow, 1, rows.length, rows[0].length).setValues(rows);
+    log.appendRow([
       now, guest.code, hadAnswers ? 'Modifica' : 'Nuova risposta',
-      safeText_(JSON.stringify({ people: people, lang: lang }))
+      safeText_(JSON.stringify({ people: checked, lang: lang }))
     ]);
+    mail = confirmRsvp_(sheet, firstRow, { code: guest.code, lang: lang, people: checked }, contact.emails, log, true);
   } finally {
     lock.releaseLock();
   }
-  return { ok: true, updatedAt: now.toISOString() };
+  return { ok: true, updatedAt: now.toISOString(), mail: mail };
+}
+
+// Controlla che le persone corrispondano all'invito (adulti, bambini, eventuale +1) e che ogni
+// risposta sia valida. Restituisce l'elenco pulito, nell'ordine dell'invito, oppure null.
+function checkPeople_(guest, people) {
+  if (!Array.isArray(people) || people.length > guest.names.length + guest.children.length + 1) return null;
+  var found = {}, plus = null;
+  for (var i = 0; i < people.length; i++) {
+    var p = people[i] || {};
+    var name = String(p.name || '').trim().slice(0, 100);
+    var events = [p.sunday, p.monday, p.aperitif, p.boat];
+    if (!name || events.some(function (v) { return typeof v !== 'boolean'; })) return null;
+    var eats = p.sunday || p.monday || p.aperitif;
+    if (eats && !DIETS_IT.hasOwnProperty(p.diet)) return null;
+    var clean = {
+      name: name, sunday: p.sunday, monday: p.monday, aperitif: p.aperitif, boat: p.boat,
+      diet: eats ? p.diet : '', allergies: eats ? String(p.allergies || '').trim().slice(0, 300) : ''
+    };
+    if (p.plusOne) {
+      if (plus || !guest.plusOne) return null;
+      clean.plusOne = true;
+      plus = clean;
+      continue;
+    }
+    if (p.child) clean.child = true;
+    var key = (p.child ? 'b:' : 'a:') + name;
+    if (found[key]) return null;
+    found[key] = clean;
+  }
+  var expected = guest.names.map(function (n) { return 'a:' + n; }).concat(guest.children.map(function (n) { return 'b:' + n; }));
+  if (Object.keys(found).length !== expected.length || expected.some(function (k) { return !found[k]; })) return null;
+  return expected.map(function (k) { return found[k]; }).concat(plus ? [plus] : []);
+}
+
+// La scheda Risposte; se è di prima delle colonne nuove (apericena, barca…), aggiunge le intestazioni
+function getAnswersSheet_(ss) {
+  var sheet = ss.getSheetByName(SHEET_ANSWERS);
+  if (!sheet || String(sheet.getRange(1, ANSWER_HEADERS.length).getValue()) !== ANSWER_HEADERS[ANSWER_HEADERS.length - 1]) {
+    sheet = getOrCreateSheet_(ss, SHEET_ANSWERS, ANSWER_HEADERS);
+  }
+  return sheet;
+}
+
+// Email e lingua lasciate nei Contatti da questo invito (tramite "Codice invito")
+function contactForCode_(ss, code) {
+  var result = { emails: [], lang: '', row: 0 };
+  var sheet = ss.getSheetByName(SHEET_CONTACTS);
+  if (!sheet || sheet.getLastRow() < 2) return result;
+  var wanted = normalizeCode_(code);
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 8).getValues();
+  rows.forEach(function (r, i) {
+    if (normalizeCode_(r[7]) !== wanted) return;
+    result.row = result.row || i + 2;
+    [r[2], r[3]].forEach(function (v) {
+      var email = String(v).replace(/^'/, '').trim();
+      if (email.indexOf('@') > 0 && result.emails.indexOf(email) === -1) result.emails.push(email);
+    });
+    var lang = String(r[6]).trim().toLowerCase();
+    if (!result.lang && LANGS.indexOf(lang) > -1) result.lang = lang;
+  });
+  return result;
+}
+
+// L'email data nell'RSVP da un invito che non ne aveva: va nella sua riga di Contatti, o in una riga nuova.
+// La colonna "Mail di conferma" si segna come fatta: riceve già la conferma dell'RSVP, non quella dei contatti.
+function saveRsvpEmail_(ss, guest, email, lang, now) {
+  var sheet = getOrCreateContactsSheet_(ss);
+  var row = contactForCode_(ss, guest.code).row;
+  if (row) {
+    sheet.getRange(row, 3).setValue(safeText_(email));
+  } else {
+    row = sheet.getLastRow() + 1;
+    sheet.getRange(row, 1, 1, 8).setValues([[now, safeText_(guest.names.join(', ')), safeText_(email), '', '', '', lang, guest.code]]);
+  }
+  sheet.getRange(row, CONFIRM_COLUMN).setValue('✓ ' + email);
 }
 
 
@@ -553,6 +658,124 @@ function confirmMessage_(to, cc, contact) {
   return message;
 }
 
+/* ---------- RSVP: mail di conferma con le risposte ---------- */
+
+var RSVP_TEXTS = {
+  it: {
+    subject: 'Alice & Max · Le vostre risposte', hello: 'Ciao {names},',
+    intro: 'grazie per averci risposto! Ecco le risposte che abbiamo registrato:',
+    sunday: 'Domenica 19 settembre – Villa Marigola', monday: 'Sabato 18 settembre – matrimonio civile',
+    aperitif: 'Sabato 18 settembre – apericena di benvenuto', boat: 'Sabato 18 settembre – giro in barca',
+    yes: 'Sì', no: 'No', boatYes: 'Mi interessa', boatNo: 'No, grazie',
+    diet: 'Esigenze alimentari', none: 'Nessuna', vegetarian: 'Vegetariano', vegan: 'Vegano', allergies: 'Allergie', plusOne: '+1',
+    change: 'Potete rivedere o cambiare le risposte fino al 30 aprile 2027 da qui:',
+    later: 'Dopo quella data, per qualsiasi cambiamento contattateci personalmente.', bye: 'A presto!'
+  },
+  fr: {
+    subject: 'Alice & Max · Vos réponses', hello: 'Bonjour {names},',
+    intro: 'merci de nous avoir répondu ! Voici les réponses que nous avons enregistrées :',
+    sunday: 'Dimanche 19 septembre – Villa Marigola', monday: 'Samedi 18 septembre – mariage civil',
+    aperitif: 'Samedi 18 septembre – apéritif dînatoire de bienvenue', boat: 'Samedi 18 septembre – balade en bateau',
+    yes: 'Oui', no: 'Non', boatYes: 'Ça m\'intéresse', boatNo: 'Non merci',
+    diet: 'Régime alimentaire', none: 'Aucun', vegetarian: 'Végétarien', vegan: 'Végan', allergies: 'Allergies', plusOne: '+1',
+    change: 'Vous pouvez revoir ou modifier vos réponses jusqu\'au 30 avril 2027 ici :',
+    later: 'Après cette date, contactez-nous personnellement pour tout changement.', bye: 'À bientôt !'
+  },
+  en: {
+    subject: 'Alice & Max · Your answers', hello: 'Hi {names},',
+    intro: 'thank you for your reply! Here are the answers we have registered:',
+    sunday: 'Sunday 19 September – Villa Marigola', monday: 'Saturday 18 September – civil wedding',
+    aperitif: 'Saturday 18 September – welcome apericena', boat: 'Saturday 18 September – boat trip',
+    yes: 'Yes', no: 'No', boatYes: 'Interested', boatNo: 'No, thanks',
+    diet: 'Dietary requirements', none: 'None', vegetarian: 'Vegetarian', vegan: 'Vegan', allergies: 'Allergies', plusOne: '+1',
+    change: 'You can review or change your answers until 30 April 2027 here:',
+    later: 'After that date, please contact us personally about any change.', bye: 'See you soon!'
+  }
+};
+
+// Manda le risposte a tutte le email dell'invito e scrive l'esito in Risposte (colonna M, prima riga dell'invito).
+// Come per i contatti, non lancia mai errori: se la mail non parte, le risposte restano salvate e la cella dice ⏳.
+function confirmRsvp_(sheet, row, answer, emails, log, limited) {
+  var cell = sheet.getRange(row, ANSWER_MAIL_COLUMN);
+  if (!emails.length) {
+    cell.setValue('nessuna email');
+    return 'none';
+  }
+  var cc = emails.some(function (e) { return e.toLowerCase() === CONFIRM_CC; }) ? '' : CONFIRM_CC;
+  var problem = '';
+  try {
+    var cache = CacheService.getScriptCache();
+    var key = 'rsvpMail_' + normalizeCode_(answer.code);
+    var count = Number(cache.get(key) || 0);
+    if (limited && count >= MAX_RSVP_MAILS_PER_INVITE) problem = 'troppe modifiche di seguito';
+    else if (MailApp.getRemainingDailyQuota() < emails.length + (cc ? 1 : 0)) problem = 'limite giornaliero di Gmail';
+    else {
+      MailApp.sendEmail(rsvpMessage_(emails, cc, answer));
+      cache.put(key, String(count + 1), 21600);
+    }
+  } catch (err) {
+    problem = String(err);
+  }
+  cell.setValue(problem ? CONFIRM_PENDING : '✓ ' + emails.join(', '));
+  log.appendRow([new Date(), answer.code, problem ? 'Mail RSVP non partita' : 'Mail RSVP',
+    safeText_(emails.join(', ') + (problem ? ' – ' + problem : ''))]);
+  return problem ? 'pending' : 'sent';
+}
+
+// La mail, in testo semplice e in HTML (nomi e allergie sempre "escaped")
+function rsvpMessage_(to, cc, answer) {
+  var T = RSVP_TEXTS[answer.lang] || RSVP_TEXTS.it;
+  var hosts = answer.people.filter(function (p) { return !p.plusOne; }).map(function (p) { return p.name; });
+  var hello = T.hello.replace('{names}', function () { return hosts.join(', '); });
+  var link = SITE_URL + '/sito-completo.html?code=' + encodeURIComponent(answer.code) + '#rsvp';
+  var blocks = answer.people.map(function (p) {
+    var lines = [
+      [T.sunday, p.sunday ? T.yes : T.no], [T.monday, p.monday ? T.yes : T.no],
+      [T.aperitif, p.aperitif ? T.yes : T.no], [T.boat, p.boat ? T.boatYes : T.boatNo]
+    ];
+    if (p.diet) lines.push([T.diet, T[p.diet]]);
+    if (p.allergies) lines.push([T.allergies, p.allergies]);
+    return { name: p.name + (p.plusOne ? ' (' + T.plusOne + ')' : ''), lines: lines };
+  });
+
+  var body = [hello, '', T.intro, ''].concat(blocks.map(function (b) {
+    return [b.name].concat(b.lines.map(function (l) { return '  ' + l[0] + ': ' + l[1]; })).join('\n') + '\n';
+  })).concat([T.change, link, '', T.later, '', T.bye, 'Alice & Max']).join('\n');
+
+  var p = function (s) { return '<p style="margin:0 0 14px">' + s + '</p>'; };
+  var html = '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1f3a5f;max-width:560px">' +
+    p(escapeHtml_(hello)) + p(escapeHtml_(T.intro)) +
+    blocks.map(function (b) {
+      return p('<strong>' + escapeHtml_(b.name) + '</strong>').replace('0 0 14px', '0 0 4px') +
+        '<table style="margin:0 0 18px;border-collapse:collapse">' + b.lines.map(function (l) {
+          return '<tr><td style="padding:2px 16px 2px 0;color:#5b6b80">' + escapeHtml_(l[0]) + '</td><td style="color:#1f3a5f">' + escapeHtml_(l[1]) + '</td></tr>';
+        }).join('') + '</table>';
+    }).join('') +
+    p(escapeHtml_(T.change) + ' <a href="' + escapeHtml_(link) + '">' + SITE_URL.replace('https://', '') + '</a>') +
+    p(escapeHtml_(T.later)) + p(escapeHtml_(T.bye) + '<br>Alice &amp; Max') + '</div>';
+
+  var message = { to: to.join(','), name: CONFIRM_SENDER_NAME, subject: T.subject, body: body, htmlBody: html };
+  if (cc) message.cc = cc;
+  return message;
+}
+
+// Dal menu: le mail RSVP rimaste ⏳. Restituisce { sent, pending }.
+function runMissingRsvpMails_(ss) {
+  var totals = { sent: 0, pending: 0 };
+  var sheet = ss.getSheetByName(SHEET_ANSWERS);
+  if (!sheet || sheet.getLastRow() < 2) return totals;
+  var log = ss.getSheetByName(SHEET_LOG) || getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS);
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, ANSWER_HEADERS.length).getValues();
+  rows.forEach(function (r, i) {
+    if (String(r[ANSWER_MAIL_COLUMN - 1]).indexOf('⏳') === -1) return;
+    var people = rows.filter(function (x) { return x[1] === r[1]; }).map(answerFromRow_);
+    var result = confirmRsvp_(sheet, i + 2, { code: String(r[1]), lang: String(r[5]), people: people }, contactForCode_(ss, r[1]).emails, log, false);
+    if (result === 'sent') totals.sent++;
+    if (result === 'pending') totals.pending++;
+  });
+  return totals;
+}
+
 // Il nome del paese nella lingua della mail (se Google non lo sa tradurre, in italiano)
 function countryName_(code, lang) {
   try {
@@ -573,7 +796,11 @@ function sendMissingConfirmations() {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    message = runMissingConfirmations_(SpreadsheetApp.getActive());
+    var ss = SpreadsheetApp.getActive();
+    message = runMissingConfirmations_(ss);
+    var rsvp = runMissingRsvpMails_(ss);
+    if (rsvp.sent) message += '\n\nRSVP: mandate ' + rsvp.sent + ' mail con le risposte.';
+    if (rsvp.pending) message += '\n\n⏳ RSVP: ne restano ' + rsvp.pending + ' (il motivo è nello Storico).';
   } finally {
     lock.releaseLock();
   }
@@ -617,9 +844,15 @@ function sendTestConfirmations() {
       name: 'Vanessa e Marco Rossi', email: me, email2: '', phones: ['+393331234567'], lang: lang,
       address: { street: 'Via dei Limoni 1', street2: '', zip: '19032', city: 'Lerici', country: 'IT' }
     }));
+    MailApp.sendEmail(rsvpMessage_([me], '', {
+      code: 'LIMONE-4K7', lang: lang, people: [
+        { name: 'Vanessa', sunday: true, monday: true, aperitif: true, boat: true, diet: 'vegetarian', allergies: 'Noci' },
+        { name: 'Leo', child: true, sunday: true, monday: false, aperitif: false, boat: false, diet: 'none', allergies: '' }
+      ]
+    }));
   });
-  SpreadsheetApp.getUi().alert('Mandate 3 mail di prova (italiano, francese, inglese) a ' + me + '.\n\n' +
-    'Nessuna riga è stata aggiunta ai Contatti.');
+  SpreadsheetApp.getUi().alert('Mandate 6 mail di prova (contatti e RSVP, in italiano, francese e inglese) a ' + me + '.\n\n' +
+    'Nessuna riga è stata aggiunta al foglio.');
 }
 
 
@@ -956,18 +1189,20 @@ function findGuest_(rawCode) {
   if (!wanted) return null;
   var sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_GUESTS);
   if (!sheet || sheet.getLastRow() < 2) return null;
-  var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).getValues();
+  var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, GUEST_EXTRA_COLUMN + 1).getValues();
+  var split = function (v) { return String(v).split(/[;\n]/).map(function (s) { return s.trim(); }).filter(String); };
   for (var i = 0; i < values.length; i++) {
     var r = values[i];
     if (r[0] && normalizeCode_(r[0]) === wanted) {
-      var names = String(r[1]).split(/[;\n]/).map(function (s) { return s.trim(); }).filter(String);
+      var names = split(r[1]);
       if (!names.length) return null;
       var lang = String(r[2]).trim().toLowerCase();
       return {
         code: String(r[0]).trim(),
         names: names,
-        lang: LANGS.indexOf(lang) > -1 ? lang : 'it',
-        civil: /^(s[iì]|si|yes|y|oui|x|1|true|vero)$/i.test(String(r[3]).trim())
+        children: split(r[GUEST_EXTRA_COLUMN]),
+        plusOne: /^(s[iì]|yes|y|oui|x|1|\+1|true|vero)$/i.test(String(r[GUEST_EXTRA_COLUMN - 1]).trim()),
+        lang: LANGS.indexOf(lang) > -1 ? lang : ''
       };
     }
   }
@@ -981,16 +1216,24 @@ function readAnswers_(code) {
   var people = [], updatedAt = null;
   values.forEach(function (r) {
     if (String(r[1]) !== code) return;
-    var person = {
-      name: String(r[2]).replace(/^'/, ''),
-      sunday: r[3] === 'Sì' ? true : r[3] === 'No' ? false : null,
-      monday: r[4] === 'Sì' ? true : r[4] === 'No' ? false : null
-    };
-    if (r[6] === 'Sì') person.plusOne = true;
-    people.push(person);
+    people.push(answerFromRow_(r));
     if (r[0] instanceof Date) updatedAt = r[0].toISOString();
   });
   return people.length ? { updatedAt: updatedAt, people: people } : null;
+}
+
+// Una riga di Risposte → la persona come la usa il sito (null = risposta che manca)
+function answerFromRow_(r) {
+  var yesNo = function (v) { return v === 'Sì' ? true : v === 'No' ? false : null; };
+  var text = function (v) { return String(v).replace(/^'/, ''); };
+  var person = {
+    name: text(r[2]), sunday: yesNo(r[3]), monday: yesNo(r[4]), aperitif: yesNo(r[7]), boat: yesNo(r[8]),
+    diet: Object.keys(DIETS_IT).filter(function (k) { return DIETS_IT[k] === r[9]; })[0] || '',
+    allergies: text(r[10])
+  };
+  if (r[6] === 'Sì') person.plusOne = true;
+  if (r[11] === 'Sì') person.child = true;
+  return person;
 }
 
 function deleteAnswerRows_(sheet, code) {

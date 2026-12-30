@@ -20,7 +20,9 @@ Il totale (di tutti i visitatori) lo tiene lo script Google: `GET ?action=hearts
 (Apps Script → Impostazioni progetto → Proprietà script, chiave `hearts`), non nel foglio: per azzerarlo si cancella lì.
 Senza indirizzo dello script o in modalità di prova il contatore resta solo nel browser.
 
-Quando l'RSVP sarà pronto: rimettere il benvenuto come pagina principale (`benvenuto.html` → `index.html`, e i rimandi in `js/main.js` e `js/prova.js`), togliendo il `noindex` dalla nuova `index.html`.
+**Il sito è chiuso:** finché `js/config.js` ha `siteOpen: false`, chi apre `benvenuto.html` o `sito-completo.html` senza la modalità di prova viene mandato alla pagina principale, anche con un codice vero.
+
+Quando l'RSVP sarà pronto: `siteOpen: true` in `js/config.js` (e `SITE_OPEN = True` in `tests/controlla_sito.py`), poi rimettere il benvenuto come pagina principale (`benvenuto.html` → `index.html`, e i rimandi in `js/main.js` e `js/prova.js`), togliendo il `noindex` dalla nuova `index.html`.
 
 Le altre pagine (`benvenuto.html`, `sito-completo.html`, `save-the-date.html`) hanno `<meta name="robots" content="noindex">`: i motori di ricerca non devono mostrarle. Restano però pubbliche per chi conosce l'indirizzo.
 
@@ -67,7 +69,7 @@ benvenuto.html             benvenuto: data + codice (vedi sopra)
 sito-completo.html         sito completo: hero, programma, viaggio, RSVP
 save-the-date.html         la vecchia save the date (modulo contatti)
 css/style.css              stile; colori e font in :root
-js/config.js               indirizzo dello script Google (vuoto = modalità di prova)
+js/config.js               indirizzo dello script Google (vuoto = modalità di prova) e siteOpen (sito aperto o chiuso)
 js/i18n.js                 TUTTI i testi nelle tre lingue
 js/main.js                 cambio lingua + logica RSVP
 assets/img/                acquerelli ottimizzati per il web
@@ -94,12 +96,14 @@ Non serve nessun build. Per vedere il sito in locale basta aprire `index.html` (
 
 Gli invitati finti (gli stessi di `TEST_GUESTS` in `Code.gs`):
 
-| Codice | Invitati | Lingua | Civile |
+| Codice | Invitati | Lingua | Cosa si prova |
 |---|---|---|---|
-| `LIMONE-4K7` | Giulia, Marco | it | sì |
-| `ONDA-9RT` | Claire | fr | sì |
-| `VELA-3MX` | Luca, Sara, Tommaso | it | sì |
-| `SOLE-8PW` | Emma, James | en | sì |
+| `LIMONE-4K7` | Giulia, Marco | it | coppia |
+| `ONDA-9RT` | Claire | fr | può portare un +1; non abbiamo la sua email |
+| `VILLA-2G3` | Alice | en | da sola, senza +1 (solo nel sito) |
+| `VELA-3MX` | Luca, Sara, Tommaso | it | tre adulti |
+| `SOLE-8PW` | Emma, James + Leo, Mia | en | con bambini |
+| `FARO-5CH` | Anna | it | come si vede dopo la data limite (solo nel sito) |
 
 Per collegare il Google Sheet vero, segui **`apps-script/GUIDA.md`**.
 
@@ -110,8 +114,8 @@ I testi della save the date stanno in `js/save-the-date-i18n.js`, quelli del sit
 La lingua iniziale viene scelta in quest'ordine:
 
 1. `?lang=fr` nell'indirizzo;
-2. la scelta fatta dall'ospite con i pulsanti, durante la stessa visita;
-3. la lingua dell'invito, dopo aver inserito il codice (anche se in una visita precedente aveva scelto un'altra lingua);
+2. la scelta fatta dall'ospite con i pulsanti, durante la stessa visita (anche nel benvenuto);
+3. la lingua dell'invito, dopo aver inserito il codice: quella scritta in Invitati o, se manca, quella con cui ha lasciato i contatti (anche se in una visita precedente aveva scelto un'altra lingua);
 4. l'ultima lingua usata su quel browser, poi la lingua del browser;
 5. l'italiano.
 
@@ -125,7 +129,8 @@ A ogni Pull Request verso `main`, GitHub lancia **«Controllo del sito»** (`.gi
 - che ogni immagine, CSS e script citato esista, e che ogni testo abbia la traduzione in IT, FR ed EN;
 - save the date e sito completo in tre lingue, su desktop e su telefono: nessun errore JavaScript, nessun testo vuoto, immagini caricate, niente scroll orizzontale;
 - il modulo dei contatti (numeri di prova di vari paesi, errori, invio, riepilogo alla visita successiva);
-- l'RSVP del sito completo con un invitato finto;
+- l'RSVP con invitati finti: coppia, +1, bambini, email mancante, ritorno con lo stesso codice, dopo la data limite;
+- la parte RSVP dello script: salvataggio, rilettura, mail con le risposte (foglio e Gmail finti);
 - che `apps-script/Code.gs` non abbia errori di sintassi, «Controlla i contatti» sui casi tipici e le mail di conferma (a chi partono, Max in copia, limite di Gmail, menu delle mail mancanti).
 
 La rete verso Google è finta: **nessun dato arriva al foglio vero** e **nessuna mail parte davvero**. Spunta verde = si può unire; rossa = nella pagina della Pull Request, **Checks → Controllo del sito**, c'è l'elenco con ✗ di cosa non va.
@@ -189,7 +194,7 @@ Il vecchio indirizzo `abiolchi.github.io/matrimonio-sito/` porta da solo al domi
 - [ ] Incollare il nuovo `Code.gs`, dare il permesso per le mail (menu **Mandami le mail di conferma di prova**) e pubblicare una **nuova versione** del deployment
 - [ ] Al momento dell'RSVP: tornare al sito completo (vedi sopra), collegare contatti e inviti con **💍 Matrimonio → Controlla i contatti** (`apps-script/GUIDA.md`) e mandare a ogni contatto il suo link personale
 - [ ] Collegare il Google Sheet (`apps-script/GUIDA.md`) e inserire la lista invitati vera
-- [ ] Data limite RSVP: `[DATA]` / `[DATE]` in i18n.js (chiave `rsvpSub`) e `RSVP_DEADLINE` in Code.gs
+- [x] Data limite RSVP: 30 aprile 2027 (testi in `js/i18n.js`, `RSVP_DEADLINE` in Code.gs: il controllo verifica che coincidano)
 - [ ] Sezione viaggio e alloggio
 - [ ] Luogo preciso del civile (Lerici o Tellaro) e link Google Maps; luogo dell'aperitivo di benvenuto
 - [ ] Collegare il dominio alicemaxlerici.it (DNS, verifica su GitHub, Enforce HTTPS: vedi «Dominio») e rinnovarlo prima del 28/10/2027

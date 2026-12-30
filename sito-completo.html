@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <!-- qui in alto: se il sito è chiuso si va subito a index.html, senza far vedere la pagina -->
+  <script src="js/config.js"></script>
+  <script src="js/prova.js"></script>
   <title>Alice &amp; Max · 19.09.2027 · Lerici</title>
   <meta name="description" content="Alice & Max · 19 settembre 2027 · Lerici">
   <meta name="theme-color" content="#FBF7EE">
@@ -51,7 +54,7 @@
       <div class="date" data-i18n="date">Domenica 19 settembre 2027</div>
       <div class="place" data-i18n="place">Lerici · Golfo dei Poeti</div>
       <p class="intro" data-i18n="intro">Saremmo felici di festeggiare con voi in riva al mare, in Liguria. Qui troverete tutte le informazioni, che aggiorneremo man mano.</p>
-      <a class="btn" href="#rsvp" data-i18n="cta">Conferma la presenza</a>
+      <a class="btn" id="cta" href="#rsvp" data-i18n="cta">Conferma la presenza</a>
     </div>
   </section>
 
@@ -74,7 +77,7 @@
             <dl class="facts">
               <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev1Time">dal pomeriggio fino a tarda notte</dd></div>
               <div><dt data-i18n="labelPlace">Luogo</dt><dd>Villa Marigola, Lerici</dd></div>
-              <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSoon">presto qui</dd></div>
+              <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressFormal">Formale: abito lungo per le signore, completo elegante per i signori</dd></div>
             </dl>
             <a class="map-link" href="https://maps.app.goo.gl/RPm8QRS6ktQr2fqP8" target="_blank" rel="noopener" data-i18n="mapLink">Apri su Google Maps</a>
           </div>
@@ -87,38 +90,20 @@
   <section id="saturday" class="wrap saturday">
     <h2 data-i18n="satTitle">Il giorno prima</h2>
     <p class="section-intro" data-i18n="satIntro">Sabato 18 settembre, per chi arriva già il giorno prima, altri momenti di festa insieme.</p>
-    <div class="cards">
-      <article class="card">
-        <img src="assets/img/castello-lerici.jpg" width="800" height="796" loading="lazy" alt="" data-i18n-alt="altCastle">
+    <div class="cards cards-one">
+      <article class="card card-wide">
+        <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="24" cy="38" r="15" stroke="#E8B931" stroke-width="5"/><circle cx="24" cy="38" r="17.5"/><circle cx="24" cy="38" r="12.5"/><circle cx="41" cy="38" r="15" stroke="#E8B931" stroke-width="5"/><circle cx="41" cy="38" r="17.5"/><circle cx="41" cy="38" r="12.5"/><path d="M27 8h11l5 5-10.500 9L22 13z" fill="#FBF7EE" stroke-linejoin="round"/><path d="M22 13h21M27 8l5.500 14L38 8" stroke-linejoin="round"/></g></svg></div>
         <div class="card-body">
           <div class="card-day" data-i18n="satMorning">Sabato 18 · mattina</div>
           <h3 class="title" data-i18n="ev2Title">Matrimonio civile</h3>
           <dl class="facts">
-            <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev2Time">12:30</dd></div>
-            <div><dt data-i18n="labelPlace">Luogo</dt><dd>Lerici</dd></div>
-            <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSoon">presto qui</dd></div>
+            <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev2Time">da definire (tarda mattinata)</dd></div>
+            <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="ev2Place">Lerici o Tellaro</dd></div>
+            <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSummer">Elegante estivo</dd></div>
           </dl>
-          <p class="card-note" data-i18n="ev2After">Seguito da un rinfresco.</p>
-          <p class="card-note small" data-i18n="ev2Change">L'orario e il luogo potrebbero cambiare di poco (forse un'ora prima, forse a Tellaro): vi aggiorneremo qui.</p>
         </div>
       </article>
-      <article class="card">
-        <div class="card-icon" aria-hidden="true">
-          <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M33 8v36" fill="none"/><path d="M33 10l15 30H33z" fill="#FBF7EE"/><path d="M31 15L19 40h12z" fill="#E8B931"/><path d="M12 45h40l-6 7H18z" fill="currentColor"/><path d="M4 59c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none"/></g></svg>
-        </div>
-        <div class="card-body">
-          <div class="card-day" data-i18n="satAfternoon">Sabato 18 · pomeriggio</div>
-          <h3 class="title" data-i18n="evBoatTitle">Giro in barca a Portovenere e Palmaria</h3>
-          <dl class="facts">
-            <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="evBoatTime">circa 14:30 – 18:30 (da confermare)</dd></div>
-            <div><dt data-i18n="labelDuration">Durata</dt><dd data-i18n="evBoatDuration">4 ore</dd></div>
-            <div><dt data-i18n="labelCost">Costo</dt><dd data-i18n="evBoatCost">80 € a persona</dd></div>
-            <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSoon">presto qui</dd></div>
-          </dl>
-          <p class="card-note" data-i18n="evBoatNote">Facoltativo: vi diremo presto come prenotare.</p>
-        </div>
-      </article>
-      <article class="card">
+      <article class="card card-wide">
         <div class="card-icon" aria-hidden="true">
           <svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 40a14 14 0 0 1 28 0z" fill="#E8B931"/><path d="M32 20v-7M20 27l-5-5M44 27l5-5M13 38H6M51 38h7" fill="none"/><path d="M4 47c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none"/><path d="M4 55c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none" opacity=".55"/></g></svg>
         </div>
@@ -128,11 +113,12 @@
           <dl class="facts">
             <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="evAperTime">al tramonto</dd></div>
             <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="evAperPlace">Lerici / San Terenzio (da definire)</dd></div>
-            <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSoon">presto qui</dd></div>
+            <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSummer">Elegante estivo</dd></div>
           </dl>
         </div>
       </article>
     </div>
+    <p class="section-intro sat-update" data-i18n="satUpdate">Aggiorneremo il programma appena orari e luoghi saranno definiti.</p>
   </section>
 
   <!-- ======================= RSVP ======================= -->
@@ -145,7 +131,7 @@
         <div class="panel-inner">
           <div class="panel-head">
             <h2>RSVP</h2>
-            <p data-i18n="rsvpSub">Ti chiediamo di rispondere entro il [DATA].</p>
+            <p data-i18n="rsvpDeadline">Vi chiediamo di rispondere entro il 30 aprile 2027.</p>
           </div>
           <form id="code-form" class="stack" novalidate>
             <div class="field">
@@ -168,6 +154,7 @@
         <div class="hello">
           <h2 id="hello" tabindex="-1"></h2>
           <p id="hello-sub"></p>
+          <p class="deadline" data-i18n="rsvpDeadline">Vi chiediamo di rispondere entro il 30 aprile 2027.</p>
           <p id="already" class="note" hidden></p>
           <button type="button" id="not-me" class="link-btn" data-i18n="notMe">Non sei tu? Inserisci un altro codice</button>
         </div>
@@ -178,78 +165,118 @@
           <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
         </div>
 
+        <!-- Le righe sì/no, il riquadro del +1 e quello del cibo li costruisce js/main.js -->
+
         <!-- Parte 1: domenica -->
-        <section id="part1" class="part" aria-labelledby="q1">
+        <section id="part1" class="part" aria-labelledby="q-sun">
           <div class="event">
             <img src="assets/img/villa-marigola-giardino.jpg" width="800" height="793" alt="" data-i18n-alt="altVilla">
             <div>
-              <div class="part-label" data-i18n="part1">Parte 1</div>
+              <div class="part-label" data-i18n="part1">Parte 1 · Domenica</div>
               <h3 data-i18n="ev1Title">Cerimonia simbolica e ricevimento</h3>
               <dl class="facts">
                 <div><dt data-i18n="labelDate">Data</dt><dd data-i18n="ev1Day">Domenica 19 settembre 2027</dd></div>
                 <div><dt data-i18n="labelTime">Orario</dt><dd>16:00 – 02:00</dd></div>
                 <div><dt data-i18n="labelPlace">Luogo</dt><dd>Villa Marigola, Lerici</dd></div>
+                <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressFormal">Formale: abito lungo per le signore, completo elegante per i signori</dd></div>
               </dl>
               <a class="map-link" href="https://maps.app.goo.gl/RPm8QRS6ktQr2fqP8" target="_blank" rel="noopener" data-i18n="mapLink">Apri su Google Maps</a>
             </div>
           </div>
+          <p class="event-text" data-i18n="ev1Desc">La giornata comincia con un rito di matrimonio simbolico, poi la cena e la festa fino a tarda notte.</p>
           <fieldset>
-            <legend id="q1"></legend>
+            <legend id="q-sun"></legend>
             <div id="rows-sun" class="people"></div>
-            <!-- +1: solo per gli inviti con una persona; segnarlo qui vuol dire che viene domenica -->
-            <div id="plus-box-sun" class="plus" hidden>
-              <label class="check">
-                <input type="checkbox" id="plus-on-sun">
-                <span data-i18n="plusLabel">Porto un accompagnatore (+1)</span>
-              </label>
-              <div id="plus-fields-sun" class="field" hidden>
-                <label for="plus-name-sun" data-i18n="plusNameLabel">Nome e cognome dell'accompagnatore</label>
-                <input id="plus-name-sun" type="text" maxlength="100" autocomplete="off" aria-describedby="err-plus-sun">
-                <div id="err-plus-sun" class="error" role="alert" data-i18n="errPlusName" hidden>Scrivi il nome dell'accompagnatore.</div>
-              </div>
-            </div>
+            <div id="plus-sun" class="plus" hidden></div>
           </fieldset>
-          <div id="err-sun" class="error" role="alert" data-i18n="errAnswerAll" hidden>Rispondi per ogni persona.</div>
+          <div id="food-sun" class="food" hidden></div>
+          <div id="err-1" class="error" role="alert" data-i18n="errAnswerAll" hidden>Rispondi per ogni persona.</div>
           <div class="actions">
-            <button type="button" id="next-btn" class="btn btn-wide" data-i18n="next">Avanti</button>
-            <button type="submit" id="send-btn-1" class="btn btn-wide" data-i18n="send" hidden>Invia</button>
+            <button type="button" id="next-1" class="btn btn-wide" data-i18n="next">Avanti</button>
           </div>
         </section>
 
-        <!-- Parte 2: matrimonio civile di sabato (solo per chi è invitato al civile) -->
-        <section id="part2" class="part" aria-labelledby="q2" hidden>
+        <!-- Parte 2: sabato (civile + apericena) -->
+        <section id="part2" class="part" aria-labelledby="part2-label" hidden>
           <div class="event">
-            <img src="assets/img/castello-lerici.jpg" width="800" height="796" alt="" data-i18n-alt="altCastle">
+            <div class="event-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="24" cy="38" r="15" stroke="#E8B931" stroke-width="5"/><circle cx="24" cy="38" r="17.5"/><circle cx="24" cy="38" r="12.5"/><circle cx="41" cy="38" r="15" stroke="#E8B931" stroke-width="5"/><circle cx="41" cy="38" r="17.5"/><circle cx="41" cy="38" r="12.5"/><path d="M27 8h11l5 5-10.500 9L22 13z" fill="#FBF7EE" stroke-linejoin="round"/><path d="M22 13h21M27 8l5.500 14L38 8" stroke-linejoin="round"/></g></svg></div>
             <div>
-              <div class="part-label" data-i18n="part2">Parte 2</div>
+              <div class="part-label" id="part2-label" tabindex="-1" data-i18n="part2">Parte 2 · Sabato</div>
               <h3 data-i18n="ev2Title">Matrimonio civile</h3>
               <dl class="facts">
                 <div><dt data-i18n="labelDate">Data</dt><dd data-i18n="ev2Day">Sabato 18 settembre 2027</dd></div>
-                <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev2Time">Mattina</dd></div>
-                <div><dt data-i18n="labelPlace">Luogo</dt><dd>Lerici / Tellaro</dd></div>
+                <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev2Time">da definire (tarda mattinata)</dd></div>
+                <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="ev2Place">Lerici o Tellaro</dd></div>
+                <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSummer">Elegante estivo</dd></div>
               </dl>
             </div>
           </div>
           <fieldset>
-            <legend id="q2"></legend>
+            <legend id="q-mon"></legend>
             <div id="rows-mon" class="people"></div>
-            <!-- +1 solo per il civile: compare se non è stato segnato nella Parte 1 -->
-            <div id="plus-box-mon" class="plus" hidden>
-              <label class="check">
-                <input type="checkbox" id="plus-on-mon">
-                <span data-i18n="plusLabel">Porto un accompagnatore (+1)</span>
-              </label>
-              <div id="plus-fields-mon" class="field" hidden>
-                <label for="plus-name-mon" data-i18n="plusNameLabel">Nome e cognome dell'accompagnatore</label>
-                <input id="plus-name-mon" type="text" maxlength="100" autocomplete="off" aria-describedby="err-plus-mon">
-                <div id="err-plus-mon" class="error" role="alert" data-i18n="errPlusName" hidden>Scrivi il nome dell'accompagnatore.</div>
-              </div>
-            </div>
+            <div id="plus-mon" class="plus" hidden></div>
           </fieldset>
-          <div id="err-mon" class="error" role="alert" data-i18n="errAnswerAll" hidden>Rispondi per ogni persona.</div>
+
+          <div class="event event-next">
+            <div class="event-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 40a14 14 0 0 1 28 0z" fill="#E8B931"/><path d="M32 20v-7M20 27l-5-5M44 27l5-5M13 38H6M51 38h7" fill="none"/><path d="M4 47c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none"/><path d="M4 55c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none" opacity=".55"/></g></svg></div>
+            <div>
+              <h3 data-i18n="evAperTitle">Apericena di benvenuto</h3>
+              <dl class="facts">
+                <div><dt data-i18n="labelDate">Data</dt><dd data-i18n="ev2Day">Sabato 18 settembre 2027</dd></div>
+                <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="evAperTime">da definire (verso il tramonto)</dd></div>
+                <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="evAperPlace">Lerici o San Terenzio</dd></div>
+                <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSummer">Elegante estivo</dd></div>
+              </dl>
+            </div>
+          </div>
+          <p class="event-text" data-i18n="evAperDesc">Offriamo noi! Luogo e ora sono ancora da definire, ma ci serve sapere chi ci sarà.</p>
+          <fieldset>
+            <legend id="q-ape"></legend>
+            <div id="rows-ape" class="people"></div>
+            <div id="plus-ape" class="plus" hidden></div>
+          </fieldset>
+          <!-- cibo: qui solo per chi viene sabato e non domenica -->
+          <div id="food-sat" class="food" hidden></div>
+          <div id="err-2" class="error" role="alert" data-i18n="errAnswerAll" hidden>Rispondi per ogni persona.</div>
           <div class="actions">
-            <button type="button" id="back-btn" class="btn btn-ghost" data-i18n="back">Indietro</button>
-            <button type="submit" id="send-btn-2" class="btn btn-wide" data-i18n="send">Invia</button>
+            <button type="button" id="back-2" class="btn btn-ghost" data-i18n="back">Indietro</button>
+            <button type="button" id="next-2" class="btn btn-wide" data-i18n="next">Avanti</button>
+            <!-- se non viene nessuno, la Parte 3 non serve -->
+            <button type="submit" id="send-2" class="btn btn-wide" data-i18n="send" hidden>Invia</button>
+          </div>
+        </section>
+
+        <!-- Parte 3: giro in barca (interesse) ed email se manca -->
+        <section id="part3" class="part" aria-labelledby="part3-label" hidden>
+          <div class="event">
+            <div class="event-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M33 8v36" fill="none"/><path d="M33 10l15 30H33z" fill="#FBF7EE"/><path d="M31 15L19 40h12z" fill="#E8B931"/><path d="M12 45h40l-6 7H18z" fill="currentColor"/><path d="M4 59c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" fill="none"/></g></svg></div>
+            <div>
+              <div class="part-label" id="part3-label" tabindex="-1" data-i18n="part3">Parte 3 · Altro</div>
+              <h3 data-i18n="evBoatTitle">Giro in barca a Portovenere e Palmaria</h3>
+              <dl class="facts">
+                <div><dt data-i18n="labelDate">Data</dt><dd data-i18n="evBoatDay">Sabato 18 settembre 2027, pomeriggio</dd></div>
+                <div><dt data-i18n="labelDuration">Durata</dt><dd data-i18n="evBoatDuration">circa 4 ore</dd></div>
+                <div><dt data-i18n="labelCost">Costo</dt><dd data-i18n="evBoatCost">intorno a 80 € a persona</dd></div>
+              </dl>
+            </div>
+          </div>
+          <p class="event-text" data-i18n="evBoatDesc">Il Golfo di Lerici è bellissimo.</p>
+          <fieldset>
+            <legend id="q-boat"></legend>
+            <div id="rows-boat" class="people"></div>
+            <div id="plus-boat" class="plus" hidden></div>
+          </fieldset>
+          <!-- solo se nei contatti dell'invito non c'è nessuna email -->
+          <div id="email-box" class="field email-box" hidden>
+            <label for="email" data-i18n="emailLabel">La vostra email (facoltativa)</label>
+            <p id="email-help" data-i18n="emailHelp">Non abbiamo un vostro indirizzo: se ce lo lasciate, vi mandiamo la conferma e gli avvisi.</p>
+            <input id="email" type="email" maxlength="200" autocomplete="email" inputmode="email" aria-describedby="email-help err-email">
+            <div id="err-email" class="error" role="alert" data-i18n="errEmail" hidden>Controlla l'indirizzo email.</div>
+          </div>
+          <div id="err-3" class="error" role="alert" data-i18n="errAnswerAll" hidden>Rispondi per ogni persona.</div>
+          <div class="actions">
+            <button type="button" id="back-3" class="btn btn-ghost" data-i18n="back">Indietro</button>
+            <button type="submit" id="send-3" class="btn btn-wide" data-i18n="send">Invia</button>
           </div>
         </section>
 
@@ -257,7 +284,7 @@
         <div id="send-error" class="error" role="alert" hidden></div>
       </form>
 
-      <!-- Passo 3: grazie -->
+      <!-- Passo 3: grazie, oppure le risposte già date (tornando con lo stesso codice) -->
       <div id="thanks" class="panel-inner thanks" hidden>
         <div class="symbols" aria-hidden="true">
           <!-- case colorate -->
@@ -273,7 +300,10 @@
         </div>
         <h2 id="thanks-title" tabindex="-1"></h2>
         <p id="thanks-body"></p>
-        <figure>
+        <p id="thanks-mail" hidden></p>
+        <p id="closed-note" class="note" data-i18n="closedNote" hidden>Le risposte sono chiuse.</p>
+        <div id="recap" class="recap" hidden></div>
+        <figure id="thanks-figure">
           <img src="assets/img/matrimonio-villa.jpg" width="900" height="900" loading="lazy" alt="" data-i18n-alt="altWedding">
           <figcaption data-i18n="imgCaption">Questa immagine non rispecchia affatto la realtà</figcaption>
         </figure>
@@ -281,6 +311,7 @@
           <button type="button" id="edit-btn" class="btn btn-ghost" data-i18n="editAnswers">Modifica le risposte</button>
           <a class="btn" href="#top" data-i18n="backHome">Torna alla home</a>
         </div>
+        <button type="button" id="not-me-2" class="link-btn" data-i18n="notMe">Non sei tu? Inserisci un altro codice</button>
       </div>
 
     </div>
@@ -351,8 +382,6 @@
     <span data-i18n="sourceLink">Il codice su GitHub</span></a></p>
 </footer>
 
-<script src="js/config.js"></script>
-<script src="js/prova.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/main.js"></script>
 </body>

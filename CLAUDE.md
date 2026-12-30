@@ -12,8 +12,9 @@ Leggi anche README.md e apps-script/GUIDA.md.
   File suoi: `css/attesa.css` (dopo `style.css` e `save-the-date.css`), `js/attesa-i18n.js` (`window.WAIT_TRANSLATIONS`, programma copiato da `save-the-date-i18n.js`), `js/attesa.js` (lingue + cuori). Non carica `prova.js`.
   Pulsante «Lasciateci un cuore di incoraggiamento» (`#heart-btn`, `#heart-count`): cuoricini che volano + contatore condiviso,
   in `Code.gs` (`heartCount_`/`addHearts_`, proprietà script `hearts`, max 20 a richiesta e 1000 ogni 10 min); clic ravvicinati = una sola POST.
+- **Sito chiuso**: `siteOpen: false` in `js/config.js` (e `SITE_OPEN` nei controlli). Senza `?prova=basilico`, `benvenuto.html` e `sito-completo.html` rimandano a `index.html` prima di mostrarsi, anche con un codice vero (`js/prova.js`, caricato in `<head>`). **Non metterlo a `true` finché Alice non lo chiede esplicitamente.**
 - `benvenuto.html` = il benvenuto con il codice, pronto ma senza link (prova: `benvenuto.html?prova=basilico`). Area personale senza codice, «Non sei tu?» ed «Esci dalla prova» portano qui.
-  Quando l'RSVP apre: tornerà `index.html` (rinominare, togliere il `noindex` e aggiornare `js/main.js`, `js/prova.js`, controlli, README).
+  Quando Alice dice di aprire: `siteOpen: true` + `SITE_OPEN = True`, e tornerà `index.html` (rinominare, togliere il `noindex` e aggiornare `js/main.js`, `js/prova.js`, controlli, README).
 - Tutte le pagine tranne `index.html` hanno `noindex` (lo verifica il controllo): vale anche per eventuali pagine nuove nascoste.
 - `benvenuto.html` = benvenuto: solo «Alice & Max», la data 19 · 09 · 2027 e la casella del codice personale (niente luoghi né programma).
   File suoi: `css/benvenuto.css`, `js/benvenuto-i18n.js` (`window.WELCOME_TRANSLATIONS`), `js/benvenuto.js`.
@@ -24,8 +25,8 @@ Leggi anche README.md e apps-script/GUIDA.md.
 - **Area personale** = `sito-completo.html`, solo con il codice (`?code=…` o quello ricordato; senza codice → `benvenuto.html`).
   Entrando si resta in cima (prima le informazioni); «Non sei tu?» dimentica il codice e torna al benvenuto.
   Banda fissa `.site-bar` (A & M, lingue, menu che scorre di lato sul telefono). Sezioni in quest'ordine (`AREA_SECTIONS` nei controlli):
-  `#day` Il matrimonio (domenica) · `#saturday` Il giorno prima (civile 12:30 Lerici + rinfresco, barca Portovenere/Palmaria 80 € ~14:30–18:30, apericena al tramonto Lerici/San Terenzio) · `#rsvp` · `#travel` Come arrivare (aereo, treno, auto, parcheggi, Villa Marigola) · `#stay` Dove dormire (mappa hotel) · `#around` Cosa fare in zona.
-  È uno **scheletro**: «presto qui» / «In preparazione» da riempire; ogni evento ha la riga Dress code. Lista di cosa scrivere in `DA-COMPLETARE.md` (allergie → nell'RSVP, con Code.gs).
+  `#day` Il matrimonio (domenica) · `#saturday` Il giorno prima (civile, orario da definire, tarda mattinata; niente cenno al rinfresco; sotto, apericena di benvenuto offerta, da definire; il giro in barca **non** sta qui, solo nell'RSVP, perché non lo offrono Alice e Max) · `#rsvp` · `#travel` Come arrivare (aereo, treno, auto, parcheggi, Villa Marigola) · `#stay` Dove dormire (mappa hotel) · `#around` Cosa fare in zona.
+  È uno **scheletro**: «presto qui» / «In preparazione» da riempire; ogni evento ha la riga Dress code (domenica `dressFormal`, civile e apericena `dressSummer`; la barca non ce l'ha). Lista di cosa scrivere in `DA-COMPLETARE.md`.
 
 ## La vecchia save the date (`save-the-date.html`, senza link)
 - `save-the-date.html` era la save the date che raccoglie i contatti, **un modulo per invito** (singolo, coppia o famiglia): nomi, email, cellulare WhatsApp; facoltativi, raggruppati sotto «Se siete in coppia»: seconda email e secondo cellulare. Niente "aggiungi un'altra persona".
@@ -57,14 +58,18 @@ Leggi anche README.md e apps-script/GUIDA.md.
   - codice personale per invito (`LIMONE-4K7`), anche via link `?code=…`;
   - dati in Google Sheet + Apps Script (`apps-script/Code.gs`), con le schede Invitati, Risposte (una riga per persona, sostituite a ogni modifica), Storico e Riepilogo;
   - Modalità di prova (`js/prova.js`, caricato subito dopo `js/config.js`): `?prova=basilico` sul sito vero (sessionStorage, fascia gialla, «Esci dalla prova») oppure `endpoint` vuoto in locale. Invitati finti in `window.PROVA.guests` (gli stessi di TEST_GUESTS in Code.gs); nessuna richiesta a Google; in prova il benvenuto ricorda il codice in `guestCodeProva`, non in `guestCode`.
-  - Il flusso ricalca il vecchio modulo Tally "RSVP - Wedding of Alice & Max" (id eq1dQ0):
-    1. Parte 1 (domenica): sì/no per persona; sotto ogni persona compare un riquadro giallo (sunYes / sunNo "Perché?? 🤌🏼"). Niente messaggio libero.
-    2. Parte 2 (civile): solo se l'invito ha "Invitati al civile = sì"; sotto ogni persona un messaggio secondo la sua combinazione domenica+civile (msgBoth / msgSundayOnly / msgMondayOnly / msgNone).
-    +1: ogni invito con una sola persona può mettere il tick "+1" e scrivere il nome dell'accompagnatore (obbligatorio).
-      Tick nella Parte 1 → il +1 viene domenica (niente sì/no); nella Parte 2 ha la sua riga sì/no per il civile.
-      Nessun tick nella Parte 1 → nella Parte 2 ricompare il tick: se lo mette, il +1 viene solo al civile.
-      Il tick è chiaro e bloccato finché l'invitato non risponde "Ci sarò" a quell'evento; se passa a "no" si toglie da solo. In Risposte è una riga in più con "Sì" nella colonna G "+1 (accompagnatore)".
-    3. Grazie: simboli di Lerici in SVG e l'acquerello con la didascalia "non rispecchia la realtà".
+  - Flusso (`EVENTS` in `js/main.js`), una riga per persona, **tutti gli inviti a tutti gli eventi**:
+    1. Parte 1 domenica: sì/no (riquadro giallo sunYes / sunNo) + dieta (none/vegetarian/vegan) e allergie di chi viene.
+    2. Parte 2 sabato: civile + apericena; messaggio (msgBoth / msgSundayOnly / msgMondayOnly / msgNone) dopo entrambe; cibo solo per chi non viene domenica. Se non viene nessuno si invia da qui.
+    3. Parte 3: interesse per la barca (solo a chi viene) + email facoltativa se `needsEmail`.
+    4. Grazie con riepilogo; con risposte già date si apre il riepilogo con «Modifica». Codice di prova `FARO-5CH` = dopo la data limite.
+    Bambini: colonna K di Invitati, separati dai Nomi per non disturbare `linkContacts_`; `child: true` nel payload, colonna L di Risposte.
+    +1: solo se la colonna J di Invitati è «sì»; la casella con il nome sta nel primo evento a cui viene l'invitato (`plusHome`, lì vale sì); negli eventi dopo ha la sua riga sì/no come tutti (`plusHasRow`).
+  - Payload RSVP: `{ code, lang, website, email, people: [{ name, sunday, monday, aperitif, boat, diet, allergies, child?, plusOne? }] }`.
+    Risposte A–G come prima, H apericena, I barca, J dieta, K allergie, L bambino, M mail di conferma (prima riga dell'invito).
+  - `lookup_` restituisce `closed` e solo `needsEmail` (sì/no): l'email non esce mai dal foglio. Lingua: Invitati, poi Contatti, poi browser; una scelta con i pulsanti (anche nel benvenuto, passata con `&lang=`) vince.
+  - `RSVP_DEADLINE` = 2027-04-30: dopo si legge ma non si salva. La data è anche nei testi `rsvpDeadline`/`closedNote`/`recapBody`/`errClosed` e in `RSVP_TEXTS`.
+  - `confirmRsvp_` manda le risposte a ogni invio (Max in copia, max 5 mail per invito ogni 6 ore, poi ⏳).
 - Menu «Controlla i contatti» (`checkContacts` → `linkContacts_`, funzione pura provabile fuori da Google): collega Contatti ↔ Invitati 1 a 1 col codice.
   Verde solo se tutti i nomi dell'invito sono nel contatto, l'invito è il più preciso (più nomi, poi più parole) ed è unico in entrambe le direzioni; altrimenti giallo con nota 🔎 sul nome.
   A ogni giro prima toglie colori e note 🔎 da tutte le righe (anche vuote), poi ricolora. Non cancella/unisce righe, non cambia codici già scritti; in Invitati colonne F–I = formule INDEX/MATCH su Contatti.

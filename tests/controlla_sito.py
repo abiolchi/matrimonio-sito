@@ -36,6 +36,9 @@ PUBLIC_PAGE = "index.html"  # l'unica che i motori di ricerca possono mostrare: 
 # (nuovo indirizzo), aggiornatelo sia in js/config.js sia qui.
 SITE_DOMAIN = "alicemaxlerici.it"  # il dominio comprato da Alice e Max (file CNAME, letto da GitHub Pages)
 PRODUCTION_ENDPOINT = "https://script.google.com/macros/s/AKfycbxwLz1Hx73wcOQtGQdcCOK7nOjv7N1a4Jv9vuILEX0J4i_zeDZgBoY14-SGdWXNwSg/exec"
+# Il sito è aperto agli invitati? Finché è False, benvenuto e area personale si vedono solo in prova.
+# Diventa True (qui e in js/config.js, siteOpen) solo quando lo decidono Alice e Max.
+SITE_OPEN = False
 SIZES = {"desktop": (1280, 900), "telefono": (390, 844)}
 
 failures = []
@@ -83,6 +86,9 @@ def static_checks():
               " (è vuoto: il sito sarebbe in modalità di prova e non salverebbe niente)" if not endpoint else
               " (c'è un altro indirizzo: è quello di una copia di prova del foglio?)")
     check(endpoint == PRODUCTION_ENDPOINT, "js/config.js usa il deployment vero" + detail)
+    opened = re.search(r"^\s*siteOpen\s*:\s*(true|false)\b", (ROOT / "js/config.js").read_text(encoding="utf-8"), re.M)
+    check(bool(opened) and (opened.group(1) == "true") == SITE_OPEN,
+          "js/config.js: il sito è " + ("aperto agli invitati" if SITE_OPEN else "chiuso (si entra solo in prova)"))
 
     section("Dominio (file CNAME)")
     cname = (ROOT / "CNAME").read_text(encoding="utf-8").strip() if (ROOT / "CNAME").exists() else None
@@ -94,6 +100,14 @@ def static_checks():
     script = set(re.findall(r"\b([A-Z]{2}): '", re.search(r"var COUNTRY_NAMES_IT = \{(.*?)\};", (ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"), re.S).group(1)))
     check(site == script and "GB" in site and "IT" in site, f"sito e script accettano gli stessi {len(site)} paesi" +
           ("" if site == script else f" (solo nel sito: {sorted(site - script)}, solo nello script: {sorted(script - site)})"))
+
+    section("Data limite dell'RSVP")
+    deadline = re.search(r"RSVP_DEADLINE = '(\d{4})-(\d{2})-(\d{2})'", (ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"))
+    texts = re.findall(r'(?:rsvpDeadline|closedNote): "([^"]*)"', (ROOT / "js/i18n.js").read_text(encoding="utf-8"))
+    months = {"04": ("aprile", "avril", "April")}
+    ok = bool(deadline) and len(texts) == 6 and all(
+        deadline.group(1) in x and str(int(deadline.group(3))) in x and any(m in x for m in months.get(deadline.group(2), ())) for x in texts)
+    check(ok, "la data scritta nel sito è quella di RSVP_DEADLINE in Code.gs")
 
     section("Motori di ricerca")
     for page, _ in PAGES.values():
@@ -144,7 +158,7 @@ def translation_checks(browser):
 # 2. Pagine nel browser: lingue, telefono, errori
 # =========================================================
 
-def fake_google(context, guest=None, sent=None):
+def fake_google(context, guest=None, sent=None, previous=None, closed=False, mail="sent"):
     """La rete esterna è finta: Google Fonts vuoto, script Google che risponde sempre ok."""
 
     def handle(route):
@@ -157,13 +171,13 @@ def fake_google(context, guest=None, sent=None):
                 data = json.loads(req.post_data or "{}")
                 if sent is not None:
                     sent.append(data)
-                body = {"ok": True, "updatedAt": "2027-01-01T10:00:00.000Z"}
+                body = {"ok": True, "updatedAt": "2027-01-01T10:00:00.000Z", "mail": mail}
                 if data.get("action") == "heart":
                     body = {"ok": True, "hearts": 41 + int(data.get("count") or 0)}
             elif "action=hearts" in url:
                 body = {"ok": True, "hearts": 41}
             elif "action=lookup" in url and guest:
-                body = {"ok": True, "guest": guest, "previous": None}
+                body = {"ok": True, "closed": closed, "guest": guest, "previous": previous}
             else:
                 body = {"ok": True, "service": "rsvp"}
             return route.fulfill(status=200, body=json.dumps(body), content_type="application/json")
@@ -172,14 +186,25 @@ def fake_google(context, guest=None, sent=None):
     context.route(re.compile(r"^https?://"), handle)
 
 
-def open_page(browser, html, lang, size=(1280, 900), query="", **fake):
+def invite(code="PROVA-1", names=("Giulia", "Marco"), children=(), plus=False, needs_email=False, lang="it"):
+    """Un invito come lo restituisce lookup_ in Code.gs."""
+    return {"code": code, "names": list(names), "children": list(children), "plusOne": plus, "needsEmail": needs_email, "lang": lang}
+
+
+# apre il sito nelle prove, qualunque sia siteOpen in js/config.js: così si controlla tutto anche mentre è chiuso
+OPEN_SITE_JS = """(() => { let cfg; Object.defineProperty(window, 'RSVP_CONFIG', {
+    get: () => cfg, set: v => { cfg = Object.assign({}, v, { siteOpen: %s }); } }); })()"""
+
+
+def open_page(browser, html, lang, size=(1280, 900), query="", site_open=True, **fake):
     # l'area personale (sito-completo.html) si apre solo con un codice: senza, torna al benvenuto (benvenuto.html)
     if html == "sito-completo.html" and "code=" not in query:
         query += "&code=" + (fake.get("guest") or {}).get("code", "LIMONE-4K7")
-        fake.setdefault("guest", {"code": "LIMONE-4K7", "names": ["Giulia", "Marco"], "lang": lang, "civil": True})
+        fake.setdefault("guest", invite("LIMONE-4K7", lang=lang))
     context = browser.new_context(viewport={"width": size[0], "height": size[1]})
     context.set_default_timeout(10000)
     fake_google(context, **fake)
+    context.add_init_script(OPEN_SITE_JS % json.dumps(site_open))
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -281,7 +306,7 @@ def wait_checks(browser):
 
 def welcome_checks(browser):
     section("Benvenuto: codice personale")
-    guest = {"code": "LIMONE-4K7", "names": ["Giulia", "<b>Marco</b>"], "lang": "it", "civil": True}
+    guest = invite("LIMONE-4K7", ["Giulia", "<b>Marco</b>"])
     context, page, errors = open_page(browser, "benvenuto.html", "it", guest=guest)
     visible = lambda sel: page.locator(sel).is_visible()
 
@@ -331,6 +356,18 @@ def welcome_checks(browser):
     check(visible("#code-form") and not visible("#back-box") and page.evaluate("localStorage.getItem('guestCode')") is None
           and page.evaluate("document.activeElement.id") == "code",
           "«Non siete voi?» → il dispositivo dimentica il codice e torna la casella")
+
+    # la lingua scelta nel benvenuto vince su quella dell'invito; senza scelta decide l'invito
+    page.goto((ROOT / "benvenuto.html").as_uri())
+    page.click('.langs button[data-lang="fr"]')
+    page.fill("#code", "LIMONE-4K7")
+    page.click("#code-btn")
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code="))
+    page.wait_for_selector("#rsvp-form:not([hidden])")
+    check(page.evaluate("document.documentElement.lang") == "fr", "lingua scelta nel benvenuto: resta anche nel sito")
+    page.goto((ROOT / "sito-completo.html").as_uri() + "?code=LIMONE-4K7")
+    page.wait_for_selector("#rsvp-form:not([hidden])")
+    check(page.evaluate("document.documentElement.lang") == "it", "senza una scelta: il sito si apre nella lingua dell'invito")
 
     # link personale …/?code=…
     page.goto((ROOT / "benvenuto.html").as_uri() + "?code=LIMONE-4K7&lang=en")
@@ -411,7 +448,7 @@ def prova_checks(browser):
     check(page.locator("#prova-bar").is_visible() and "niente viene inviato" in page.inner_text("#prova-bar"),
           "?prova=basilico → fascia gialla «Modalità di prova»")
     check(page.locator("#code-form").is_visible(), "in prova si vede la casella, non il codice vero ricordato")
-    check(page.locator("#demo-codes button").count() == 5, "in prova ci sono i 5 codici finti")
+    check(page.locator("#demo-codes button").count() == 6, "in prova ci sono i 6 codici finti")
     page.fill("#code", "ALICE-MAX")
     page.click("#code-btn")
     page.wait_for_selector("#code-error:not([hidden])")
@@ -432,6 +469,42 @@ def prova_checks(browser):
     page.wait_for_selector("#back-box:not([hidden])")
     check(page.locator("#prova-bar").count() == 0 and "Alice e Max" in page.inner_text("#back-title"),
           "«Esci dalla prova» → sito normale, con il codice vero ricordato")
+    check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    context.close()
+
+
+def closed_checks(browser):
+    section("Sito chiuso (siteOpen: false): solo la pagina pubblica, tranne in prova")
+    context, page, errors = open_page(browser, "index.html", "it", site_open=False, guest=invite("LIMONE-4K7"))
+    google = []
+    context.on("request", lambda r: "script.google.com" in r.url and "action=hearts" not in r.url and google.append(r.url))
+    url = lambda html, query="": (ROOT / html).as_uri() + query
+    page.evaluate("localStorage.setItem('guestCode', JSON.stringify({ code: 'LIMONE-4K7', names: ['Giulia', 'Marco'] }))")
+
+    for html, query, what in [
+        ("benvenuto.html", "", "benvenuto, con un codice già ricordato"),
+        ("benvenuto.html", "?code=LIMONE-4K7", "link personale con il codice"),
+        ("benvenuto.html", "?prova=limone", "parola di prova sbagliata"),
+        ("sito-completo.html", "", "area personale, con un codice già ricordato"),
+        ("sito-completo.html", "?code=LIMONE-4K7&lang=fr#rsvp", "area personale con il codice"),
+    ]:
+        try:
+            page.goto(url(html, query))
+        except Exception:
+            pass  # il rimando può interrompere il caricamento: conta dove si arriva
+        page.wait_for_url(re.compile(r"/index\.html$"))
+        page.wait_for_selector("#heart-btn")
+        check(True, f"{what} → pagina pubblica")
+    check(not google, "da chiuso non parte nessun codice verso Google" + (f" ({google[0][:80]})" if google else ""))
+
+    page.goto(url("benvenuto.html", "?prova=basilico"))
+    page.click("#demo-codes button >> text=LIMONE-4K7")
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7"))
+    page.wait_for_selector("#rsvp-form:not([hidden])")
+    check(page.locator("#prova-bar").is_visible(), "in prova si entra lo stesso, fino all'RSVP, con la fascia gialla")
+    page.click("#prova-exit")
+    page.wait_for_url(re.compile(r"/index\.html$"))
+    check(True, "«Esci dalla prova» → pagina pubblica")
     check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
     context.close()
 
@@ -570,25 +643,150 @@ def form_checks(browser):
 # =========================================================
 
 def rsvp_checks(browser):
-    section("Sito completo: RSVP")
-    guest = {"code": "PROVA-1", "names": ["Giulia", "Marco"], "lang": "it", "civil": True}
+    section("RSVP: coppia, dall'inizio alla fine")
+
+    def pick(page, name, value):
+        # prima si porta il pulsante a metà schermo senza animazione: il clic non cade mentre la pagina scorre
+        button = page.locator(f'input[name="{name}"][value="{value}"]')
+        button.evaluate("e => e.scrollIntoView({ behavior: 'instant', block: 'center' })")
+        button.check(force=True)
+
     sent = []
-    context, page, errors = open_page(browser, "sito-completo.html", "it", guest=guest, sent=sent)
+    context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"], guest=invite(), sent=sent)
+    visible = lambda sel: page.locator(sel).is_visible()
     page.wait_for_selector("#part1:not([hidden])")
     check("Giulia" in page.inner_text("#hello"), "codice: saluta per nome")
     check(page.evaluate("window.scrollY") == 0, "entrando con il codice si resta in cima (prima le informazioni)")
-    page.check('input[name="sun-0"][value="yes"]', force=True)
-    page.check('input[name="sun-1"][value="yes"]', force=True)
-    page.click("#next-btn")
-    page.wait_for_selector("#part2:not([hidden])")
-    page.check('input[name="mon-0"][value="yes"]', force=True)
-    page.check('input[name="mon-1"][value="no"]', force=True)
-    page.click("#send-btn-2")
+    check("Conferma" in page.inner_text("#cta"), "chi non ha ancora risposto: «Conferma la presenza»")
+    check("30 aprile 2027" in page.inner_text("#rsvp-form"), "la data limite si vede nel modulo")
+    page.click("#next-1")
+    check(visible("#err-1") and visible("#part1"), "senza risposte non si va avanti")
+    pick(page, "sun-0", "yes")
+    pick(page, "sun-1", "no")
+    check(visible("#food-sun") and page.locator("#food-sun .food-card").count() == 1, "cibo e allergie solo per chi viene domenica")
+    pick(page, "diet-0", "vegan")
+    page.fill("#allergies-0", "Noci")
+    check(not visible("#plus-sun"), "senza +1 nell'invito la casella non c'è")
+    page.click("#next-1")
+    pick(page, "mon-0", "yes")
+    pick(page, "mon-1", "no")
+    page.click("#next-2")
+    check(visible("#err-2") and visible("#part2"), "manca l'apericena: non si va avanti")
+    pick(page, "ape-0", "no")
+    pick(page, "ape-1", "yes")
+    check(page.locator("#food-sat .food-card").count() == 1 and page.inner_text("#food-name-1") == "Marco",
+          "cibo nella parte del sabato solo per chi non viene domenica")
+    page.click("#next-2")
+    check("80 euro" in page.inner_text("#part3") and not visible("#email-box"), "parte 3: giro in barca; niente email se l'abbiamo già")
+    pick(page, "boat-0", "yes")
+    pick(page, "boat-1", "no")
+    check(page.evaluate("document.documentElement.scrollWidth") <= 390, "niente scroll orizzontale sul telefono")
+    page.click("#send-3")
     page.wait_for_selector("#thanks:not([hidden])")
-    people = sent[-1]["people"] if sent else []
-    check([(p["name"], p["sunday"], p["monday"]) for p in people] == [("Giulia", True, True), ("Marco", True, False)],
-          "risposte inviate correttamente")
+    got = [(p["name"], p["sunday"], p["monday"], p["aperitif"], p["boat"], p["diet"], p["allergies"]) for p in (sent[-1]["people"] if sent else [])]
+    check(got == [("Giulia", True, True, False, True, "vegan", "Noci"), ("Marco", False, False, True, False, "none", "")],
+          "risposte inviate correttamente" + ("" if len(got) == 2 else f" ({got})"))
+    check("registrate" in page.inner_text("#thanks-title") and "mail di conferma" in page.inner_text("#thanks-mail")
+          and "Noci" in page.inner_text("#recap"), "grazie: conferma, avviso della mail e riepilogo")
     check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    previous = {"updatedAt": "2027-01-01T10:00:00.000Z", "people": sent[-1]["people"]}
+    context.close()
+
+    section("RSVP: tornando con lo stesso codice")
+    context, page, errors = open_page(browser, "sito-completo.html", "it", guest=invite(), previous=previous)
+    page.wait_for_selector("#thanks:not([hidden])")
+    check("Ecco le vostre risposte" in page.inner_text("#thanks-title") and "Vegano" in page.inner_text("#recap"), "si vedono le risposte già date")
+    check("Bentornati" in page.inner_text("#cta"), "chi ha già risposto: il pulsante in alto porta alle sue risposte")
+    page.click('.langs button[data-lang="fr"]')
+    check("Bon retour" in page.inner_text("#cta"), "il pulsante cambia lingua")
+    page.click('.langs button[data-lang="it"]')
+    page.click("#edit-btn")
+    check(page.is_checked('input[name="sun-0"][value="yes"]') and page.input_value("#allergies-0") == "Noci", "«Modifica»: il modulo è già compilato")
+    context.close()
+
+    context, page, errors = open_page(browser, "sito-completo.html", "it", guest=invite(), previous=previous, closed=True)
+    page.wait_for_selector("#thanks:not([hidden])")
+    check("Noci" in page.inner_text("#recap") and page.locator("#closed-note").is_visible() and not page.locator("#edit-btn").is_visible(),
+          "dopo la data limite: risposte visibili, non modificabili, con l'invito a contattarci")
+    context.close()
+    context, page, errors = open_page(browser, "sito-completo.html", "it", guest=invite(), closed=True)
+    page.wait_for_selector("#thanks:not([hidden])")
+    check("chiuse" in page.inner_text("#thanks-title") and not page.locator("#rsvp-form").is_visible(), "dopo la data limite, senza risposte: solo l'avviso")
+    context.close()
+
+    section("RSVP: +1, email e bambini")
+    sent = []
+    context, page, errors = open_page(browser, "sito-completo.html", "it", guest=invite(names=["Claire"], plus=True, needs_email=True), sent=sent, mail="pending")
+    visible = lambda sel: page.locator(sel).is_visible()
+    page.wait_for_selector("#part1:not([hidden])")
+    check(not visible("#plus-sun"), "+1: la casella compare solo se l'invitato viene")
+    pick(page, "sun-0", "yes")
+    page.check("#plus-on-sun")
+    page.click("#next-1")
+    check(visible("#err-plus-sun"), "+1 senza nome: errore")
+    page.fill("#plus-name-sun", "Paul <b>D</b>")
+    check(page.locator("#food-sun .food-card").count() == 2, "+1: anche per lui cibo e allergie")
+    page.click("#next-1")
+    check(page.inner_text("#mon-name-plus") == "Paul <b>D</b>" and visible("#ape-row-plus") and not visible("#plus-mon")
+          and "Sarete" in page.inner_text("#q-mon"), "+1: sabato ha la sua riga con il nome (solo testo), come un invitato")
+    pick(page, "mon-0", "yes")
+    pick(page, "ape-0", "yes")
+    pick(page, "mon-plus", "no")
+    page.click("#next-2")
+    check(visible("#err-2"), "+1: senza la sua risposta non si va avanti")
+    pick(page, "ape-plus", "yes")
+    page.click("#next-2")
+    pick(page, "boat-0", "no")
+    pick(page, "boat-plus", "yes")
+    page.fill("#email", "claire@")
+    page.click("#send-3")
+    check(visible("#err-email") and not sent, "email non valida: errore, niente invio")
+    page.fill("#email", "claire@example.com")
+    page.click("#send-3")
+    page.wait_for_selector("#thanks:not([hidden])")
+    plus = sent[-1]["people"][-1]
+    check(sent[-1]["email"] == "claire@example.com" and plus["plusOne"] and
+          [plus[k] for k in ("sunday", "monday", "aperitif", "boat")] == [True, False, True, True],
+          "+1: le sue risposte, anche diverse da quelle dell'invitato; l'email parte con le risposte")
+    check("appena possibile" in page.inner_text("#thanks-mail"), "mail in attesa: il sito lo dice")
+    # l'invitato viene solo sabato: il +1 si aggiunge lì, e domenica non viene
+    page.click("#edit-btn")
+    pick(page, "sun-0", "no")
+    page.click("#next-1")
+    check(page.is_checked("#plus-on-mon") and not visible("#mon-row-plus") and visible("#ape-row-plus"), "+1 quando si viene solo sabato: la casella passa al civile")
+    page.click("#next-2")
+    page.click("#send-3")
+    page.wait_for_selector("#thanks:not([hidden])")
+    plus = sent[-1]["people"][-1]
+    check([plus[k] for k in ("sunday", "monday", "aperitif")] == [False, True, True], "+1 solo sabato: risposte giuste")
+    # cambia idea: non viene a niente
+    page.click("#edit-btn")
+    pick(page, "sun-0", "no")
+    page.click("#next-1")
+    pick(page, "mon-0", "no")
+    pick(page, "ape-0", "no")
+    check(visible("#send-2") and not visible("#next-2"), "se non viene nessuno si invia già dalla Parte 2 (né barca né email)")
+    page.click("#send-2")
+    page.wait_for_selector("#thanks:not([hidden])")
+    check(len(sent[-1]["people"]) == 1 and "mancherai" in page.inner_text("#thanks-body"), "se l'invitato non viene, non viene nemmeno il +1")
+    check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    context.close()
+
+    sent = []
+    context, page, errors = open_page(browser, "sito-completo.html", "it", guest=invite(names=["Emma"], children=["Leo"]), sent=sent)
+    page.wait_for_selector("#part1:not([hidden])")
+    check("Emma e Leo" in page.inner_text("#hello"), "bambini: salutati per nome")
+    for i, answer in enumerate(("yes", "yes")):
+        pick(page, f"sun-{i}", answer)
+    page.click("#next-1")
+    for name in ("mon-0", "mon-1", "ape-0", "ape-1"):
+        pick(page, name, "no")
+    page.click("#next-2")
+    pick(page, "boat-0", "no")
+    pick(page, "boat-1", "no")
+    page.click("#send-3")
+    page.wait_for_selector("#thanks:not([hidden])")
+    check([p.get("child", False) for p in sent[-1]["people"]] == [False, True], "bambini: una riga ciascuno, segnata come bambino")
     context.close()
 
 
@@ -649,6 +847,7 @@ window.makeSpreadsheet = function (tabs) {
     S.getIndex = () => Object.keys(sheets).indexOf(name) + 1;
     S.getLastRow = () => { for (let r = S.data.length; r >= 1; r--) if ((S.data[r - 1] || []).some(v => v !== '' && v != null)) return r; return 0; };
     S.setFrozenRows = () => S; S.setColumnWidth = () => S; S.insertColumnAfter = () => S;
+    S.deleteRow = r => { S.data.splice(r - 1, 1); return S; };
     S.appendRow = r => { S.data.splice(S.getLastRow(), 0, r.slice()); return S; };
     S.getRange = (r, c, nr = 1, nc = 1) => {
       const R = {
@@ -858,6 +1057,98 @@ def mail_checks(browser):
     page.close()
 
 
+def rsvp_script_checks(browser):
+    section("RSVP nello script (foglio e Gmail finti)")
+    page = browser.new_page()
+    page.set_content("<!doctype html><title>t</title>")
+    page.add_script_tag(content=(ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"))
+    page.add_script_tag(content=FAKE_SHEETS_JS)
+    r = page.evaluate("""() => {
+        RSVP_DEADLINE = '2099-12-31';  // le prove non devono dipendere dalla data di oggi
+        const guest = (code, names, lang, plus, kids) => [code, names, lang, 'no', '', '', '', '', '', plus, kids];
+        const contact = (name, email, lang, code) => [new Date(), name, email, '', "'+39333", '', lang, code, '', '✓ ' + email];
+        const ss = makeSpreadsheet({
+            Contatti: [CONTACT_HEADERS, contact('Giulia e Marco', 'g@x.it', 'fr', 'COPPIA-1')],
+            Invitati: [GUEST_HEADERS.concat(['', '', '', '']).concat(GUEST_EXTRA_HEADERS), guest('COPPIA-1', 'Giulia; Marco', '', '', 'Leo'), guest('SOLA-1', 'Claire', 'en', 'sì', '')],
+            Risposte: [ANSWER_HEADERS.slice(0, 7)], Storico: [LOG_HEADERS]
+        });
+        const A = ss.sheets.Risposte, C = ss.sheets.Contatti, I = ss.sheets.Invitati;
+        const lookup = code => doGet({ parameter: { action: 'lookup', code } });
+        const post = d => doPost({ postData: { contents: JSON.stringify(d) } });
+        const P = (name, extra) => Object.assign({ name, sunday: true, monday: false, aperitif: true, boat: false, diet: 'none', allergies: '' }, extra);
+        const couple = [P('Giulia', { diet: 'vegan', allergies: '=<b>noci</b>' }), P('Marco'), P('Leo', { child: true })];
+        const out = {};
+        out.look = lookup('coppia 1');
+        out.saved = post({ code: 'COPPIA-1', lang: 'fr', people: couple });
+        out.header = A.data[0]; out.row = A.data[1].slice(2); out.kid = A.data[3].slice(2);
+        out.mail = mails[0];
+        out.back = lookup('COPPIA-1').previous.people;
+        post({ code: 'COPPIA-1', lang: 'fr', people: couple });
+        out.rowsAfterEdit = A.getLastRow(); out.mailsAfterEdit = mails.length;
+
+        out.bad = [
+            post({ code: 'COPPIA-1', people: couple.slice(0, 2) }),                                   // manca il bambino
+            post({ code: 'COPPIA-1', people: couple.concat([P('Intruso', { plusOne: true })]) }),      // +1 non previsto
+            post({ code: 'COPPIA-1', people: [P('Giulia', { boat: null }), couple[1], couple[2]] }),   // risposta mancante
+            post({ code: 'COPPIA-1', people: [P('Giulia', { diet: 'boh' }), couple[1], couple[2]] }),
+            post({ code: 'SOLA-1', email: 'non valida', people: [P('Claire')] })
+        ].map(x => x.error);
+
+        out.lookAlone = lookup('SOLA-1').guest;
+        out.alone = post({ code: 'SOLA-1', lang: 'en', email: 'c@x.fr', people: [P('Claire'), P('Paul', { plusOne: true })] });
+        out.contactRow = C.data[2]; out.mailAlone = mails[mails.length - 1];
+        out.needsAfter = lookup('SOLA-1').guest.needsEmail;
+        post({ code: 'SOLA-1', lang: 'en', email: 'altro@x.fr', people: [P('Claire')] });
+        out.emailKept = [C.data[2][2], mails[mails.length - 1].to, C.getLastRow()];
+
+        mailQuota = 0;
+        out.noQuota = post({ code: 'SOLA-1', lang: 'en', people: [P('Claire')] });
+        out.pendingCell = A.data[A.getLastRow() - 1][ANSWER_MAIL_COLUMN - 1];
+        mailQuota = 100;
+        const before = mails.length;
+        sendMissingConfirmations();
+        out.recovered = [mails.length - before, A.data[A.getLastRow() - 1][ANSWER_MAIL_COLUMN - 1], lastAlert];
+
+        for (let i = 0; i < 8; i++) out.many = post({ code: 'COPPIA-1', lang: 'fr', people: couple });
+
+        RSVP_DEADLINE = '2020-01-01';
+        out.closedLook = lookup('COPPIA-1');
+        out.closedSave = post({ code: 'COPPIA-1', people: couple });
+        SpreadsheetApp.getActive = () => ss;
+        const J = I.data[0][9];
+        I.data[0][9] = 'Tavolo';
+        setupSheets();
+        out.setup = [J, I.data[0][9], lastAlert, ss.sheets.Riepilogo.data.length];
+        return out;
+    }""")
+    g = r["look"]["guest"]
+    check(g["lang"] == "fr" and g["children"] == ["Leo"] and g["plusOne"] is False and g["needsEmail"] is False,
+          "lookup: lingua dai Contatti se manca in Invitati, bambini, +1")
+    check("g@x.it" not in json.dumps(r["look"]), "lookup: l'email non esce mai dal foglio")
+    check(r["saved"].get("mail") == "sent" and r["header"][-1] == "Mail di conferma" and len(r["header"]) == 13, "la scheda Risposte vecchia riceve le colonne nuove")
+    check(r["row"] == ["Giulia", "Sì", "No", "fr", "", "Sì", "No", "Vegano", "'=<b>noci</b>", "", "✓ g@x.it"], f"riga di Risposte giusta {'' if r['row'][0] == 'Giulia' else r['row']}")
+    check(r["kid"][0] == "Leo" and r["kid"][9] == "Sì", "il bambino ha la sua riga")
+    m = r["mail"]
+    check(m["to"] == "g@x.it" and m["cc"] == "maxence.draguet@gmail.com" and "Vos réponses" in m["subject"] and "code=COPPIA-1" in m["body"],
+          "mail con le risposte: nella lingua giusta, Max in copia, con il link personale")
+    check("&lt;b&gt;noci" in m["htmlBody"] and "<b>noci" not in m["htmlBody"], "nella mail le allergie non diventano HTML")
+    check(r["back"][0]["allergies"] == "=<b>noci</b>" and r["back"][0]["diet"] == "vegan" and r["back"][2].get("child"), "le risposte si rileggono uguali")
+    check(r["rowsAfterEdit"] == 4 and r["mailsAfterEdit"] == 2, "modifica: righe sostituite, nuova mail")
+    check(r["bad"] == ["invalid"] * 5, "risposte incomplete, +1 non previsto o email sbagliata: rifiutati" + ("" if r["bad"] == ["invalid"] * 5 else f" ({r['bad']})"))
+    check(r["lookAlone"]["needsEmail"] and r["lookAlone"]["plusOne"] and r["alone"].get("mail") == "sent" and r["mailAlone"]["to"] == "c@x.fr",
+          "senza email nei Contatti: quella dell'RSVP riceve la conferma")
+    check(r["contactRow"][1] == "Claire" and r["contactRow"][7] == "SOLA-1" and r["contactRow"][9] == "✓ c@x.fr" and not r["needsAfter"],
+          "l'email finisce in Contatti, collegata al codice")
+    check(r["emailKept"] == ["c@x.fr", "c@x.fr", 3], "un'email già presente non si può cambiare dall'RSVP")
+    check(r["noQuota"].get("ok") and r["noQuota"].get("mail") == "pending" and "⏳" in r["pendingCell"], "limite di Gmail finito: risposte salvate, mail ⏳")
+    check(r["recovered"][0] == 1 and r["recovered"][1] == "✓ c@x.fr" and "RSVP: mandate 1" in r["recovered"][2], "il menu manda le mail RSVP rimaste (e solo quelle)")
+    check(r["many"].get("ok") and r["many"].get("mail") == "pending", "molte modifiche di seguito: salvate, ma le mail si fermano")
+    check(r["closedLook"]["closed"] and len(r["closedLook"]["previous"]["people"]) == 3 and r["closedSave"].get("error") == "closed",
+          "dopo la data limite: si leggono le risposte ma non si salvano")
+    check(r["setup"][0] == "+1 (sì / no)" and r["setup"][1] == "Tavolo" and "J e K" in r["setup"][2], "Prepara il foglio non sovrascrive colonne J–K già usate")
+    page.close()
+
+
 # =========================================================
 
 def run(part, *args):
@@ -872,7 +1163,7 @@ def main():
     run(static_checks)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for part in (translation_checks, page_checks, wait_checks, welcome_checks, area_checks, prova_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, hearts_script_checks, mail_checks):
+        for part in (translation_checks, page_checks, wait_checks, welcome_checks, area_checks, prova_checks, closed_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, hearts_script_checks, mail_checks, rsvp_script_checks):
             run(part, browser)
         browser.close()
 
