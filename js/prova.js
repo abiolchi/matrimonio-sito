@@ -49,6 +49,29 @@
         previous: { updatedAt: "2027-03-01T10:00:00.000Z", people: [
           { name: "Anna", sunday: true, monday: false, aperitif: true, boat: true, diet: "vegetarian", allergies: "Noci" }] } }
     ],
+    // Hotel INVENTATI, per provare «Dove dormire»: quelli veri stanno solo nel foglio (scheda «Hotel sito») e
+    // arrivano dopo il codice. Il repository è pubblico: mai copiare qui nomi, prezzi o contatti veri.
+    // null = «da definire»; same = usa le stesse camere della riga prima; walk solo per chi può andare a piedi.
+    hotels: [
+      { id: "prova-1", name: "Hotel di prova Uno", area: "Lerici", lat: 44.0752, lng: 9.9085, car: 5, walk: 15, until: null,
+        rooms: [
+          { t: { it: "Matrimoniale", fr: "Double", en: "Double" }, p: 160, was: 200, n: 3 },
+          { t: { it: "Singola", fr: "Simple", en: "Single" }, p: 80, was: 100, n: 1 }],
+        minNights: null, treatment: { it: "colazione inclusa", fr: "petit-déjeuner compris", en: "breakfast included" }, tax: null,
+        cancel: { it: "fino a 7 giorni prima", fr: "jusqu'à 7 jours avant", en: "up to 7 days before" },
+        parking: { it: "gratuito", fr: "gratuit", en: "free" }, notes: [], email: null, link: null },
+      { id: "prova-2", name: "Hotel di prova Due", area: "La Spezia", lat: 44.108, lng: 9.835, car: 15, walk: null,
+        until: { it: "31 maggio 2027", fr: "31 mai 2027", en: "31 May 2027" },
+        rooms: [
+          { t: { it: "Doppia", fr: "Double", en: "Double" }, p: 99.5, n: 5 },
+          { t: { it: "Doppia uso singola", fr: "Double à usage individuel", en: "Double for single use" }, p: 70, same: true }],
+        minNights: { it: "2", fr: "2", en: "2" }, treatment: { it: "solo pernottamento", fr: "nuit seule", en: "room only" }, tax: { it: "2 € a notte", fr: "2 € par nuit", en: "€2 per night" }, cancel: null, parking: null,
+        notes: [{ it: "Questo hotel non esiste: serve solo per la prova.", fr: "Cet hôtel n'existe pas : il sert seulement au test.", en: "This hotel doesn't exist: it's only for testing." }],
+        email: "info@example.com", link: "https://example.com/" },
+      // info: true = a titolo informativo, senza tariffa per gli ospiti
+      { id: "prova-3", name: "Hotel di prova Tre", area: "San Terenzo", info: true, stars: 4, lat: 44.0822, lng: 9.9025, car: 2, walk: 5,
+        rooms: [], parking: null, notes: [], link: "https://example.com/" }
+    ],
     exit: function () {
       try { sessionStorage.removeItem(KEY); } catch (e) {}
       location.href = CFG.siteOpen === true ? "benvenuto.html" : "index.html";

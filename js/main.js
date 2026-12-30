@@ -136,7 +136,7 @@
       lookup: function (code) {
         var g = find(code);
         if (!g) return later({ ok: false, error: "not_found" });
-        return later({ ok: true, closed: !!g.closed, guest: g, previous: load()[g.code] || g.previous || null });
+        return later({ ok: true, closed: !!g.closed, guest: g, previous: load()[g.code] || g.previous || null, hotels: window.PROVA.hotels });
       },
       save: function (payload) {
         var g = find(payload.code);
@@ -277,8 +277,23 @@
       .then(function () { hideWait(); setBusy(codeBtn, false, "codeBtn"); });
   }
 
+  // «Dove dormire»: gli hotel arrivano con la risposta al codice, mai dai file del sito.
+  // Restano in questa scheda del browser, così dove-dormire.html si apre senza un'altra attesa.
+  var stayMap = null;
+  function showHotels(code, hotels) {
+    hotels = hotels || [];
+    try { sessionStorage.setItem("hotels", JSON.stringify({ code: code, hotels: hotels })); } catch (e) {}
+    $("stay-soon").hidden = hotels.length > 0;
+    $("stay-map-link").hidden = !hotels.length;
+    if (!hotels.length) return;
+    $("stay-map-link").href = "dove-dormire.html?code=" + encodeURIComponent(code);
+    if (!stayMap) stayMap = window.hotelMap($("stay-map"), {});
+    stayMap.setHotels(hotels);
+  }
+
   function openGuest(res) {
     var guest = res.guest;
+    showHotels(guest.code, res.hotels);
     state.guest = guest;
     state.closed = !!res.closed;
     state.previous = res.previous || null;

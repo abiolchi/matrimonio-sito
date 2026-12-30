@@ -1,0 +1,207 @@
+/* =========================================================
+   Pagina «Dove dormire»: mappa ed elenco degli hotel.
+   Come l'area personale: chiusa finché siteOpen è false (tranne in prova)
+   e solo con un codice (?code=… o quello ricordato dal dispositivo).
+   Gli hotel non sono nei file del sito: li manda lo script insieme alla risposta al codice.
+   ========================================================= */
+
+(function () {
+  "use strict";
+
+  if (window.PROVA.closed) return;
+
+  var LANGS = ["it", "fr", "en"];
+  var T = window.STAY_TRANSLATIONS;
+  var params = new URLSearchParams(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+
+  var saved = "";
+  try {
+    var s = JSON.parse(localStorage.getItem(window.PROVA.active ? "guestCodeProva" : "guestCode") || "null");
+    saved = (s && s.code) || "";
+  } catch (e) {}
+  var code = params.get("code") || saved;
+  if (!code) { location.replace("benvenuto.html"); return; }
+
+  window.PROVA.showBar();
+
+  var lang = params.get("lang");
+  try { lang = lang || localStorage.getItem("lang"); } catch (e) {}
+  lang = lang || (navigator.language || "").slice(0, 2).toLowerCase();
+  if (LANGS.indexOf(lang) === -1) lang = "it";
+
+  function t(key, vars) {
+    return T[lang][key].replace(/\{(\w+)\}/g, function (m, k) { return vars && k in vars ? vars[k] : m; });
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function euro(v) {
+    return new Intl.NumberFormat({ it: "it-IT", fr: "fr-FR", en: "en-GB" }[lang],
+      { style: "currency", currency: "EUR", minimumFractionDigits: v % 1 ? 2 : 0 }).format(v);
+  }
+
+  // Fascia dalla doppia meno cara (senza uso singola): € ≤100, €€ ≤150, €€€ ≤200, €€€€ oltre
+  function tier(h) {
+    var doubles = h.rooms.filter(function (r) { return /doppia|matrimoniale/i.test(r.t.it) && !/singola/i.test(r.t.it); });
+    var p = Math.min.apply(0, (doubles.length ? doubles : h.rooms).map(function (r) { return r.p; }));
+    return p <= 100 ? 1 : p <= 150 ? 2 : p <= 200 ? 3 : 4;
+  }
+  function discount(h) {
+    var d = h.rooms.filter(function (r) { return r.was; }).map(function (r) { return (1 - r.p / r.was) * 100; });
+    if (!d.length) return null;
+    var avg = Math.round(d.reduce(function (a, b) { return a + b; }) / d.length) + "%";
+    return d.every(function (x) { return Math.abs(x - d[0]) < 0.5; }) ? avg : t("about", { n: avg });
+  }
+
+  var hotels = [], status = "loading"; // "loading" | "ok" | "empty" | "error"
+  var open = null; // hotel aperto nell'elenco
+  var map = window.hotelMap($("map"), { live: true, onPick: function (id) {
+    show(id);
+    var row = $("hotel-" + id);
+    row.querySelector("summary").focus({ preventScroll: true });
+    row.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  } });
+
+  function show(id) {
+    open = id;
+    hotels.forEach(function (h) { $("hotel-" + h.id).open = h.id === id; });
+    map.select(id);
+  }
+
+  function card(h) {
+    var d = el("details", "hotel");
+    d.id = "hotel-" + h.id;
+    d.open = h.id === open;
+
+    var sum = el("summary"), left = el("span", "hotel-main"), right = el("span", "hotel-price");
+    left.appendChild(el("span", "hotel-name", h.name));
+    var area = el("span", "hotel-area", h.area);
+    var stars = h.stars ? el("span", "stars", "★".repeat(h.stars)) : el("span", "stars-tbd", t("starsTbd"));
+    if (h.stars) { stars.setAttribute("role", "img"); stars.setAttribute("aria-label", t("stars", { n: h.stars })); }
+    area.appendChild(stars);
+    left.appendChild(area);
+    if (!h.info) left.appendChild(el("span", "hotel-until", h.until ? t("until", { d: h.until[lang] }) : t("untilTbd")));
+    if (!h.info) {
+      var n = tier(h), range = el("span", "tier");
+      range.setAttribute("role", "img");
+      range.setAttribute("aria-label", t("tier", { n: n }));
+      range.appendChild(document.createTextNode("€".repeat(n)));
+      range.appendChild(el("i", "", "€".repeat(4 - n)));
+      right.appendChild(range);
+      right.appendChild(el("span", "hotel-from", t("from", { p: euro(Math.min.apply(0, h.rooms.map(function (r) { return r.p; }))) })));
+    }
+    sum.appendChild(left); sum.appendChild(right);
+    d.appendChild(sum);
+
+    var body = el("div", "hotel-body"), rooms = el("ul", "rooms");
+    h.rooms.forEach(function (r) {
+      var li = el("li"), what = el("span", "", r.t[lang]), price = el("span", "room-price", euro(r.p));
+      what.appendChild(el("small", "", t("perNight") + " · " + (r.same ? t("sameRooms") : t(r.n === 1 ? "reserved_one" : "reserved", { n: r.n }))));
+      if (r.was) price.appendChild(el("small", "", t("insteadOf", { p: euro(r.was) })));
+      li.appendChild(what); li.appendChild(price); rooms.appendChild(li);
+    });
+    if (!h.info) body.appendChild(rooms);
+
+    var dl = el("dl", "hotel-facts");
+    var text = function (v) { return v && v[lang]; };
+    (h.info ? [["parking", text(h.parking) || t("askHotel")], ["car", t("minutes", { n: h.car })]]
+      : [["discount", discount(h)], ["minNights", text(h.minNights)], ["treatment", text(h.treatment)], ["tax", text(h.tax)],
+     ["cancel", text(h.cancel)], ["parking", text(h.parking)], ["car", t("minutes", { n: h.car })]])
+      .concat(h.walk ? [["walk", t("minutes", { n: h.walk })]] : [])
+      .forEach(function (f) {
+        var row = el("div");
+        row.appendChild(el("dt", "", t(f[0])));
+        row.appendChild(el("dd", f[1] ? "" : "tbd", f[1] || t("tbd")));
+        dl.appendChild(row);
+      });
+    var row = el("div"), dd = el("dd", h.email ? "" : "tbd", h.email ? null : t("tbd"));
+    if (h.email) { var m = el("a", "", h.email); m.href = "mailto:" + h.email; dd.appendChild(m); }
+    row.appendChild(el("dt", "", t("book"))); row.appendChild(dd);
+    if (!h.info) dl.appendChild(row); // gli altri si prenotano dal loro sito
+    body.appendChild(dl);
+
+    if (h.notes.length) {
+      var notes = el("ul", "hotel-notes");
+      h.notes.forEach(function (x) { notes.appendChild(el("li", "", x[lang])); });
+      body.appendChild(notes);
+    }
+    var links = el("div", "hotel-links");
+    [["photos", h.link], ["directions", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.name + ", " + h.area)]].forEach(function (l) {
+      if (!l[1]) return;
+      var a = el("a", "go-btn", t(l[0]));
+      a.href = l[1]; a.target = "_blank"; a.rel = "noopener";
+      links.appendChild(a);
+    });
+    body.appendChild(links);
+    d.appendChild(body);
+
+    sum.addEventListener("click", function (e) {
+      e.preventDefault(); // uno alla volta: aprendone uno si chiude l'altro
+      show(d.open ? null : h.id);
+    });
+    return d;
+  }
+
+  function setLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    document.title = t("title") + " · Alice & Max";
+    document.querySelectorAll("[data-i18n]").forEach(function (e) { e.textContent = t(e.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (e) { e.setAttribute("aria-label", t(e.dataset.i18nAria)); });
+    document.querySelectorAll(".langs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
+    document.querySelectorAll("a[data-back]").forEach(function (a) {
+      a.href = "sito-completo.html?code=" + encodeURIComponent(code) + "&lang=" + l + a.dataset.back;
+    });
+    $("status").textContent = status === "ok" ? "" : t(status);
+    $("status").hidden = status === "ok";
+    $("list-hint").hidden = status !== "ok";
+    map.placeLabels(t("townHall"), t("placeNote"));
+    var box = $("hotels");
+    box.replaceChildren();
+    [["groupOffer", null, function (h) { return !h.info; }], ["legendInfo", "infoNote", function (h) { return h.info; }]].forEach(function (g) {
+      var list = hotels.filter(g[2]);
+      if (!list.length) return;
+      box.appendChild(el("h3", "", t(g[0])));
+      if (g[1]) box.appendChild(el("p", "", t(g[1])));
+      var group = el("div", "hotel-group");
+      list.forEach(function (h) { group.appendChild(card(h)); });
+      box.appendChild(group);
+    });
+    try { localStorage.setItem("lang", l); } catch (e) {}
+  }
+
+  document.querySelectorAll(".langs button").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.lang); }); });
+  $("view-all").addEventListener("click", function () { map.fit("all"); });
+  $("view-lerici").addEventListener("click", function () { map.fit("lerici"); });
+  $("zoom-in").addEventListener("click", function () { map.zoom(1.5); });
+  $("zoom-out").addEventListener("click", function () { map.zoom(1 / 1.5); });
+  setLang(lang);
+
+  function ready(list) {
+    hotels = list || [];
+    status = hotels.length ? "ok" : "empty";
+    map.setHotels(hotels);
+    setLang(lang);
+  }
+  function plain(c) { return String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function lookup() {
+    if (window.PROVA.active) {
+      var known = window.PROVA.guests.some(function (g) { return plain(g.code) === plain(code); });
+      return Promise.resolve(known ? { ok: true, hotels: window.PROVA.hotels } : { ok: false, error: "not_found" });
+    }
+    return fetch(window.RSVP_CONFIG.endpoint + "?action=lookup&code=" + encodeURIComponent(code)).then(function (r) { return r.json(); });
+  }
+
+  var kept = null; // già arrivati in questa scheda, passando dall'area personale
+  try { kept = JSON.parse(sessionStorage.getItem("hotels") || "null"); } catch (e) {}
+  if (kept && plain(kept.code) === plain(code) && kept.hotels.length) ready(kept.hotels);
+  else lookup().then(function (res) {
+    if (res.ok) ready(res.hotels);
+    else if (res.error === "not_found") location.replace("benvenuto.html");
+    else throw new Error(res.error);
+  }).catch(function () { status = "error"; setLang(lang); });
+})();

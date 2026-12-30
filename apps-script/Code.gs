@@ -67,6 +67,14 @@ var ANSWER_MAIL_COLUMN = 13; // M, solo sulla prima riga dell'invito: ✓ e gli 
 var DIETS_IT = { none: 'Nessuna', vegetarian: 'Vegetariano', vegan: 'Vegano' };
 // Al massimo tante mail RSVP per invito ogni 6 ore (chi modifica molte volte di seguito): oltre restano ⏳
 var MAX_RSVP_MAILS_PER_INVITE = 5;
+// Gli hotel per gli ospiti: stanno solo qui nel foglio (il repository del sito è pubblico) e partono
+// solo insieme alla risposta a un codice giusto. Una riga per hotel; «no» in B = non si vede sul sito.
+var SHEET_HOTELS = 'Hotel sito';
+var HOTEL_HEADERS = ['Hotel', 'Sul sito (sì / no)', 'Dati (preparati da Claude, da incollare)'];
+// gli unici campi che possono uscire: tutto il resto (contatti, note nostre…) si ferma qui
+// (info: true = hotel vicino a titolo informativo, senza tariffa per gli ospiti e senza camere)
+var HOTEL_FIELDS = ['id', 'name', 'area', 'info', 'stars', 'lat', 'lng', 'car', 'walk', 'until', 'rooms', 'minNights', 'treatment', 'tax', 'cancel', 'parking', 'notes', 'email', 'link'];
+
 var LOG_HEADERS = ['Data', 'Codice', 'Azione', 'Dettaglio (JSON)'];
 
 // Invitati di prova: gli stessi della modalità di prova del sito.
@@ -122,6 +130,8 @@ function setupSheets() {
     .setColumnWidth(8, 240).setColumnWidth(9, 260).setColumnWidth(10, 160).setColumnWidth(11, 260).setColumnWidth(13, 260);
 
   getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS).setColumnWidth(4, 500);
+
+  getOrCreateSheet_(ss, SHEET_HOTELS, HOTEL_HEADERS).setColumnWidth(1, 220).setColumnWidth(2, 140).setColumnWidth(3, 500);
 
   var summary = getOrCreateSheet_(ss, SHEET_SUMMARY, ['Voce', 'Numero']);
   var rows = [
@@ -237,8 +247,28 @@ function lookup_(rawCode) {
       // solo sì/no: l'indirizzo non esce mai dal foglio
       needsEmail: !contact.emails.length
     },
-    previous: readAnswers_(guest.code)
+    previous: readAnswers_(guest.code),
+    hotels: hotelsForGuests_()
   };
+}
+
+/** Gli hotel della scheda «Hotel sito» con «sì» in B. Una riga scritta male si salta, senza bloccare il sito. */
+function hotelsForGuests_() {
+  var sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_HOTELS);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  var hotels = [];
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, HOTEL_HEADERS.length).getValues().forEach(function (r) {
+    if (!/^s[iì]$/i.test(String(r[1]).trim())) return;
+    try {
+      var data = JSON.parse(r[2]), hotel = {};
+      if (!data.id || !data.name || !(data.info || data.rooms.length)) return;
+      HOTEL_FIELDS.forEach(function (f) { hotel[f] = data[f] === undefined ? null : data[f]; });
+      hotel.notes = hotel.notes || [];
+      hotel.rooms = data.info ? [] : hotel.rooms; // informativo: niente prezzi, nemmeno per sbaglio
+      hotels.push(hotel);
+    } catch (e) {}
+  });
+  return hotels;
 }
 
 function save_(data) {

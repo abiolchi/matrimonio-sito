@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- qui in alto: se il sito è chiuso si va subito a index.html, senza far vedere la pagina -->
+  <script src="js/config.js"></script>
+  <script src="js/prova.js"></script>
+  <title>Dove dormire · Alice &amp; Max</title>
+  <meta name="description" content="Dove dormire · Alice & Max">
+  <meta name="theme-color" content="#FBF7EE">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dove-dormire.css">
+</head>
+<body>
+
+<div class="site-bar">
+  <header class="wrap top">
+    <a class="mono" href="sito-completo.html" data-back="" aria-label="Alice &amp; Max">A &amp; M</a>
+    <div class="langs" role="group" aria-label="Lingua / Langue / Language">
+      <button type="button" data-lang="it" aria-pressed="true">IT</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <nav class="wrap site-nav">
+    <a href="sito-completo.html" data-back="#stay"><span aria-hidden="true">←&nbsp;</span><span data-i18n="back">Torna al sito</span></a>
+  </nav>
+</div>
+
+<main class="wrap stay-page">
+  <h1 data-i18n="title">Dove dormire</h1>
+  <p class="stay-intro" data-i18n="intro">Abbiamo selezionato per voi alcuni hotel con tariffe agevolate.</p>
+  <p class="stay-intro" data-i18n="criteria">La mappa non riporta tutti gli hotel della zona: abbiamo scelto quelli vicini ai luoghi del matrimonio e che ci ispiravano di più, in diverse fasce di prezzo. Tra San Terenzo e Lerici sarete vicini a tutti i luoghi della festa; da Sarzana e La Spezia vi servirà l'auto.</p>
+  <p class="stay-intro stay-early" data-i18n="bookEarly">Non tardate a prenotare: è una zona molto turistica e i posti al miglior prezzo finiscono presto.</p>
+
+  <div class="stay-stage">
+    <section class="stay-map">
+      <div class="map-tools">
+        <button type="button" id="view-all" data-i18n="viewAll">Tutto il golfo</button>
+        <button type="button" id="view-lerici" data-i18n="viewLerici">Solo Lerici</button>
+        <button type="button" id="zoom-out" class="round" data-i18n-aria="zoomOut" aria-label="Riduci">−</button>
+        <button type="button" id="zoom-in" class="round" data-i18n-aria="zoomIn" aria-label="Ingrandisci">+</button>
+      </div>
+      <div id="map" role="group" tabindex="0" data-i18n-aria="mapLabel" aria-label="Mappa"></div>
+      <p class="map-legend">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg><span data-i18n="legendVilla">Villa Marigola</span></span>
+        <span><svg class="small" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg><span data-i18n="legendSaturday">Sabato, da confermare: municipio di Lerici (rito civile) e La Marinella (apericena)</span></span>
+        <span><i aria-hidden="true"></i><span data-i18n="legendHotel">Hotel con tariffa per i nostri ospiti</span></span>
+        <span><i class="info" aria-hidden="true"></i><span data-i18n="legendInfo">Altri hotel vicini</span></span>
+        <a href="https://www.geoboundaries.org" target="_blank" rel="noopener" data-i18n="coast">Costa: geoBoundaries</a>
+      </p>
+    </section>
+
+    <section class="stay-list">
+      <h2 data-i18n="listTitle">Gli hotel</h2>
+      <p id="status" role="status"></p>
+      <p id="list-hint" data-i18n="listHint" hidden>Toccate un hotel per vedere camere e prezzi.</p>
+      <!-- gli hotel li scrive js/dove-dormire.js, quando lo script li ha mandati -->
+      <div id="hotels"></div>
+      <p class="stay-foot" data-i18n="foot">Prezzi a camera, a notte.</p>
+    </section>
+  </div>
+
+  <section class="stay-flats">
+    <h2 data-i18n="flatsTitle">Preferite un appartamento?</h2>
+    <p data-i18n="flatsText">Su questi siti potete cercare case e appartamenti in zona.</p>
+    <div class="hotel-links">
+      <a class="go-btn" href="https://terremarine.it/" target="_blank" rel="noopener">Terre Marine</a>
+      <a class="go-btn" href="https://solemarproperties.it/" target="_blank" rel="noopener">Solemar Properties</a>
+    </div>
+  </section>
+</main>
+
+<footer><p data-i18n="footer">Con amore, Alice &amp; Max</p></footer>
+
+<script src="js/costa.js"></script>
+<script src="js/mappa.js"></script>
+<script src="js/dove-dormire-i18n.js"></script>
+<script src="js/dove-dormire.js"></script>
+</body>
+</html>

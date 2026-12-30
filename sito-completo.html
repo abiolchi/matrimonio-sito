@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dove-dormire.css">
 </head>
 <body>
 
@@ -98,7 +99,7 @@
           <h3 class="title" data-i18n="ev2Title">Matrimonio civile</h3>
           <dl class="facts">
             <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev2Time">da definire (tarda mattinata)</dd></div>
-            <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="ev2Place">Lerici o Tellaro</dd></div>
+            <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="ev2Place">Municipio di Lerici (da confermare)</dd></div>
             <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSummer">Elegante estivo</dd></div>
           </dl>
         </div>
@@ -112,7 +113,7 @@
           <h3 class="title" data-i18n="evAperTitle">Apericena al tramonto</h3>
           <dl class="facts">
             <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="evAperTime">al tramonto</dd></div>
-            <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="evAperPlace">Lerici / San Terenzio (da definire)</dd></div>
+            <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="evAperPlace">La Marinella, San Terenzo (da confermare)</dd></div>
             <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSummer">Elegante estivo</dd></div>
           </dl>
         </div>
@@ -206,7 +207,7 @@
               <dl class="facts">
                 <div><dt data-i18n="labelDate">Data</dt><dd data-i18n="ev2Day">Sabato 18 settembre 2027</dd></div>
                 <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="ev2Time">da definire (tarda mattinata)</dd></div>
-                <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="ev2Place">Lerici o Tellaro</dd></div>
+                <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="ev2Place">Municipio di Lerici (da confermare)</dd></div>
                 <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSummer">Elegante estivo</dd></div>
               </dl>
             </div>
@@ -224,7 +225,7 @@
               <dl class="facts">
                 <div><dt data-i18n="labelDate">Data</dt><dd data-i18n="ev2Day">Sabato 18 settembre 2027</dd></div>
                 <div><dt data-i18n="labelTime">Orario</dt><dd data-i18n="evAperTime">da definire (verso il tramonto)</dd></div>
-                <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="evAperPlace">Lerici o San Terenzio</dd></div>
+                <div><dt data-i18n="labelPlace">Luogo</dt><dd data-i18n="evAperPlace">La Marinella, San Terenzo (da confermare)</dd></div>
                 <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressSummer">Elegante estivo</dd></div>
               </dl>
             </div>
@@ -373,8 +374,14 @@
   <section id="stay" class="stay">
     <div class="wrap info-section">
       <h2 data-i18n="stayTitle">Dove dormire</h2>
-      <p class="section-intro" data-i18n="stayBody">Se venite in auto, cercate un alloggio con posto macchina: a Lerici parcheggiare non è facile. Presto qui i nostri consigli e la mappa degli hotel vicini.</p>
+      <p class="section-intro" data-i18n="stayBody">Se venite in auto, cercate un alloggio con posto macchina: a Lerici parcheggiare non è facile.</p>
       <p class="section-intro" data-i18n="stayElectric">Se venite con un'auto elettrica, vi consigliamo un alloggio con ricarica, per esempio l'Europa Grand Hotel o il Doria Park Hotel. Al momento di prenotare, chiedete conferma per il vostro modello.</p>
+      <p class="section-intro soon" id="stay-soon" data-i18n="staySoon">Presto qui la mappa degli hotel vicini.</p>
+      <!-- anteprima: compare quando lo script ha mandato gli hotel (dopo il codice) -->
+      <a class="map-preview" id="stay-map-link" href="dove-dormire.html" hidden>
+        <span id="stay-map" aria-hidden="true"></span>
+        <span class="btn" data-i18n="stayMap">Vedi la mappa degli hotel</span>
+      </a>
       <div class="rule" aria-hidden="true"></div>
     </div>
   </section>
@@ -409,6 +416,8 @@
 </footer>
 
 <script src="js/i18n.js"></script>
+<script src="js/costa.js"></script>
+<script src="js/mappa.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
