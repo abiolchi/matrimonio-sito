@@ -44,10 +44,13 @@
       { style: "currency", currency: "EUR", minimumFractionDigits: v % 1 ? 2 : 0 }).format(v);
   }
 
-  // Fascia dalla doppia meno cara (senza uso singola): € ≤100, €€ ≤150, €€€ ≤200, €€€€ oltre
+  function cheapest(rooms) { return Math.min.apply(0, rooms.map(function (r) { return r.p; })); }
+  function doubles(h) { // senza uso singola
+    return h.rooms.filter(function (r) { return /doppia|matrimoniale/i.test(r.t.it) && !/singola/i.test(r.t.it); });
+  }
+  // Fascia dalla doppia meno cara: € ≤100, €€ ≤150, €€€ ≤200, €€€€ oltre
   function tier(h) {
-    var doubles = h.rooms.filter(function (r) { return /doppia|matrimoniale/i.test(r.t.it) && !/singola/i.test(r.t.it); });
-    var p = Math.min.apply(0, (doubles.length ? doubles : h.rooms).map(function (r) { return r.p; }));
+    var d = doubles(h), p = cheapest(d.length ? d : h.rooms);
     return p <= 100 ? 1 : p <= 150 ? 2 : p <= 200 ? 3 : 4;
   }
   function discount(h) {
@@ -95,7 +98,8 @@
       range.appendChild(document.createTextNode("€".repeat(n)));
       range.appendChild(el("i", "", "€".repeat(4 - n)));
       right.appendChild(range);
-      right.appendChild(el("span", "hotel-from", t("from", { p: euro(Math.min.apply(0, h.rooms.map(function (r) { return r.p; }))) })));
+      // a persona, in due nella doppia meno cara
+      if (doubles(h).length) right.appendChild(el("span", "hotel-from", t("from", { p: euro(cheapest(doubles(h)) / 2) })));
     }
     sum.appendChild(left); sum.appendChild(right);
     d.appendChild(sum);

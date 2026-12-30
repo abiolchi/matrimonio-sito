@@ -90,6 +90,7 @@ Leggi anche README.md e apps-script/GUIDA.md.
   - Nel foglio: scheda **«Hotel sito»** (`SHEET_HOTELS`): nome | sì/no | JSON dell'hotel. `lookup_` aggiunge `hotels` (`hotelsForGuests_`, solo i campi di `HOTEL_FIELDS`) alla risposta a un codice giusto.
   - Due gruppi: con tariffa per gli ospiti (punto verde) e `info: true` = «Altri hotel vicini», a titolo informativo (punto bianco e blu): solo dati pubblici (stelle, parcheggio, sito, tempi), mai preventivi né a che punto siamo con loro.
   - Campi: come in REGOLE.md; `null` = «da definire»; `same: true` = stesse camere della riga prima; email solo generiche (info@…), mai quelle con il nome di un referente.
+  - Nell'elenco il prezzo «da … a notte/pp» è a persona: la doppia meno cara divisa per due (mai la singola né l'uso singola). Dentro l'hotel i prezzi sono a camera, e anche le fasce €.
 - Pagina `dove-dormire.html` (`css/dove-dormire.css`, `js/dove-dormire-i18n.js` = `window.STAY_TRANSLATIONS`, `js/dove-dormire.js`): mappa ed elenco. Chiusa come il resto (`siteOpen`), senza codice → benvenuto.
   `js/mappa.js` (`window.hotelMap`) disegna la mappa su `js/costa.js`, senza servizi esterni; la usa anche l'anteprima `#stay-map-link` dell'area personale (compare solo se arrivano hotel).
   `js/main.js` tiene gli hotel in `sessionStorage` `hotels`, così la pagina si apre subito. In prova si vedono due hotel inventati (`window.PROVA.hotels`).

@@ -517,6 +517,8 @@ def stay_checks(browser):
         check(page.evaluate("document.documentElement.lang") == "fr" and page.locator(".hotel").count() == 3
               and page.locator(".hotel[open]").count() == 0, f"[{size_name}] un clic apre la pagina, nella stessa lingua, con l'elenco chiuso")
         check(page.locator(".hotel-name").first.inner_text() == "Hotel <b>Uno</b>", f"[{size_name}] i nomi sono scritti come testo")
+        check("49,75" in page.locator("#hotel-due .hotel-from").inner_text() and "/pers." in page.locator("#hotel-due .hotel-from").inner_text(),
+              f"[{size_name}] nell'elenco il prezzo è a persona: metà della doppia meno cara")
         page.click('#map button[aria-label="Hotel Due"]')
         body = page.locator("#hotel-due")
         page.wait_for_timeout(700)
