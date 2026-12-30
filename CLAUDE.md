@@ -12,8 +12,9 @@ Leggi anche README.md e apps-script/GUIDA.md.
   File suoi: `css/attesa.css` (dopo `style.css` e `save-the-date.css`), `js/attesa-i18n.js` (`window.WAIT_TRANSLATIONS`, programma copiato da `save-the-date-i18n.js`), `js/attesa.js` (lingue + cuori). Non carica `prova.js`.
   Pulsante «Lasciateci un cuore di incoraggiamento» (`#heart-btn`, `#heart-count`): cuoricini che volano + contatore condiviso,
   in `Code.gs` (`heartCount_`/`addHearts_`, proprietà script `hearts`, max 20 a richiesta e 1000 ogni 10 min); clic ravvicinati = una sola POST.
+- **Sito chiuso**: `siteOpen: false` in `js/config.js` (e `SITE_OPEN` nei controlli). Senza `?prova=basilico`, `benvenuto.html` e `sito-completo.html` rimandano a `index.html` prima di mostrarsi, anche con un codice vero (`js/prova.js`, caricato in `<head>`). **Non metterlo a `true` finché Alice non lo chiede esplicitamente.**
 - `benvenuto.html` = il benvenuto con il codice, pronto ma senza link (prova: `benvenuto.html?prova=basilico`). Area personale senza codice, «Non sei tu?» ed «Esci dalla prova» portano qui.
-  Quando l'RSVP apre: tornerà `index.html` (rinominare, togliere il `noindex` e aggiornare `js/main.js`, `js/prova.js`, controlli, README).
+  Quando Alice dice di aprire: `siteOpen: true` + `SITE_OPEN = True`, e tornerà `index.html` (rinominare, togliere il `noindex` e aggiornare `js/main.js`, `js/prova.js`, controlli, README).
 - Tutte le pagine tranne `index.html` hanno `noindex` (lo verifica il controllo): vale anche per eventuali pagine nuove nascoste.
 - `benvenuto.html` = benvenuto: solo «Alice & Max», la data 19 · 09 · 2027 e la casella del codice personale (niente luoghi né programma).
   File suoi: `css/benvenuto.css`, `js/benvenuto-i18n.js` (`window.WELCOME_TRANSLATIONS`), `js/benvenuto.js`.

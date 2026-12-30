@@ -20,7 +20,9 @@ Il totale (di tutti i visitatori) lo tiene lo script Google: `GET ?action=hearts
 (Apps Script → Impostazioni progetto → Proprietà script, chiave `hearts`), non nel foglio: per azzerarlo si cancella lì.
 Senza indirizzo dello script o in modalità di prova il contatore resta solo nel browser.
 
-Quando l'RSVP sarà pronto: rimettere il benvenuto come pagina principale (`benvenuto.html` → `index.html`, e i rimandi in `js/main.js` e `js/prova.js`), togliendo il `noindex` dalla nuova `index.html`.
+**Il sito è chiuso:** finché `js/config.js` ha `siteOpen: false`, chi apre `benvenuto.html` o `sito-completo.html` senza la modalità di prova viene mandato alla pagina principale, anche con un codice vero.
+
+Quando l'RSVP sarà pronto: `siteOpen: true` in `js/config.js` (e `SITE_OPEN = True` in `tests/controlla_sito.py`), poi rimettere il benvenuto come pagina principale (`benvenuto.html` → `index.html`, e i rimandi in `js/main.js` e `js/prova.js`), togliendo il `noindex` dalla nuova `index.html`.
 
 Le altre pagine (`benvenuto.html`, `sito-completo.html`, `save-the-date.html`) hanno `<meta name="robots" content="noindex">`: i motori di ricerca non devono mostrarle. Restano però pubbliche per chi conosce l'indirizzo.
 
@@ -67,7 +69,7 @@ benvenuto.html             benvenuto: data + codice (vedi sopra)
 sito-completo.html         sito completo: hero, programma, viaggio, RSVP
 save-the-date.html         la vecchia save the date (modulo contatti)
 css/style.css              stile; colori e font in :root
-js/config.js               indirizzo dello script Google (vuoto = modalità di prova)
+js/config.js               indirizzo dello script Google (vuoto = modalità di prova) e siteOpen (sito aperto o chiuso)
 js/i18n.js                 TUTTI i testi nelle tre lingue
 js/main.js                 cambio lingua + logica RSVP
 assets/img/                acquerelli ottimizzati per il web

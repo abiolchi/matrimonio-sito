@@ -36,6 +36,9 @@ PUBLIC_PAGE = "index.html"  # l'unica che i motori di ricerca possono mostrare: 
 # (nuovo indirizzo), aggiornatelo sia in js/config.js sia qui.
 SITE_DOMAIN = "alicemaxlerici.it"  # il dominio comprato da Alice e Max (file CNAME, letto da GitHub Pages)
 PRODUCTION_ENDPOINT = "https://script.google.com/macros/s/AKfycbxwLz1Hx73wcOQtGQdcCOK7nOjv7N1a4Jv9vuILEX0J4i_zeDZgBoY14-SGdWXNwSg/exec"
+# Il sito è aperto agli invitati? Finché è False, benvenuto e area personale si vedono solo in prova.
+# Diventa True (qui e in js/config.js, siteOpen) solo quando lo decidono Alice e Max.
+SITE_OPEN = False
 SIZES = {"desktop": (1280, 900), "telefono": (390, 844)}
 
 failures = []
@@ -83,6 +86,9 @@ def static_checks():
               " (è vuoto: il sito sarebbe in modalità di prova e non salverebbe niente)" if not endpoint else
               " (c'è un altro indirizzo: è quello di una copia di prova del foglio?)")
     check(endpoint == PRODUCTION_ENDPOINT, "js/config.js usa il deployment vero" + detail)
+    opened = re.search(r"^\s*siteOpen\s*:\s*(true|false)\b", (ROOT / "js/config.js").read_text(encoding="utf-8"), re.M)
+    check(bool(opened) and (opened.group(1) == "true") == SITE_OPEN,
+          "js/config.js: il sito è " + ("aperto agli invitati" if SITE_OPEN else "chiuso (si entra solo in prova)"))
 
     section("Dominio (file CNAME)")
     cname = (ROOT / "CNAME").read_text(encoding="utf-8").strip() if (ROOT / "CNAME").exists() else None
@@ -185,7 +191,12 @@ def invite(code="PROVA-1", names=("Giulia", "Marco"), children=(), plus=False, n
     return {"code": code, "names": list(names), "children": list(children), "plusOne": plus, "needsEmail": needs_email, "lang": lang}
 
 
-def open_page(browser, html, lang, size=(1280, 900), query="", **fake):
+# apre il sito nelle prove, qualunque sia siteOpen in js/config.js: così si controlla tutto anche mentre è chiuso
+OPEN_SITE_JS = """(() => { let cfg; Object.defineProperty(window, 'RSVP_CONFIG', {
+    get: () => cfg, set: v => { cfg = Object.assign({}, v, { siteOpen: %s }); } }); })()"""
+
+
+def open_page(browser, html, lang, size=(1280, 900), query="", site_open=True, **fake):
     # l'area personale (sito-completo.html) si apre solo con un codice: senza, torna al benvenuto (benvenuto.html)
     if html == "sito-completo.html" and "code=" not in query:
         query += "&code=" + (fake.get("guest") or {}).get("code", "LIMONE-4K7")
@@ -193,6 +204,7 @@ def open_page(browser, html, lang, size=(1280, 900), query="", **fake):
     context = browser.new_context(viewport={"width": size[0], "height": size[1]})
     context.set_default_timeout(10000)
     fake_google(context, **fake)
+    context.add_init_script(OPEN_SITE_JS % json.dumps(site_open))
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -457,6 +469,42 @@ def prova_checks(browser):
     page.wait_for_selector("#back-box:not([hidden])")
     check(page.locator("#prova-bar").count() == 0 and "Alice e Max" in page.inner_text("#back-title"),
           "«Esci dalla prova» → sito normale, con il codice vero ricordato")
+    check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    context.close()
+
+
+def closed_checks(browser):
+    section("Sito chiuso (siteOpen: false): solo la pagina pubblica, tranne in prova")
+    context, page, errors = open_page(browser, "index.html", "it", site_open=False, guest=invite("LIMONE-4K7"))
+    google = []
+    context.on("request", lambda r: "script.google.com" in r.url and "action=hearts" not in r.url and google.append(r.url))
+    url = lambda html, query="": (ROOT / html).as_uri() + query
+    page.evaluate("localStorage.setItem('guestCode', JSON.stringify({ code: 'LIMONE-4K7', names: ['Giulia', 'Marco'] }))")
+
+    for html, query, what in [
+        ("benvenuto.html", "", "benvenuto, con un codice già ricordato"),
+        ("benvenuto.html", "?code=LIMONE-4K7", "link personale con il codice"),
+        ("benvenuto.html", "?prova=limone", "parola di prova sbagliata"),
+        ("sito-completo.html", "", "area personale, con un codice già ricordato"),
+        ("sito-completo.html", "?code=LIMONE-4K7&lang=fr#rsvp", "area personale con il codice"),
+    ]:
+        try:
+            page.goto(url(html, query))
+        except Exception:
+            pass  # il rimando può interrompere il caricamento: conta dove si arriva
+        page.wait_for_url(re.compile(r"/index\.html$"))
+        page.wait_for_selector("#heart-btn")
+        check(True, f"{what} → pagina pubblica")
+    check(not google, "da chiuso non parte nessun codice verso Google" + (f" ({google[0][:80]})" if google else ""))
+
+    page.goto(url("benvenuto.html", "?prova=basilico"))
+    page.click("#demo-codes button >> text=LIMONE-4K7")
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7"))
+    page.wait_for_selector("#rsvp-form:not([hidden])")
+    check(page.locator("#prova-bar").is_visible(), "in prova si entra lo stesso, fino all'RSVP, con la fascia gialla")
+    page.click("#prova-exit")
+    page.wait_for_url(re.compile(r"/index\.html$"))
+    check(True, "«Esci dalla prova» → pagina pubblica")
     check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
     context.close()
 
@@ -1115,7 +1163,7 @@ def main():
     run(static_checks)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for part in (translation_checks, page_checks, wait_checks, welcome_checks, area_checks, prova_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, hearts_script_checks, mail_checks, rsvp_script_checks):
+        for part in (translation_checks, page_checks, wait_checks, welcome_checks, area_checks, prova_checks, closed_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, hearts_script_checks, mail_checks, rsvp_script_checks):
             run(part, browser)
         browser.close()
 

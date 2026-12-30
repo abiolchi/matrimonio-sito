@@ -30,11 +30,13 @@ def reminders(files):
     items = []  # (titolo, [azioni])
 
     if config:
-        items.append(("🚨 È cambiato js/config.js (l'indirizzo dello script Google)", [
+        items.append(("🚨 È cambiato js/config.js (indirizzo dello script Google, sito aperto o chiuso)", [
             "Deve esserci l'indirizzo del deployment **vero**, mai vuoto e mai quello di una copia di prova: "
             "il «Controllo del sito» diventa rosso se non è così.",
             "Se avete creato apposta un nuovo deployment, aggiornate lo stesso indirizzo anche in "
             "`tests/controlla_sito.py` (PRODUCTION_ENDPOINT).",
+            "`siteOpen`: finché è `false` il benvenuto e l'area personale si aprono solo in prova. Mettetelo a `true` "
+            "(e `SITE_OPEN = True` nei controlli) solo quando volete aprire il sito agli invitati.",
         ]))
 
     if script:

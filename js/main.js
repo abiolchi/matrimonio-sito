@@ -15,6 +15,9 @@
 (function () {
   "use strict";
 
+  if (window.PROVA.closed) return; // sito chiuso: si sta andando a index.html (js/prova.js)
+  window.PROVA.showBar();
+
   var T = window.TRANSLATIONS;
   var CFG = window.RSVP_CONFIG || {};
   var LANGS = ["it", "fr", "en"];

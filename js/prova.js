@@ -1,5 +1,5 @@
 /* =========================================================
-   MODALITÀ DI PROVA (si carica subito dopo js/config.js)
+   MODALITÀ DI PROVA (si carica in <head>, subito dopo js/config.js)
 
    Per provare il sito vero senza toccare il Google Sheet, anche dal telefono:
        alicemaxlerici.it/?prova=basilico
@@ -10,6 +10,9 @@
    - il codice ricordato sul dispositivo per la prova è separato da quello vero.
    È attiva anche quando js/config.js ha endpoint vuoto (prove in locale).
    Una parola sbagliata (?prova=1, ?prova=limone…) non fa niente.
+
+   Qui c'è anche la porta del sito: con siteOpen: false in js/config.js, chi non è
+   in prova viene mandato alla pagina pubblica.
    ========================================================= */
 
 (function () {
@@ -26,10 +29,13 @@
   } catch (e) {
     byLink = param === WORD;
   }
-  var noEndpoint = !(window.RSVP_CONFIG || {}).endpoint;
+  var CFG = window.RSVP_CONFIG || {};
+  var noEndpoint = !CFG.endpoint;
+  var active = byLink || noEndpoint;
 
   window.PROVA = {
-    active: byLink || noEndpoint,
+    active: active,
+    closed: !active && CFG.siteOpen !== true, // sito chiuso: le pagine non partono
     byLink: byLink,
     // Gli stessi invitati di prova creati nel Google Sheet da "Prepara il foglio" (TEST_GUESTS in Code.gs)
     guests: [
@@ -45,30 +51,37 @@
     ],
     exit: function () {
       try { sessionStorage.removeItem(KEY); } catch (e) {}
-      location.href = "benvenuto.html";
-    }
+      location.href = CFG.siteOpen === true ? "benvenuto.html" : "index.html";
+    },
+    showBar: showBar
   };
 
-  if (!window.PROVA.active) return;
+  if (window.PROVA.closed) {
+    document.documentElement.style.visibility = "hidden"; // niente lampo della pagina prima di uscire
+    location.replace("index.html");
+  }
 
   // fascia gialla fissa in basso: impossibile dimenticarsi di essere in prova
-  // (i testi vengono tradotti dalla pagina, come tutti gli altri data-i18n)
-  var bar = document.createElement("div");
-  bar.className = "prova-bar";
-  bar.id = "prova-bar";
-  var text = document.createElement("span");
-  text.dataset.i18n = "provaBanner";
-  text.textContent = "Modalità di prova: niente viene inviato a Google.";
-  bar.appendChild(text);
-  if (byLink) {
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "prova-exit";
-    btn.dataset.i18n = "provaExit";
-    btn.textContent = "Esci dalla prova";
-    btn.addEventListener("click", window.PROVA.exit);
-    bar.appendChild(btn);
+  // (la chiama la pagina prima di tradurre i testi, come tutti gli altri data-i18n)
+  function showBar() {
+    if (!active) return;
+    var bar = document.createElement("div");
+    bar.className = "prova-bar";
+    bar.id = "prova-bar";
+    var text = document.createElement("span");
+    text.dataset.i18n = "provaBanner";
+    text.textContent = "Modalità di prova: niente viene inviato a Google.";
+    bar.appendChild(text);
+    if (byLink) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "prova-exit";
+      btn.dataset.i18n = "provaExit";
+      btn.textContent = "Esci dalla prova";
+      btn.addEventListener("click", window.PROVA.exit);
+      bar.appendChild(btn);
+    }
+    document.body.appendChild(bar);
+    document.body.classList.add("in-prova");
   }
-  document.body.appendChild(bar);
-  document.body.classList.add("in-prova");
 })();
