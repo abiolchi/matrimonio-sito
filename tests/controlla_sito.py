@@ -28,6 +28,7 @@ PAGES = {
     "sito completo": ("sito-completo.html", "TRANSLATIONS"),
 }
 LANGS = ["it", "fr", "en"]
+PUBLIC_PAGE = "index.html"  # l'unica che i motori di ricerca possono mostrare: le altre hanno noindex
 
 # L'indirizzo del deployment VERO dello script Google (quello del foglio con i dati veri).
 # js/config.js deve contenere proprio questo: non vuoto (modalità di prova) e non quello
@@ -93,6 +94,14 @@ def static_checks():
     script = set(re.findall(r"\b([A-Z]{2}): '", re.search(r"var COUNTRY_NAMES_IT = \{(.*?)\};", (ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"), re.S).group(1)))
     check(site == script and "GB" in site and "IT" in site, f"sito e script accettano gli stessi {len(site)} paesi" +
           ("" if site == script else f" (solo nel sito: {sorted(site - script)}, solo nello script: {sorted(script - site)})"))
+
+    section("Motori di ricerca")
+    for page, _ in PAGES.values():
+        noindex = '<meta name="robots" content="noindex">' in (ROOT / page).read_text(encoding="utf-8")
+        if page == PUBLIC_PAGE:
+            check(not noindex, f"{page}: è la pagina pubblica, senza noindex")
+        else:
+            check(noindex, f"{page}: ha noindex (non deve comparire nelle ricerche)")
 
     section("File citati")
     for name, (page, _) in PAGES.items():
