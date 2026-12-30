@@ -31,7 +31,7 @@ Ora il foglio ha cinque schede:
 | **Invitati** | Una riga per invito (coppia, famiglia, singolo). Qui scrivete voi la lista. |
 | **Risposte** | Si riempie da sola: una riga per persona. Se un invito modifica la risposta, le sue righe vengono sostituite. |
 | **Storico** | Tutte le risposte e modifiche, in ordine, così niente va perso. |
-| **Riepilogo** | Numeri aggiornati: quanti sì e quanti no per domenica e per il civile di sabato. |
+| **Riepilogo** | Numeri aggiornati: quanti sì e quanti no per ogni evento, interessati alla barca, vegetariani, vegani, allergie, bambini. |
 
 ## 4. Pubblica lo script come "App web"
 
@@ -74,13 +74,28 @@ Nella scheda **Invitati**, una riga per invito:
 |---|---|
 | Codice | Lasciala vuota: poi usate **💍 Matrimonio → Genera i codici mancanti** |
 | Nomi | I nomi separati da `;`, ad esempio `Giulia; Marco`. Come li scrivete qui, così li vedranno gli ospiti. |
-| Lingua | `it`, `fr` o `en`: la lingua in cui il modulo si apre per quell'invito |
-| Invitati al civile | `sì` se l'invito comprende anche il matrimonio civile di sabato, altrimenti `no`. Con `no` la Parte 2 non compare. |
+| Lingua | `it`, `fr` o `en`: la lingua in cui il sito si apre per quell'invito. Vuota = la lingua con cui hanno lasciato i contatti |
+| Invitati al civile | Non si usa più: tutti vedono tutti gli eventi. La colonna resta per non spostare le altre |
 | Note | Solo per voi: non viene mai mostrata agli ospiti |
+| F–I | Email e cellulari, scritti da **Controlla i contatti** |
+| J, +1 (sì / no) | `sì` se l'invito può portare un accompagnatore. Vuota o `no` = la casella non compare |
+| K, Bambini | I nomi dei bambini separati da `;`, ad esempio `Leo; Mia`. **Non** scriveteli anche in Nomi. Vengono salutati per nome e hanno la loro risposta per ogni evento |
 
 **Attenzione:** se cambiate i nomi di un invito che ha già risposto, chiedete all'invito di rispondere di nuovo, perché le risposte sono legate ai nomi.
 
 **Link personali:** potete mandare a ogni invito il link `https://alicemaxlerici.it/?code=LIMONE-4K7#rsvp`, che apre il modulo già compilato col codice. Si può anche trasformare in QR code da stampare sulla partecipazione.
+
+## Cosa chiede l'RSVP
+
+1. **Domenica, Villa Marigola:** sì/no per persona; per chi viene, esigenze alimentari (nessuna, vegetariano, vegano) e allergie.
+2. **Sabato:** matrimonio civile e apericena di benvenuto. Il cibo si chiede qui solo a chi non viene domenica.
+3. **Altro:** interesse per il giro in barca e, se nei Contatti non c'è un'email per quell'invito, la possibilità di lasciarla. Se non viene nessuno, questa parte non compare.
+
+- **+1:** l'invitato lo aggiunge, con il nome, nel primo evento a cui viene. Negli eventi successivi il +1 ha la sua riga sì/no, come tutti.
+- **Email data nell'RSVP:** finisce in **Contatti**, nella riga con quel codice o in una nuova. Se un'email c'è già, dall'RSVP non si può cambiare. Lo script riconosce le email solo se in Contatti c'è il **Codice invito**: lanciate **Controlla i contatti** prima di mandare gli inviti.
+- **Mail con le risposte:** parte a ogni invio, a tutte le email dell'invito, con Max in copia. L'esito è nella colonna M di Risposte (`✓` o `⏳ da inviare`); quelle rimaste si mandano con **Invia le mail di conferma mancanti**. Usa lo stesso limite di Gmail dei contatti (circa 100 destinatari al giorno). Dopo 5 mail in 6 ore allo stesso invito, le successive restano ⏳.
+- **Tornando con lo stesso codice** si vedono le risposte date, con «Modifica le risposte».
+- **Dopo il 30 aprile 2027** le risposte si vedono ma non si cambiano: il sito chiede di contattarvi personalmente.
 
 ## Contatti della "save the date"
 
@@ -151,7 +166,7 @@ Lo script **non cancella e non unisce mai** righe, e **non cambia mai** un codic
 
 In cima a `Code.gs`:
 
-- `RSVP_DEADLINE = '2027-06-30'` chiude le risposte dopo quella data. Vuoto vuol dire sempre aperto.
+- `RSVP_DEADLINE = '2027-04-30'` chiude le risposte dopo quella data. Vuoto vuol dire sempre aperto. Se la cambiate, cambiate anche i testi in `js/i18n.js`.
 - `CONFIRM_CC` è l'indirizzo sempre in copia nelle mail di conferma (Max). `SITE_URL` è il sito citato nella mail.
 - `MAX_FAILED_ATTEMPTS` imposta dopo quanti codici sbagliati in 10 minuti il modulo si blocca per qualche minuto, come protezione da chi prova codici a caso.
 

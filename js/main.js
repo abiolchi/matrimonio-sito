@@ -1,14 +1,15 @@
 /* =========================================================
    Logica del sito: cambio lingua + RSVP personalizzato
 
-   Flusso RSVP (ricalca il modulo Tally originale):
-   1. l'ospite inserisce il codice dell'invito (o arriva con ?code=…)
-   2. Parte 1 – domenica (cerimonia simbolica + ricevimento): una risposta per persona;
-      sotto ogni persona compare un messaggio ("Evviva!" oppure "Perché?? 🤌🏼")
-   3. Parte 2 – matrimonio civile (sabato 18/9), solo se l'invito lo prevede;
-      nel codice "mon"/"monday" vuol dire il civile (nome rimasto da quando era di lunedì)
-      sotto ogni persona, un messaggio secondo la combinazione delle sue risposte
-   4. pagina di ringraziamento con i simboli di Lerici
+   Flusso RSVP (una risposta per persona, bambini compresi):
+   1. l'ospite arriva con il codice (dal benvenuto, dal link ?code=… o ricordato dal dispositivo)
+   2. Parte 1 – domenica a Villa Marigola, con esigenze alimentari e allergie di chi viene
+   3. Parte 2 – sabato: matrimonio civile e apericena (più il cibo di chi viene solo sabato)
+   4. Parte 3 – altro: interesse per il giro in barca, ed email se non ne abbiamo una
+      (se non viene nessuno si invia già dalla Parte 2)
+   5. grazie, con il riepilogo; tornando con lo stesso codice si vedono le risposte date.
+      Dopo la data limite (RSVP_DEADLINE in Code.gs) si vedono ma non si cambiano.
+   Nel codice "mon"/"monday" vuol dire il civile (nome rimasto da quando era di lunedì).
    ========================================================= */
 
 (function () {
@@ -131,7 +132,7 @@
       lookup: function (code) {
         var g = find(code);
         if (!g) return later({ ok: false, error: "not_found" });
-        return later({ ok: true, guest: g, previous: load()[g.code] || null });
+        return later({ ok: true, closed: !!g.closed, guest: g, previous: load()[g.code] || g.previous || null });
       },
       save: function (payload) {
         var g = find(payload.code);
@@ -140,7 +141,7 @@
         var now = new Date().toISOString();
         all[g.code] = { updatedAt: now, people: payload.people };
         store(all);
-        return later({ ok: true, updatedAt: now });
+        return later({ ok: true, updatedAt: now, mail: g.needsEmail && !payload.email ? "none" : "sent" });
       }
     };
   }
@@ -164,15 +165,26 @@
      RSVP
      ========================================================= */
 
+  // Gli eventi, nell'ordine del modulo. id = nome breve usato negli ID della pagina; field = nome nel foglio e nelle richieste
+  var EVENTS = [
+    { id: "sun", field: "sunday", step: 1, question: "q1", recap: "recapSun" },
+    { id: "mon", field: "monday", step: 2, question: "q2", recap: "recapMon" },
+    { id: "ape", field: "aperitif", step: 2, question: "q3", recap: "recapApe" },
+    { id: "boat", field: "boat", step: 3, question: "q4", recap: "recapBoat", yes: "boatYes", no: "boatNo" }
+  ];
+  var DIETS = [["none", "dietNone"], ["vegetarian", "dietVegetarian"], ["vegan", "dietVegan"]];
+
   var state = {
-    guest: null,      // { code, names[], lang, civil }
+    guest: null,      // { code, names[], children[], plusOne, needsEmail, lang }
+    closed: false,    // passata la data limite: si guarda ma non si cambia
     previous: null,   // risposte già date
-    ans: [],          // per persona: { sun: true/false/null, mon: true/false/null }
-    // accompagnatore (+1), solo per gli inviti con una persona:
-    // where "sun" = segnato nella Parte 1 → viene domenica; per il civile risponde con la sua riga (mon)
-    // where "mon" = segnato solo nella Parte 2 → viene solo al civile
-    plus: { where: null, name: "", mon: null },
-    step: "code"      // "code" | "part1" | "part2" | "thanks"
+    people: [],       // { name, child, sun, mon, ape, boat (true/false/null), diet, allergies }
+    // accompagnatore (+1), solo se l'invito lo prevede: si aggiunge nel primo evento a cui viene
+    // l'invitato (plusHome) e da lì in poi risponde con la sua riga, come tutti
+    plus: null,       // { on, name, mon, ape, boat (true/false/null), diet, allergies }
+    fresh: false,     // risposte appena mandate (grazie) oppure date in passato (riepilogo)
+    mail: "",         // esito della mail di conferma: "sent" | "pending" | "none"
+    step: "code"      // "code" | "part1" | "part2" | "part3" | "thanks"
   };
 
   var panel = $("rsvp-panel");
@@ -202,7 +214,23 @@
     btn.textContent = t(key);
   }
 
-  function count() { return state.guest ? state.guest.names.length : 0; }
+  // un elemento con testo semplice: i nomi non vengono mai interpretati come HTML
+  function make(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  // come make, ma il testo viene da i18n e si aggiorna cambiando lingua
+  function makeText(tag, className, key) {
+    var el = make(tag, className, t(key));
+    el.dataset.i18n = key;
+    return el;
+  }
+
+  function count() { return state.people.length; }
+  function allNames() { return state.people.map(function (p) { return p.name; }); }
 
   function listNames(names) {
     try {
@@ -237,244 +265,358 @@
     api.lookup(code)
       .then(function (res) {
         if (res && res.ok) { openGuest(res); return; }
-        var err = res && res.error;
-        showError(codeErr, err === "busy" ? "errBusy" : err === "closed" ? "errClosed" : "errCodeWrong");
-        codeInput.focus();
+        showError(codeErr, res && res.error === "busy" ? "errBusy" : "errCodeWrong");
+        codeInput.focus({ preventScroll: true });
       })
       .catch(function () { showError(codeErr, "errNetwork"); })
       .then(function () { hideWait(); setBusy(codeBtn, false, "codeBtn"); });
   }
 
   function openGuest(res) {
-    state.guest = res.guest;
+    var guest = res.guest;
+    state.guest = guest;
+    state.closed = !!res.closed;
     state.previous = res.previous || null;
-    state.ans = res.guest.names.map(function () { return { sun: null, mon: null }; });
-    state.plus = { where: null, name: "", mon: null };
+    state.fresh = false;
+    state.mail = "";
+    var person = function (child) {
+      return function (name) {
+        return { name: name, child: child, sun: null, mon: null, ape: null, boat: null, diet: "none", allergies: "" };
+      };
+    };
+    state.people = guest.names.map(person(false)).concat((guest.children || []).map(person(true)));
+    state.plus = { on: false, name: "", mon: null, ape: null, boat: null, diet: "none", allergies: "" };
+    var complete = fillFromPrevious();
 
-    if (state.previous && state.previous.people) {
-      state.previous.people.forEach(function (p) {
-        if (p.plusOne) {
-          if (p.sunday) state.plus = { where: "sun", name: p.name, mon: p.monday };
-          else if (p.monday) state.plus = { where: "mon", name: p.name, mon: true };
-          return;
-        }
-        var i = state.guest.names.indexOf(p.name);
-        if (i > -1) state.ans[i] = { sun: p.sunday, mon: p.monday };
-      });
-    }
-    if (!canBringPlus()) state.plus.where = null;
     $("website").value = "";
-
-    buildAllRows();
+    $("email").value = "";
+    buildForm();
     hideErrors();
 
     // Lingua dell'invito, se l'ospite non ne ha scelta una
-    if (!langChosenByUser() && state.guest.lang && state.guest.lang !== current) setLang(state.guest.lang);
+    if (!langChosenByUser() && guest.lang && guest.lang !== current) setLang(guest.lang);
 
     // il dispositivo si ricorda il codice (come il benvenuto)
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ code: res.guest.code, names: res.guest.names })); } catch (e) {}
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ code: guest.code, names: allNames() })); } catch (e) {}
 
-    // aprendo la pagina si resta in cima (le informazioni vengono prima); col pulsante si va all'RSVP
-    if (state.auto) { state.auto = false; go("part1", null, true); }
-    else go("part1", $("hello"));
+    // aprendo la pagina si resta in cima (le informazioni vengono prima); col pulsante si va all'RSVP.
+    // Chi ha già risposto vede le sue risposte; dopo la data limite il modulo non si apre più.
+    var auto = state.auto;
+    state.auto = false;
+    if (complete || state.closed) go("thanks", auto ? null : $("thanks-title"), auto);
+    else go("part1", auto ? null : $("hello"), auto);
   }
 
-  /* ---------- Righe per persona ---------- */
-
-  function canBringPlus() { return state.guest.names.length === 1; }
-
-  function plusName() { return state.plus.name.trim() || t("plusDefault"); }
-
-  function buildAllRows() {
-    buildRows("rows-sun", "sun");
-    buildRows("rows-mon", "mon");
-    // il +1 segnato domenica risponde per il civile con la sua riga
-    if (state.plus.where === "sun") {
-      $("rows-mon").appendChild(makeRow("mon", state.ans.length, plusName(),
-        function () { return state.plus.mon; },
-        function (v) { state.plus.mon = v; }));
-    }
-    var where = state.plus.where;
-    $("plus-box-sun").hidden = !canBringPlus();
-    $("plus-box-mon").hidden = !canBringPlus() || where === "sun";
-    ["sun", "mon"].forEach(function (part) {
-      $("plus-on-" + part).checked = where === part;
-      $("plus-fields-" + part).hidden = where !== part;
-      $("plus-name-" + part).value = state.plus.name;
-    });
-  }
-
-  function buildRows(containerId, part) {
-    var box = $(containerId);
-    box.textContent = "";
-    state.guest.names.forEach(function (name, i) {
-      box.appendChild(makeRow(part, i, name,
-        function () { return state.ans[i][part]; },
-        function (v) { state.ans[i][part] = v; }));
-    });
-  }
-
-  function makeRow(part, i, name, get, set) {
-    var row = document.createElement("div");
-    row.className = "person";
-
-    var label = document.createElement("span");
-    label.className = "person-name";
-    label.id = part + "-name-" + i;
-    label.textContent = name; // textContent: i nomi non vengono mai interpretati come HTML
-
-    var group = document.createElement("div");
-    group.className = "choice";
-    group.setAttribute("role", "radiogroup");
-    group.setAttribute("aria-labelledby", label.id);
-
-    ["yes", "no"].forEach(function (value) {
-      var opt = document.createElement("label");
-      var input = document.createElement("input");
-      input.type = "radio";
-      input.name = part + "-" + i;
-      input.value = value;
-      input.checked = get() === (value === "yes");
-      input.addEventListener("change", function () {
-        set(value === "yes");
-        $(part === "sun" ? "err-sun" : "err-mon").hidden = true;
-        render();
+  // Riporta nel modulo le risposte già date. true se ci sono tutte (persone ed eventi)
+  function fillFromPrevious() {
+    var given = (state.previous && state.previous.people) || [];
+    var complete = given.length > 0;
+    state.people.forEach(function (p) {
+      var old = given.filter(function (x) { return !x.plusOne && !!x.child === p.child && x.name === p.name; })[0];
+      if (!old) { complete = false; return; }
+      EVENTS.forEach(function (ev) {
+        p[ev.id] = typeof old[ev.field] === "boolean" ? old[ev.field] : null;
+        if (p[ev.id] === null) complete = false;
       });
-      var text = document.createElement("span");
-      text.dataset.i18n = value === "yes" ? "yesOpt" : "noOpt";
-      text.textContent = t(text.dataset.i18n);
+      p.diet = old.diet || "none";
+      p.allergies = old.allergies || "";
+    });
+    var plus = given.filter(function (x) { return x.plusOne; })[0];
+    if (plus && state.guest.plusOne) {
+      state.plus.on = true;
+      state.plus.name = plus.name;
+      state.plus.diet = plus.diet || "none";
+      state.plus.allergies = plus.allergies || "";
+      EVENTS.forEach(function (ev) { state.plus[ev.id] = typeof plus[ev.field] === "boolean" ? plus[ev.field] : null; });
+    }
+    return complete;
+  }
+
+  /* ---------- Chi viene a cosa ---------- */
+
+  // viene ad almeno uno dei tre eventi (la barca si chiede solo a chi viene)
+  function comes(p) { return p.sun === true || p.mon === true || p.ape === true; }
+  function anyoneComes() { return state.people.some(comes); }
+  function hostComes(id) { return state.people.some(function (p) { return !p.child && p[id] === true; }); }
+  // la casella "Porto un accompagnatore" sta nel primo evento a cui viene l'invitato
+  function plusHome() {
+    if (!state.guest.plusOne) return "";
+    var first = EVENTS.filter(function (ev) { return ev.id !== "boat" && hostComes(ev.id); })[0];
+    return first ? first.id : "";
+  }
+  // la riga sì/no del +1: negli eventi dopo quello in cui è stato aggiunto (lì la casella vale già come sì)
+  function plusHasRow(id) {
+    var ids = EVENTS.map(function (ev) { return ev.id; });
+    var home = plusHome();
+    return state.plus.on && !!home && ids.indexOf(id) > ids.indexOf(home);
+  }
+  function plusComes(id) {
+    return state.plus.on && (plusHome() === id || (plusHasRow(id) && state.plus[id] === true));
+  }
+
+  /* ---------- Costruzione del modulo ---------- */
+
+  function buildForm() {
+    EVENTS.forEach(function (ev) {
+      var box = $("rows-" + ev.id);
+      box.textContent = "";
+      state.people.forEach(function (p, i) { box.appendChild(makeRow(ev, p, i)); });
+      if (state.guest.plusOne && ev.id !== "sun") box.appendChild(makeRow(ev, state.plus, "plus"));
+      buildPlus(ev);
+    });
+    ["sun", "sat"].forEach(function (where) {
+      $("food-" + where).textContent = "";
+      $("food-" + where).dataset.who = "";
+    });
+  }
+
+  // Scelta con pulsanti (radio): options = [[valore, chiave del testo], …]
+  function makeChoice(name, labelId, options, selected, onPick) {
+    var group = make("div", "choice");
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-labelledby", labelId);
+    options.forEach(function (o) {
+      var opt = make("label");
+      var input = make("input");
+      input.type = "radio";
+      input.name = name;
+      input.value = o[0];
+      input.checked = selected === o[0];
+      input.addEventListener("change", function () { onPick(o[0]); render(); });
       opt.appendChild(input);
-      opt.appendChild(text);
+      opt.appendChild(makeText("span", "", o[1]));
       group.appendChild(opt);
     });
+    return group;
+  }
 
+  function makeRow(ev, p, i) {
+    var row = make("div", "person");
+    row.id = ev.id + "-row-" + i;
+    var label = make("span", "person-name", p.name);
+    label.id = ev.id + "-name-" + i;
+    row.appendChild(label);
+    row.appendChild(makeChoice(ev.id + "-" + i, label.id, [["yes", ev.yes || "yesOpt"], ["no", ev.no || "noOpt"]],
+      p[ev.id] === null ? "" : p[ev.id] ? "yes" : "no",
+      function (value) {
+        p[ev.id] = value === "yes";
+        $("err-" + ev.step).hidden = true;
+      }));
     // messaggio per questa persona, riempito da render()
-    var feedback = document.createElement("p");
-    feedback.className = "feedback";
-    feedback.id = part + "-fb-" + i;
+    var feedback = make("p", "feedback");
+    feedback.id = ev.id + "-fb-" + i;
     feedback.setAttribute("role", "status");
     feedback.hidden = true;
-
-    row.appendChild(label);
-    row.appendChild(group);
     row.appendChild(feedback);
     return row;
   }
 
-  /* ---------- +1 ---------- */
-
-  ["sun", "mon"].forEach(function (part) {
-    $("plus-on-" + part).addEventListener("change", function () {
-      if (this.checked) {
-        // segnato domenica: viene domenica; se era già segnato per il civile, resta sì anche al civile
-        state.plus.mon = part === "sun" ? (state.plus.where === "mon" ? true : null) : true;
-        state.plus.where = part;
-      } else {
-        state.plus.where = null;
-      }
-      $("err-plus-" + part).hidden = true;
-      buildAllRows();
-      render();
-      if (this.checked) $("plus-name-" + part).focus();
-    });
-
-    $("plus-name-" + part).addEventListener("input", function () {
-      state.plus.name = this.value;
-      $("err-plus-" + part).hidden = true;
-      render();
-    });
-  });
-
-  // Il +1 si può segnare solo se l'invitato viene a quell'evento; prima il tick è chiaro e bloccato.
-  // Se l'invitato passa a "no", il tick si toglie (il nome resta, nel caso ci ripensi).
-  function syncPlus() {
-    if (!canBringPlus()) return;
-    var guest = state.ans[0];
-    var changed = false;
-    ["sun", "mon"].forEach(function (part) {
-      var allowed = guest[part] === true;
-      $("plus-on-" + part).disabled = !allowed;
-      if (!allowed && state.plus.where === part) {
-        state.plus.where = null;
-        $("err-plus-" + part).hidden = true;
-        changed = true;
-      }
-    });
-    if (changed) buildAllRows();
+  function makeCheck(id, checked, onChange) {
+    var label = make("label", "check");
+    var input = make("input");
+    input.type = "checkbox";
+    input.id = id;
+    input.checked = checked;
+    input.addEventListener("change", function () { onChange(input.checked); render(); });
+    label.appendChild(input);
+    var text = make("span");
+    text.id = id + "-text";
+    label.appendChild(text);
+    return label;
   }
 
-  // true (e mostra l'errore) se il +1 è segnato in questa parte ma manca il nome
-  function plusNameMissing(part) {
-    if (state.plus.where !== part || state.plus.name.trim()) return false;
-    $("err-plus-" + part).hidden = false;
-    $("plus-name-" + part).focus();
-    return true;
+  // Casella "Porto un accompagnatore" con il nome (si vede solo in plusHome)
+  function buildPlus(ev) {
+    var box = $("plus-" + ev.id);
+    box.textContent = "";
+    if (!state.guest.plusOne || ev.id === "boat") return;
+    var home = make("div", "plus");
+    home.id = "plus-home-" + ev.id;
+    home.appendChild(makeCheck("plus-on-" + ev.id, state.plus.on, function (on) {
+      state.plus.on = on;
+      render();
+      if (on) $("plus-name-" + ev.id).focus();
+    }));
+    var field = make("div", "field");
+    field.id = "plus-field-" + ev.id;
+    var label = makeText("label", "", "plusNameLabel");
+    label.htmlFor = "plus-name-" + ev.id;
+    var input = make("input");
+    input.type = "text";
+    input.id = "plus-name-" + ev.id;
+    input.maxLength = 100;
+    input.autocomplete = "off";
+    input.setAttribute("aria-describedby", "err-plus-" + ev.id);
+    input.addEventListener("input", function () {
+      state.plus.name = input.value;
+      $("err-plus-" + ev.id).hidden = true;
+      render();
+    });
+    var error = makeText("div", "error", "errPlusName");
+    error.id = "err-plus-" + ev.id;
+    error.setAttribute("role", "alert");
+    error.hidden = true;
+    [label, input, error].forEach(function (el) { field.appendChild(el); });
+    home.appendChild(field);
+    box.appendChild(home);
   }
 
-  function values(part) { return state.ans.map(function (a) { return a[part]; }); }
-  function allAnswered(part) { return values(part).every(function (v) { return v !== null; }); }
-  function any(part, v) { return values(part).some(function (x) { return x === v; }); }
+  function plusLabel() { return state.plus.name.trim() || t("plusSomeone"); }
+
+  function renderPlus() {
+    var home = plusHome();
+    EVENTS.forEach(function (ev) {
+      $("plus-" + ev.id).hidden = ev.id !== home;
+      if (!state.guest.plusOne) return;
+      if (ev.id !== "sun") {
+        $(ev.id + "-row-plus").hidden = !plusHasRow(ev.id);
+        $(ev.id + "-name-plus").textContent = plusLabel();
+      }
+      if (ev.id === "boat") return;
+      $("plus-on-" + ev.id).checked = state.plus.on;
+      $("plus-on-" + ev.id + "-text").textContent = t("plusLabel");
+      $("plus-field-" + ev.id).hidden = !state.plus.on;
+      var input = $("plus-name-" + ev.id);
+      if (input.value !== state.plus.name) input.value = state.plus.name;
+    });
+  }
+
+  // Esigenze alimentari e allergie: domenica per chi viene domenica, sabato solo per gli altri.
+  // Le schede si ricostruiscono solo se cambia chi mangia, così chi sta scrivendo non perde il cursore.
+  function renderFood() {
+    var everyone = state.people.map(function (p, i) {
+      return { data: p, id: String(i), sun: p.sun === true, sat: p.mon === true || p.ape === true };
+    });
+    everyone.push({ data: state.plus, id: "plus", sun: plusComes("sun"), sat: plusComes("mon") || plusComes("ape") });
+    ["sun", "sat"].forEach(function (where) {
+      var box = $("food-" + where);
+      var eaters = everyone.filter(function (x) { return where === "sun" ? x.sun : x.sat && !x.sun; });
+      var who = eaters.map(function (x) { return x.id; }).join(",");
+      box.hidden = !eaters.length;
+      if (box.dataset.who !== who) {
+        box.dataset.who = who;
+        box.textContent = "";
+        if (eaters.length) box.appendChild(makeText("h4", "", "foodTitle"));
+        eaters.forEach(function (x) { box.appendChild(makeFoodCard(x)); });
+      }
+      eaters.forEach(function (x) {
+        $("food-name-" + x.id).textContent = x.id === "plus" ? plusLabel() : x.data.name;
+        $("allergies-" + x.id).placeholder = t("allergiesHint");
+      });
+    });
+  }
+
+  function makeFoodCard(x) {
+    var card = make("div", "food-card");
+    var name = make("span", "person-name");
+    name.id = "food-name-" + x.id;
+    var dietLabel = makeText("span", "group-label", "dietLabel");
+    dietLabel.id = "diet-label-" + x.id;
+    var diet = makeChoice("diet-" + x.id, name.id + " " + dietLabel.id, DIETS, x.data.diet, function (value) { x.data.diet = value; });
+    var field = make("div", "field");
+    var label = makeText("label", "", "allergiesLabel");
+    label.htmlFor = "allergies-" + x.id;
+    var input = make("input");
+    input.type = "text";
+    input.id = "allergies-" + x.id;
+    input.maxLength = 300;
+    input.autocomplete = "off";
+    input.value = x.data.allergies;
+    input.addEventListener("input", function () { x.data.allergies = input.value; });
+    field.appendChild(label);
+    field.appendChild(input);
+    [name, dietLabel, diet, field].forEach(function (el) { card.appendChild(el); });
+    return card;
+  }
+
+  /* ---------- Controlli e navigazione tra i passi ---------- */
 
   function hideErrors() {
-    ["err-sun", "err-mon", "err-plus-sun", "err-plus-mon", "send-error"].forEach(function (id) { $(id).hidden = true; });
+    form.querySelectorAll(".error").forEach(function (el) { el.hidden = true; });
   }
 
-  /* ---------- Navigazione tra i passi ---------- */
+  // true se la parte è completa; altrimenti mostra l'errore
+  function stepOk(step) {
+    var ids = EVENTS.filter(function (ev) { return ev.step === step; }).map(function (ev) { return ev.id; });
+    var missing = state.people.some(function (p) {
+      if (step === 3 && !comes(p)) return false;
+      return ids.some(function (id) { return p[id] === null; });
+    }) || ids.some(function (id) { return plusHasRow(id) && state.plus[id] === null; });
+    if (missing) { $("err-" + step).hidden = false; return false; }
+    var home = plusHome();
+    if (state.plus.on && ids.indexOf(home) > -1 && !state.plus.name.trim()) {
+      $("err-plus-" + home).hidden = false;
+      $("plus-name-" + home).focus();
+      return false;
+    }
+    return true;
+  }
 
   function go(step, focusEl, stay) {
     state.step = step;
     stepCode.hidden = step !== "code";
-    form.hidden = step !== "part1" && step !== "part2";
-    $("part1").hidden = step !== "part1";
-    $("part2").hidden = step !== "part2";
+    form.hidden = step.indexOf("part") !== 0;
+    ["part1", "part2", "part3"].forEach(function (id) { $(id).hidden = step !== id; });
     thanks.hidden = step !== "thanks";
     render();
     if (!stay) panel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     if (focusEl) focusEl.focus({ preventScroll: true });
   }
 
-  $("next-btn").addEventListener("click", function () {
-    if (plusNameMissing("sun")) return;
-    if (!allAnswered("sun")) { $("err-sun").hidden = false; return; }
-    go("part2", $("q2"));
+  $("next-1").addEventListener("click", function () { if (stepOk(1)) go("part2", $("part2-label")); });
+  $("next-2").addEventListener("click", function () { if (stepOk(2)) go("part3", $("part3-label")); });
+  $("back-2").addEventListener("click", function () { go("part1"); });
+  $("back-3").addEventListener("click", function () { go("part2"); });
+
+  ["not-me", "not-me-2"].forEach(function (id) {
+    $(id).addEventListener("click", function () {
+      // un altro codice: il dispositivo dimentica questo e si torna al benvenuto
+      try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      location.href = "benvenuto.html";
+    });
   });
 
-  $("back-btn").addEventListener("click", function () { go("part1"); });
-
-  $("not-me").addEventListener("click", function () {
-    // un altro codice: il dispositivo dimentica questo e si torna al benvenuto
-    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-    location.href = "benvenuto.html";
-  });
-
-  $("edit-btn").addEventListener("click", function () { go("part1", $("hello")); });
+  $("edit-btn").addEventListener("click", function () { hideErrors(); go("part1", $("hello")); });
+  $("email").addEventListener("input", function () { $("err-email").hidden = true; });
 
   /* ---------- Invio ---------- */
 
+  function answers() {
+    var people = state.people.map(function (p) {
+      var eats = comes(p);
+      var out = {
+        name: p.name, sunday: p.sun, monday: p.mon, aperitif: p.ape, boat: eats && p.boat === true,
+        diet: eats ? p.diet : "", allergies: eats ? p.allergies.trim() : ""
+      };
+      if (p.child) out.child = true;
+      return out;
+    });
+    var plus = { name: state.plus.name.trim(), diet: state.plus.diet, allergies: state.plus.allergies.trim(), plusOne: true };
+    EVENTS.forEach(function (ev) { plus[ev.field] = plusComes(ev.id); });
+    if (state.guest.plusOne && (plus.sunday || plus.monday || plus.aperitif)) people.push(plus);
+    return people;
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    // Invio da tastiera in un campo: vale come "Avanti" finché non si è all'ultima parte
+    if (state.step === "part1") { $("next-1").click(); return; }
+    if (state.step === "part2" && anyoneComes()) { $("next-2").click(); return; }
+    if ($("send-3").disabled) return;
     hideErrors();
-    var civil = state.guest.civil;
-    var where = state.plus.where;
-    if (where === "sun" && !state.plus.name.trim()) { go("part1"); plusNameMissing("sun"); return; }
-    if (!allAnswered("sun")) { go("part1"); $("err-sun").hidden = false; return; }
-    if (civil && (!allAnswered("mon") || (where === "sun" && state.plus.mon === null))) { $("err-mon").hidden = false; return; }
-    if (plusNameMissing("mon")) return;
+    if (!stepOk(1)) { go("part1"); return; }
+    if (!stepOk(2)) { go("part2"); return; }
+    if (!stepOk(3)) return;
 
-    var people = state.guest.names.map(function (name, i) {
-      return { name: name, sunday: state.ans[i].sun, monday: civil ? state.ans[i].mon : null };
-    });
-    if (where) {
-      people.push({
-        name: state.plus.name.trim(),
-        sunday: where === "sun",
-        monday: civil ? (where === "mon" || state.plus.mon) : null,
-        plusOne: true
-      });
+    var email = !$("email-box").hidden && anyoneComes() ? $("email").value.trim() : "";
+    if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(email)) {
+      $("err-email").hidden = false;
+      $("email").focus();
+      return;
     }
-    var payload = { code: state.guest.code, lang: current, website: $("website").value, people: people };
+    var payload = { code: state.guest.code, lang: current, website: $("website").value, email: email, people: answers() };
 
-    var buttons = [$("send-btn-1"), $("send-btn-2")];
+    var buttons = [$("send-2"), $("send-3")];
     buttons.forEach(function (b) { setBusy(b, true, "sending"); });
     var hideWait = slowNote($("send-wait"));
 
@@ -482,6 +624,9 @@
       .then(function (res) {
         if (res && res.ok) {
           state.previous = { updatedAt: res.updatedAt, people: payload.people };
+          state.fresh = true;
+          state.mail = res.mail || "";
+          if (email) state.guest.needsEmail = false;
           go("thanks", $("thanks-title"));
           return;
         }
@@ -493,59 +638,93 @@
 
   /* ---------- Testi che dipendono dall'invito e dalle risposte ---------- */
 
-  function showFeedback(el, key) {
-    if (!el) return;
-    el.hidden = !key;
-    el.textContent = key ? t(key) : "";
+  function showFeedback(id, key) {
+    $(id).hidden = !key;
+    $(id).textContent = key ? t(key) : "";
+  }
+
+  function saturdayMessage(sun, mon, ape) {
+    if (sun === null || mon === null || ape === null) return null;
+    return sun && (mon || ape) ? "msgBoth" : sun ? "msgSundayOnly" : mon || ape ? "msgMondayOnly" : "msgNone";
   }
 
   function render() {
     if (!state.guest) return;
     var n = count();
-    var civil = state.guest.civil;
 
-    $("hello").textContent = fill(t("hello"), { names: listNames(state.guest.names) });
+    $("hello").textContent = fill(t("hello"), { names: listNames(allNames()) });
     $("hello-sub").textContent = t("helloSub", n);
-
     var already = $("already");
     already.hidden = !(state.previous && state.previous.updatedAt);
     if (!already.hidden) already.textContent = fill(t("already", n), { date: formatDate(state.previous.updatedAt) });
 
-    syncPlus();
+    EVENTS.forEach(function (ev) { $("q-" + ev.id).textContent = t(ev.question, n + (plusHasRow(ev.id) ? 1 : 0)); });
 
-    $("q1").textContent = t("q1", n);
-    // con il +1 segnato domenica, la domanda sul civile passa al plurale
-    $("q2").textContent = t("q2", n + (state.plus.where === "sun" ? 1 : 0));
-
-    // nome del +1 nella sua riga del civile, aggiornato se lo si cambia
-    var plusLabel = $("mon-name-" + state.ans.length);
-    if (plusLabel) plusLabel.textContent = plusName();
-
-    // Messaggio sotto ogni persona, secondo la sua risposta
-    state.ans.forEach(function (a, i) {
-      // Parte 1: sì → "Evviva!", no → "Perché?? 🤌🏼"
-      showFeedback($("sun-fb-" + i), a.sun === null ? null : a.sun ? "sunYes" : "sunNo");
-      // Parte 2: combinazione di domenica e civile (come nel modulo Tally)
-      var monKey = null;
-      if (civil && a.mon !== null && a.sun !== null) {
-        monKey = a.sun && a.mon ? "msgBoth" : a.sun ? "msgSundayOnly" : a.mon ? "msgMondayOnly" : "msgNone";
-      }
-      showFeedback($("mon-fb-" + i), monKey);
+    state.people.forEach(function (p, i) {
+      // domenica: "Evviva!" oppure "Perché?? 🤌🏼"
+      showFeedback("sun-fb-" + i, p.sun === null ? null : p.sun ? "sunYes" : "sunNo");
+      // sabato, quando ha risposto a civile e apericena: messaggio secondo la combinazione con domenica
+      showFeedback("ape-fb-" + i, saturdayMessage(p.sun, p.mon, p.ape));
+      $("boat-row-" + i).hidden = !comes(p);
     });
-    // il +1 segnato domenica viene domenica: "che bello" oppure "solo domenica"
-    if (state.plus.where === "sun") {
-      var pm = state.plus.mon;
-      showFeedback($("mon-fb-" + state.ans.length), pm === null ? null : pm ? "msgBoth" : "msgSundayOnly");
+
+    if (state.guest.plusOne) {
+      showFeedback("ape-fb-plus", saturdayMessage(plusComes("sun"), plusHome() === "mon" ? true : state.plus.mon, state.plus.ape));
     }
 
-    // Parte 1: "Avanti" se c'è la Parte 2, altrimenti "Invia"
-    $("next-btn").hidden = !civil;
-    $("send-btn-1").hidden = civil;
+    renderPlus();
+    renderFood();
 
-    // Grazie
-    var anyoneComing = any("sun", true) || any("mon", true);
-    $("thanks-title").textContent = t("thanksTitle", n);
-    $("thanks-body").textContent = t(anyoneComing ? "thanksBody" : "thanksBodyNone", n);
+    // se non viene nessuno, si invia già dalla Parte 2
+    var somebody = anyoneComes() || state.people.some(function (p) { return p.sun === null || p.mon === null || p.ape === null; });
+    $("next-2").hidden = !somebody;
+    $("send-2").hidden = somebody;
+    $("email-box").hidden = !state.guest.needsEmail;
+    $("email-box").querySelector("label").textContent = t("emailLabel", n);
+
+    renderThanks(n);
+  }
+
+  /* ---------- Grazie e riepilogo ---------- */
+
+  function renderThanks(n) {
+    var given = (state.previous && state.previous.people) || [];
+    var coming = given.some(function (p) { return p.sunday || p.monday || p.aperitif; });
+    $("thanks-title").textContent = state.fresh ? t("thanksTitle", n) : given.length ? t("recapTitle", n) : t("closedTitle");
+    var body = state.fresh ? t(coming ? "thanksBody" : "thanksBodyNone", n)
+      : given.length && !state.closed ? fill(t("recapBody", n), { date: formatDate(state.previous.updatedAt) }) : "";
+    $("thanks-body").textContent = body;
+    $("thanks-body").hidden = !body;
+    var mailKey = state.fresh ? { sent: "mailSent", pending: "mailPending" }[state.mail] : "";
+    $("thanks-mail").hidden = !mailKey;
+    $("thanks-mail").textContent = mailKey ? t(mailKey) : "";
+    $("closed-note").hidden = !state.closed;
+    $("edit-btn").hidden = state.closed;
+    $("thanks-figure").hidden = !state.fresh;
+
+    var recap = $("recap");
+    recap.hidden = !given.length;
+    recap.textContent = "";
+    given.forEach(function (p) {
+      var card = make("article");
+      card.appendChild(make("h3", "", p.name + (p.plusOne ? " (+1)" : "")));
+      var list = make("dl");
+      var line = function (label, value) {
+        var row = make("div");
+        row.appendChild(make("dt", "", label));
+        row.appendChild(make("dd", "", value));
+        list.appendChild(row);
+      };
+      EVENTS.forEach(function (ev) {
+        var v = p[ev.field];
+        line(t(ev.recap), typeof v !== "boolean" ? "—" : v ? t(ev.yes || "yes") : t(ev.no || "no"));
+      });
+      var diet = DIETS.filter(function (d) { return d[0] === p.diet; })[0];
+      if (diet) line(t("dietLabel"), t(diet[1]));
+      if (p.allergies) line(t("allergies"), p.allergies);
+      card.appendChild(list);
+      recap.appendChild(card);
+    });
   }
 
   /* =========================================================

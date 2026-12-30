@@ -33,11 +33,15 @@
     byLink: byLink,
     // Gli stessi invitati di prova creati nel Google Sheet da "Prepara il foglio" (TEST_GUESTS in Code.gs)
     guests: [
-      { code: "LIMONE-4K7", names: ["Giulia", "Marco"], lang: "it", civil: true },
-      { code: "ONDA-9RT", names: ["Claire"], lang: "fr", civil: true },
-      { code: "VILLA-2G3", names: ["Alice"], lang: "en", civil: false },
-      { code: "VELA-3MX", names: ["Luca", "Sara", "Tommaso"], lang: "it", civil: true },
-      { code: "SOLE-8PW", names: ["Emma", "James"], lang: "en", civil: true }
+      { code: "LIMONE-4K7", names: ["Giulia", "Marco"], children: [], plusOne: false, needsEmail: false, lang: "it" },
+      { code: "ONDA-9RT", names: ["Claire"], children: [], plusOne: true, needsEmail: true, lang: "fr" },   // +1, senza email
+      { code: "VILLA-2G3", names: ["Alice"], children: [], plusOne: false, needsEmail: false, lang: "en" }, // da sola, senza +1
+      { code: "VELA-3MX", names: ["Luca", "Sara", "Tommaso"], children: [], plusOne: false, needsEmail: false, lang: "it" },
+      { code: "SOLE-8PW", names: ["Emma", "James"], children: ["Leo", "Mia"], plusOne: false, needsEmail: false, lang: "en" }, // con bambini
+      // come si vede il sito dopo la data limite: risposte visibili ma non modificabili (solo nel sito, non in Code.gs)
+      { code: "FARO-5CH", names: ["Anna"], children: [], plusOne: false, needsEmail: false, lang: "it", closed: true,
+        previous: { updatedAt: "2027-03-01T10:00:00.000Z", people: [
+          { name: "Anna", sunday: true, monday: false, aperitif: true, boat: true, diet: "vegetarian", allergies: "Noci" }] } }
     ],
     exit: function () {
       try { sessionStorage.removeItem(KEY); } catch (e) {}

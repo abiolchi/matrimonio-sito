@@ -22,6 +22,7 @@
   // { code, names: [] }; in prova un'altra chiave, così il codice vero ricordato resta com'è
   var STORE_KEY = PROVA.active ? "guestCodeProva" : "guestCode";
   var current = DEFAULT_LANG;
+  var langChosen = LANGS.indexOf(new URLSearchParams(location.search).get("lang")) !== -1; // da ?lang= o dai pulsanti
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -58,7 +59,7 @@
   }
 
   document.querySelectorAll(".langs button").forEach(function (b) {
-    b.addEventListener("click", function () { setLang(b.dataset.lang); });
+    b.addEventListener("click", function () { langChosen = true; setLang(b.dataset.lang); });
   });
 
   /* =========================================================
@@ -111,7 +112,10 @@
 
   var saved = loadSaved();
 
-  function siteUrl(code) { return SITE + "?code=" + encodeURIComponent(code); }
+  // la lingua va nel link solo se l'ospite l'ha scelta adesso: altrimenti decide quella dell'invito
+  function siteUrl(code) {
+    return SITE + "?code=" + encodeURIComponent(code) + (langChosen ? "&lang=" + current : "");
+  }
 
   /* ---------- Testi che dipendono dall'invito ---------- */
 
@@ -169,10 +173,8 @@
 
     api.lookup(code)
       .then(function (res) {
-        if (res && res.ok && res.guest) { enter(res.guest.code || code, res.guest.names); return; }
+        if (res && res.ok && res.guest) { enter(res.guest.code || code, res.guest.names.concat(res.guest.children || [])); return; }
         var err = res && res.error;
-        // risposte chiuse: il codice è giusto e il sito resta da vedere (l'RSVP dirà che è chiuso)
-        if (err === "closed") { enter(code, []); return; }
         showError(err === "busy" ? "errBusy" : "errCodeWrong");
         $("code").focus();
       })
