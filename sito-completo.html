@@ -79,7 +79,7 @@
               <div><dt data-i18n="labelPlace">Luogo</dt><dd>Villa Marigola, Lerici</dd></div>
               <div><dt data-i18n="labelDress">Dress code</dt><dd data-i18n="dressFormal">Formale: abito lungo per le signore, completo elegante per i signori</dd></div>
             </dl>
-            <a class="map-link" href="https://maps.app.goo.gl/RPm8QRS6ktQr2fqP8" target="_blank" rel="noopener" data-i18n="mapLink">Apri su Google Maps</a>
+            <a class="go-btn" href="https://maps.app.goo.gl/RPm8QRS6ktQr2fqP8" target="_blank" rel="noopener" data-i18n="mapLink">Apri su Google Maps</a>
           </div>
         </article>
       </div>
@@ -320,27 +320,52 @@
   <!-- ======================= COME ARRIVARE ======================= -->
   <section id="travel" class="wrap info-section">
     <h2 data-i18n="travelTitle">Come arrivare a Lerici e a Villa Marigola</h2>
-    <div class="info-grid">
-      <article class="info">
-        <h3 data-i18n="travelPlane">In aereo</h3>
-        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
-      </article>
-      <article class="info">
-        <h3 data-i18n="travelTrain">In treno</h3>
-        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
-      </article>
-      <article class="info">
-        <h3 data-i18n="travelCar">In auto</h3>
-        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
-      </article>
-      <article class="info">
-        <h3 data-i18n="travelParking">Parcheggiare a Lerici</h3>
-        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
-      </article>
-      <article class="info">
-        <h3 data-i18n="travelVilla">Da Lerici a Villa Marigola</h3>
-        <p class="soon" data-i18n="soon">In preparazione: torneremo presto ad aggiornare questa parte.</p>
-      </article>
+    <div class="toggles">
+      <details class="toggle">
+        <summary><h3 data-i18n="travelPlane">In aereo</h3></summary>
+        <div class="toggle-body">
+          <p data-i18n="planeIntro">Gli aeroporti più comodi, dal più vicino, con la distanza in auto fino a Lerici. Pisa è la scelta migliore.</p>
+          <table class="airports">
+            <thead><tr><th scope="col" data-i18n="airCol">Aeroporto</th><th scope="col" data-i18n="airKm">Distanza</th><th scope="col" data-i18n="airTime">In auto</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-i18n="airPisa">Pisa</th><td>75 km</td><td>1 h</td></tr>
+              <tr><th scope="row" data-i18n="airGenova">Genova</th><td>115 km</td><td>1 h 30</td></tr>
+              <tr><th scope="row" data-i18n="airFirenze">Firenze</th><td>130 km</td><td>1 h 30</td></tr>
+              <tr><th scope="row" data-i18n="airBologna">Bologna</th><td>215 km</td><td>2 h 30</td></tr>
+              <tr><th scope="row" data-i18n="airLinate">Milano Linate</th><td>225 km</td><td>2 h 45</td></tr>
+              <tr><th scope="row" data-i18n="airBergamo">Milano Bergamo</th><td>265 km</td><td>3 h</td></tr>
+              <tr><th scope="row" data-i18n="airMalpensa">Milano Malpensa</th><td>280 km</td><td>3 h 20</td></tr>
+            </tbody>
+          </table>
+          <p class="soon" data-i18n="planeNote">Tempi indicativi, senza traffico.</p>
+        </div>
+      </details>
+      <details class="toggle">
+        <summary><h3 data-i18n="travelTrain">In treno</h3></summary>
+        <div class="toggle-body">
+          <p data-i18n="trainBody">A Lerici non c'è la stazione: le più vicine sono La Spezia Centrale e Sarzana. Da lì si arriva a Lerici in autobus o in taxi (circa 30 €, di più la sera e nei giorni festivi).</p>
+          <a class="go-btn" href="https://www.atcesercizio.it" target="_blank" rel="noopener" data-i18n="busLink">Orari degli autobus (ATC)</a>
+        </div>
+      </details>
+      <details class="toggle">
+        <summary><h3 data-i18n="travelCar">In auto</h3></summary>
+        <div class="toggle-body">
+          <p data-i18n="carBody">È il modo che vi consigliamo per arrivare e per muovervi in zona. Se potete, organizzatevi in gruppo: a Lerici i parcheggi sono pochi.</p>
+        </div>
+      </details>
+      <details class="toggle">
+        <summary><h3 data-i18n="travelParking">Parcheggiare a Lerici</h3></summary>
+        <div class="toggle-body">
+          <p data-i18n="parkingBody">Se venite in auto, vi consigliamo un alloggio con posto macchina. A Lerici ci sono zone a traffico limitato (ZTL) controllate da telecamere. Fate attenzione al segnale luminoso: se dice «ZTL ATTIVA» (in rosso), non entrate. Cliccate sul link per aprire la mappa dei parcheggi di Lerici.</p>
+          <a class="go-btn" href="https://www.google.com/maps/d/viewer?mid=1VuKzq-itbN8aZ8m7cE6J2jaf4MRtZ-I" target="_blank" rel="noopener" data-i18n="parkingMap" data-i18n-href="parkingMapUrl">Mappa dei parcheggi (Google My Maps)</a>
+        </div>
+      </details>
+      <details class="toggle">
+        <summary><h3 data-i18n="travelVilla">Parcheggiare a Villa Marigola</h3></summary>
+        <div class="toggle-body">
+          <p data-i18n="villaBody">Domenica pomeriggio potrete parcheggiare alla villa. Più avanti vi chiederemo la targa dell'auto, per l'eventuale permesso ZTL, e dove alloggiate, per capire se organizzare una navetta.</p>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -348,7 +373,8 @@
   <section id="stay" class="stay">
     <div class="wrap info-section">
       <h2 data-i18n="stayTitle">Dove dormire</h2>
-      <p class="section-intro" data-i18n="stayBody">Presto qui i nostri consigli e la mappa degli hotel vicini, da aprire con un clic.</p>
+      <p class="section-intro" data-i18n="stayBody">Se venite in auto, cercate un alloggio con posto macchina: a Lerici parcheggiare non è facile. Presto qui i nostri consigli e la mappa degli hotel vicini.</p>
+      <p class="section-intro" data-i18n="stayElectric">Se venite con un'auto elettrica, vi consigliamo un alloggio con ricarica, per esempio l'Europa Grand Hotel o il Doria Park Hotel. Al momento di prenotare, chiedete conferma per il vostro modello.</p>
       <div class="rule" aria-hidden="true"></div>
     </div>
   </section>

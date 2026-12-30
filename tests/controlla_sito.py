@@ -72,7 +72,7 @@ class Refs(HTMLParser):
             url = a.get(attr) or ""
             if url and not re.match(r"^(https?:|mailto:|#|data:)", url):
                 self.files.add(url.split("?")[0].split("#")[0])
-        for attr in ("data-i18n", "data-i18n-alt", "data-i18n-aria"):
+        for attr in ("data-i18n", "data-i18n-alt", "data-i18n-aria", "data-i18n-href"):
             if a.get(attr):
                 self.keys.add(a[attr])
 
@@ -411,6 +411,30 @@ def area_checks(browser):
               f"[{size_name}] la banda con lingue e menu resta in alto")
         check(not errors, f"[{size_name}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
         context.close()
+
+    # «Come arrivare»: riquadri chiusi, si aprono con un clic (o da tastiera)
+    context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"])
+    page.wait_for_selector("#part1:not([hidden])")
+    link = page.locator('[data-i18n="parkingMap"]')
+    check(page.locator("#travel details").count() == 5 and page.locator("#travel details[open]").count() == 0
+          and not link.is_visible(), "«Come arrivare»: cinque riquadri, chiusi all'inizio")
+    page.click('#travel summary:has([data-i18n="travelParking"])')
+    check(link.is_visible() and link.bounding_box()["height"] >= 44 and link.evaluate("e => getComputedStyle(e).borderTopStyle") == "solid", "un clic apre il riquadro, con il pulsante della mappa")
+    page.focus('#travel summary:has([data-i18n="travelPlane"])')
+    page.keyboard.press("Enter")
+    check(page.locator(".airports").is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0],
+          "si apre anche da tastiera; la tabella degli aeroporti sta nello schermo")
+    context.close()
+
+    # ogni lingua ha la sua mappa dei parcheggi
+    maps = []
+    for lang in LANGS:
+        context, page, errors = open_page(browser, "sito-completo.html", lang)
+        page.wait_for_selector("#part1:not([hidden])")
+        maps.append(page.get_attribute('[data-i18n="parkingMap"]', "href") or "")
+        context.close()
+    check(len(set(maps)) == 3 and all(m.startswith("https://www.google.com/maps/d/viewer?mid=") for m in maps),
+          "mappa dei parcheggi: un link diverso per ogni lingua")
 
     # «Non sei tu?» → dimentica il codice e torna al benvenuto
     context, page, errors = open_page(browser, "sito-completo.html", "it")

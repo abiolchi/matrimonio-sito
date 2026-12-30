@@ -41,29 +41,18 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 - [ ] In Invitati: colonna J «+1» e colonna K «Bambini»
 
 ## 4. Come arrivare a Lerici e a Villa Marigola
-**In aereo**
-- [ ] Aeroporti consigliati e distanza/tempo da Lerici (per esempio Pisa, Genova, Firenze; anche Milano / Bologna per chi viaggia lontano)
-- [ ] Come proseguire da ciascun aeroporto (treno, auto a noleggio, navetta)
-
-**In treno**
-- [ ] Stazioni più comode (La Spezia Centrale, Sarzana) e come arrivare a Lerici da lì (bus, taxi: tempi e costi indicativi)
-- [ ] Numero di un taxi locale (se si può mettere pubblicamente)
-
-**In auto**
-- [ ] Uscita autostradale consigliata (A12 Sarzana / La Spezia) e tempi da Genova, Pisa, Milano
-- [ ] Traffico e ZTL a Lerici
-
-**Parcheggiare a Lerici**
-- [ ] Mappa dei parcheggi (link Google My Maps o simile)
-- [ ] Parcheggi consigliati, a pagamento o gratuiti, orari
-
-**Da Lerici a Villa Marigola**
-- [ ] Si può parcheggiare alla villa?
-- [ ] Navetta organizzata? Orari dell'andata e del ritorno (fine festa alle 02:00)
-- [ ] Taxi la sera: conviene prenotare
+- [x] Aeroporti con distanza e tempo in auto; stazioni di La Spezia Centrale e Sarzana, poi autobus o taxi
+- [x] Auto consigliata, meglio in gruppo; alloggio con posto macchina; ZTL
+- [ ] Nelle tre mappe: posti di Tellaro (82: 30 in Via Fiascherino, 52 al cimitero) e colonnine elettriche (San Terenzo, Venere Azzurra, Tellaro); in quella italiana correggere «Via Matteotti.on five levels»
+- [x] Mappa dei parcheggi, una per lingua (Google My Maps, link `parkingMapUrl` in `js/i18n.js`; posti e tariffe confrontati con https://www.stlerici.it/parcheggi-a-lerici/ a dicembre 2026)
+- [ ] Regolamento di Villa Marigola: targhe per il permesso ZTL (entro quando, chi le comunica, cambi all'ultimo momento, per quali giorni), numero di posti, auto lasciata la notte
+- [ ] Estate 2027: chiedere agli ospiti alloggio e targa, poi decidere se organizzare una navetta (anche per il ritorno, fine festa alle 02:00)
+- [ ] Prima di aprire il sito: ricontrollare prezzo del taxi (circa 30 €), tariffe dei parcheggi e ZTL. Regole 2026 del Comune: ZTL estiva solo 15/6–31/8; a settembre Via Milano (San Terenzo) dal sabato alle 13 a domenica a mezzanotte, Tellaro sempre
 
 ## 5. Dove dormire
 - [ ] Consiglio generale (prenotare presto: settembre è ancora alta stagione; zone: Lerici, San Terenzio, Tellaro, Fiascherino, La Spezia, Sarzana)
+- [x] Auto elettriche: alloggio con ricarica (Europa Grand Hotel, Doria Park Hotel)
+- [ ] Chiedere ai due hotel se la ricarica va bene per tutte le marche (al Doria la presa è Tesla)
 - [ ] Link alla mappa degli hotel (cliccando si apre)
 - [ ] Eventuali convenzioni / codici sconto con qualche hotel
 
