@@ -133,7 +133,7 @@ window.TRANSLATIONS = {
 
     /* RSVP: eventi, +1, cibo, email, riepilogo */
     rsvpDeadline: "Vi chiediamo di rispondere entro il 30 aprile 2027.",
-    ev1Desc: "La giornata comincia con un rito simbolico, poi la cena e la festa fino a tarda notte.",
+    ev1Desc: "La giornata comincia con un rito di matrimonio simbolico, poi la cena e la festa fino a tarda notte.",
     evAperDesc: "Offriamo noi! Luogo e ora sono ancora da definire, ma abbiamo bisogno di sapere chi ci sarà.",
     evBoatDay: "Sabato 18 settembre 2027, pomeriggio",
     evBoatDesc: "Il Golfo di Lerici è bellissimo visto dal mare! Per chi è interessato, sabato pomeriggio stiamo cercando di organizzare un giro in barca di circa 4 ore tra Portovenere e la Palmaria. Il costo si aggirerà intorno a 80 euro a persona. Non è ancora una prenotazione: fateci solo sapere se vi interessa.",
@@ -288,7 +288,7 @@ window.TRANSLATIONS = {
 
     /* RSVP: eventi, +1, cibo, email, riepilogo */
     rsvpDeadline: "Merci de répondre au plus tard le 30 avril 2027.",
-    ev1Desc: "La journée commence par un rite symbolique, suivi du dîner et de la fête jusque tard dans la nuit.",
+    ev1Desc: "La journée commence par une cérémonie de mariage symbolique, suivie du dîner et de la fête jusque tard dans la nuit.",
     evAperDesc: "C'est nous qui vous invitons ! Le lieu et l'heure sont encore à définir, mais nous avons besoin de savoir qui sera là.",
     evBoatDay: "Samedi 18 septembre 2027, après-midi",
     evBoatDesc: "Le golfe de Lerici est magnifique vu de la mer ! Pour ceux que cela intéresse, nous essayons d'organiser samedi après-midi une balade en bateau d'environ 4 heures entre Portovenere et l'île de Palmaria. Le prix sera d'environ 80 euros par personne. Ce n'est pas encore une réservation : dites-nous seulement si cela vous intéresse.",
@@ -437,7 +437,7 @@ window.TRANSLATIONS = {
 
     /* RSVP: eventi, +1, cibo, email, riepilogo */
     rsvpDeadline: "Please reply by 30 April 2027.",
-    ev1Desc: "The day starts with a symbolic ceremony, followed by dinner and a party until late at night.",
+    ev1Desc: "The day starts with a symbolic wedding ceremony, followed by dinner and a party until late at night.",
     evAperDesc: "It's on us! An apericena is an Italian aperitivo with enough food to be dinner. The place and time are still to be decided, but we need to know who will be there.",
     evBoatDay: "Saturday 18 September 2027, afternoon",
     evBoatDesc: "The Gulf of Lerici is beautiful from the sea! For anyone interested, we're trying to organise a boat trip of about 4 hours on Saturday afternoon, around Portovenere and Palmaria island. It will cost around 80 euros per person. This isn't a booking yet: just let us know if you're interested.",
