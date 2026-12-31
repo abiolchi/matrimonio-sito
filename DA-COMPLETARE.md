@@ -17,7 +17,7 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 ## 2. Il giorno prima (sabato 18)
 **Matrimonio civile**
 - [ ] Orario definitivo (oggi «da definire, tarda mattinata»)
-- [ ] Luogo esatto (Lerici o Tellaro) + link Google Maps
+- [ ] Confermare i luoghi di sabato: municipio di Lerici (chiedere al Comune: giorno, orario, sala) e La Marinella (aperta a metà settembre? spazio riservato?). Poi togliere «da confermare» da «Il giorno prima» e dalla mappa, e aggiungere i link Google Maps
 - [ ] Dove si fa il rinfresco
 - [x] Dress code: elegante estivo
 
@@ -53,7 +53,10 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 - [ ] Consiglio generale (prenotare presto: settembre è ancora alta stagione; zone: Lerici, San Terenzio, Tellaro, Fiascherino, La Spezia, Sarzana)
 - [x] Auto elettriche: alloggio con ricarica (Europa Grand Hotel, Doria Park Hotel)
 - [ ] Chiedere ai due hotel se la ricarica va bene per tutte le marche (al Doria la presa è Tesla)
-- [ ] Link alla mappa degli hotel (cliccando si apre)
+- [x] Pagina «Dove dormire» con mappa ed elenco, visibile solo dopo il codice
+- [ ] Foglio vero: pubblicare la nuova versione dello script, «Prepara il foglio», incollare gli hotel nella scheda «Hotel sito»
+- [ ] Completare i campi «da definire» degli hotel (scadenze, contatti per prenotare, tasse, notti minime)
+- [ ] Aprire il sito agli ospiti ben prima della prima scadenza delle opzioni degli hotel
 - [ ] Eventuali convenzioni / codici sconto con qualche hotel
 
 ## 6. Cosa fare in zona (più avanti)

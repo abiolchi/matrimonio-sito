@@ -23,7 +23,7 @@ Ci vogliono circa 10 minuti, da fare una volta sola. Serve un account Google, e 
    - **Consenti**.
 4. Rilancia **Prepara il foglio** se la prima volta si è fermato all'autorizzazione.
 
-Ora il foglio ha cinque schede:
+Ora il foglio ha sei schede:
 
 | Scheda | A cosa serve |
 |---|---|
@@ -32,6 +32,7 @@ Ora il foglio ha cinque schede:
 | **Risposte** | Si riempie da sola: una riga per persona. Se un invito modifica la risposta, le sue righe vengono sostituite. |
 | **Storico** | Tutte le risposte e modifiche, in ordine, così niente va perso. |
 | **Riepilogo** | Numeri aggiornati: quanti sì e quanti no per ogni evento, interessati alla barca, vegetariani, vegani, allergie, bambini. |
+| **Hotel sito** | Gli hotel che gli ospiti vedono in «Dove dormire» (vedi in fondo). |
 
 ## 4. Pubblica lo script come "App web"
 
@@ -175,3 +176,12 @@ In cima a `Code.gs`:
 ## Condividere con Max
 
 Condividete il foglio con Max come un normale Google Sheet (**Condividi**, poi **Editor**).
+
+## Gli hotel («Dove dormire»)
+
+I nomi e i prezzi degli hotel non sono nei file del sito, che sono pubblici: stanno nella scheda **Hotel sito** e lo script li manda solo a chi ha un codice giusto.
+
+1. Lancia **💍 Matrimonio → Prepara il foglio**: crea la scheda **Hotel sito**, senza toccare invitati e risposte.
+2. Apri `hotel-ospiti.tsv` (nell'archivio privato, cartella `mappa-hotel/dati`), copia tutto e incolla nella cella **A2**.
+3. Colonna B: **sì** = l'hotel si vede sul sito, **no** = nascosto. La modifica vale subito, senza ripubblicare lo script.
+4. La colonna C è il testo che legge il sito: per cambiare un prezzo o una condizione è più sicuro farlo preparare di nuovo a Claude. Se è scritta male, quell'hotel non compare.

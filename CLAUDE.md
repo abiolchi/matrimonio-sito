@@ -1,7 +1,7 @@
 # Note per Claude
 
 Sito del matrimonio di Max & Alice a Lerici (Golfo dei Poeti, Liguria).
-- **Sabato 18/9/2027:** matrimonio civile a Lerici / Tellaro (mattina, luogo preciso da definire: per ora niente link mappa) e aperitivo di benvenuto (sera, luogo da definire). Eventi collaterali per chi è già in zona.
+- **Sabato 18/9/2027:** matrimonio civile (mattina, probabilmente al municipio di Lerici) e aperitivo di benvenuto (sera, probabilmente a La Marinella, San Terenzo): nel sito completo e sulla mappa sono scritti «da confermare», per ora niente link mappa. Eventi collaterali per chi è già in zona.
 - **Domenica 19/9/2027:** cerimonia simbolica e ricevimento, Villa Marigola, dal pomeriggio fino a tarda notte (16:00–02:00).
 - Nel codice dell'RSVP `mon`/`monday`/`msgMondayOnly` vuol dire **il civile** (nomi rimasti da quando era di lunedì): non rinominarli, sono il formato fra sito e foglio.
 
@@ -74,6 +74,30 @@ Leggi anche README.md e apps-script/GUIDA.md.
   Verde solo se tutti i nomi dell'invito sono nel contatto, l'invito è il più preciso (più nomi, poi più parole) ed è unico in entrambe le direzioni; altrimenti giallo con nota 🔎 sul nome.
   A ogni giro prima toglie colori e note 🔎 da tutte le righe (anche vuote), poi ricolora. Non cancella/unisce righe, non cambia codici già scritti; in Invitati colonne F–I = formule INDEX/MATCH su Contatti.
 - Sicurezza: la lista non sta mai nel codice del sito; i codici sono casuali; blocco dopo 50 codici sbagliati in 10 minuti; campo trappola per i bot; testi protetti dall'interpretazione come formule.
+
+## Hotel
+- Dati e regole degli hotel stanno **fuori da questo repository**, in `../matrimonio-archivio/mappa-hotel/`: leggere **sempre** `REGOLE.md` prima di lavorarci
+  (poi `index.html`, la mappa di lavoro, e `dati/hotel.json`, gli stessi dati).
+- ⚠️ L'archivio è privato, questo repository è pubblico. Nel sito, nei commit e nelle Pull Request non vanno **mai** copiati:
+  - `hotel.json` né l'array `H` completo, nemmeno in parte non ripulita (attenzione a copiare `index.html`: contiene `H`);
+  - le nostre prenotazioni;
+  - gli stati interni (To Do, Rispondi, In attesa…);
+  - i preventivi;
+  - i nomi e i telefoni dei referenti.
+- Nel sito va solo una **versione per gli ospiti**: le strutture con opzione confermata, con i loro campi, in it/fr/en.
+  Alice vuole che la legga **solo chi entra con il codice**: nomi, prezzi e condizioni non stanno in nessun file di questo repository (nemmeno in `Code.gs` o nei controlli).
+  - Dati veri: `../matrimonio-archivio/mappa-hotel/dati/hotel-ospiti.json` (e `.tsv`, da incollare nel foglio da A2). Se cambia uno, rigenerare l'altro.
+  - Nel foglio: scheda **«Hotel sito»** (`SHEET_HOTELS`): nome | sì/no | JSON dell'hotel. `lookup_` aggiunge `hotels` (`hotelsForGuests_`, solo i campi di `HOTEL_FIELDS`) alla risposta a un codice giusto.
+  - Due gruppi: «Hotel convenzionati», con tariffa per gli ospiti (punto verde) e `info: true` = «Hotel non convenzionati», a titolo informativo (punto bianco e blu): solo dati pubblici (stelle, parcheggio, sito, tempi, spa `spa`, spiaggia `beach`, fascia `tier` da 1 a 4), mai preventivi né a che punto siamo con loro.
+  - Campi: come in REGOLE.md; `null` = «da definire»; `same: true` = stesse camere della riga prima; email (`email`: un indirizzo, o una lista di indirizzi e `{ name, email }`) e telefono (`phone`) generali dell'hotel; il nome di un referente solo se lo chiede Alice, e solo nel foglio, mai in questo repository. `minNights` resta nei dati ma per ora non si mostra. Ogni hotel con tariffa ha il riquadro «Per prenotare»: contattarlo direttamente e dire che si è ospiti del matrimonio.
+  - Nelle note (`notes`) il testo fra `**asterischi**` è in grassetto: serve per l'avviso di non mandare tutte le cifre della carta per email.
+  - `tier` degli hotel informativi: dalla doppia meno cara con cancellazione gratuita, prezzo pubblico per il 18–20/9/2027 (stesse soglie degli altri); la data in cui li abbiamo visti è in `infoNote`: aggiornarla se si ricontrollano.
+  - `was` = prezzo pieno («anziché …»). Lo sconto è uno solo se è uguale per tutte le camere, altrimenti è scritto camera per camera (mai la media); senza `was` si legge «già incluso nei prezzi indicati».
+  - Nell'elenco il prezzo «da … a notte/pp» è a persona: la doppia meno cara divisa per due (mai la singola né l'uso singola). Dentro l'hotel i prezzi sono a camera, e anche le fasce €.
+  - Passando il mouse su un punto (o con Tab) compare un riquadro con le informazioni essenziali (`tip` in `js/dove-dormire.js`); con il dito no, il tocco apre subito l'hotel. La spiegazione dei punti verdi e bianchi sta sopra la mappa (`.map-key`).
+- Pagina `dove-dormire.html` (`css/dove-dormire.css`, `js/dove-dormire-i18n.js` = `window.STAY_TRANSLATIONS`, `js/dove-dormire.js`): mappa ed elenco. Chiusa come il resto (`siteOpen`), senza codice → benvenuto.
+  `js/mappa.js` (`window.hotelMap`) disegna la mappa su `js/costa.js`, senza servizi esterni; la usa anche l'anteprima `#stay-map-link` dell'area personale (compare solo se arrivano hotel).
+  `js/main.js` tiene gli hotel in `sessionStorage` `hotels`, così la pagina si apre subito. In prova si vedono due hotel inventati (`window.PROVA.hotels`).
 
 ## Regole
 - Ogni Pull Request verso main deve passare **«Controllo del sito»** (`.github/workflows/controllo-sito.yml` → `tests/controlla_sito.py`, Python + Playwright, rete Google finta). Se cambi comportamento (testi, prefissi, campi, ID degli elementi, regole di «Controlla i contatti»), aggiorna anche i controlli e lanciali in locale prima del push.

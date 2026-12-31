@@ -1,0 +1,135 @@
+/* Mappa degli hotel: pagina «Dove dormire» e anteprima nell'area personale (dopo css/style.css) */
+
+/* ---------- La mappa (js/mappa.js) ---------- */
+.gulf-map { position: relative; display: block; overflow: hidden; background: #DCE7EC; border: 1px solid var(--line); border-radius: 4px; }
+.gulf-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gulf-map > svg path { fill: #F6EFDE; stroke: #C9BC98; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.gulf-map .pin { position: absolute; }
+.gulf-map .town, .gulf-map .villa {
+  height: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; pointer-events: none; color: var(--navy-soft);
+  text-shadow: 0 0 3px #F6EFDE, 0 0 3px #F6EFDE, 0 0 3px #F6EFDE;
+}
+.gulf-map .town { margin-left: -3px; font-size: 13px; font-weight: 500; line-height: 1; }
+.gulf-map .town::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--navy-soft); }
+.gulf-map .town.left { margin-left: 3px; transform: translateX(-100%); flex-direction: row-reverse; }
+.gulf-map .villa { z-index: 2; margin-left: -13px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 20px; color: var(--navy); }
+.gulf-map .sat-place { z-index: 1; height: 0; margin-left: -9px; display: flex; align-items: center; gap: 6px; white-space: nowrap; pointer-events: none; color: var(--navy); }
+.gulf-map .sat-place svg { flex: none; width: 18px; height: 18px; }
+.gulf-map .sat-place path { fill: #fff; stroke: var(--navy); stroke-width: 2; }
+.gulf-map .sat-place span { display: none; font-size: 13px; line-height: 1.2; text-shadow: 0 0 3px #F6EFDE, 0 0 3px #F6EFDE; }
+.gulf-map.far .sat-place { display: none; }
+.gulf-map.close .sat-place span { display: block; }
+.gulf-map .sat-place.left { margin-left: 9px; transform: translateX(-100%); flex-direction: row-reverse; text-align: right; }
+.gulf-map .sat-place b { display: block; font-weight: 500; }
+.gulf-map .sat-place small { font-size: 12px; }
+.gulf-map .sat-place.below span { position: absolute; left: 9px; top: 17px; transform: translateX(-72%); text-align: center; text-shadow: none; }
+/* la scritta sta sopra la stella: a destra ci sono gli hotel */
+.gulf-map .villa span { position: absolute; left: 13px; bottom: 21px; line-height: 1; transform: translateX(-50%); }
+.gulf-map .town.far { margin-left: 20px; }
+.gulf-map .town.far::before { display: none; }
+.gulf-map.close .villa span { position: static; transform: translateY(-17px); } /* da vicino c'è posto a destra, sopra gli hotel del lungomare */
+.gulf-map .villa svg { flex: none; width: 26px; height: 26px; }
+.gulf-map .villa path, .map-legend svg path { fill: var(--lemon); stroke: var(--navy); stroke-width: 1.2; }
+.hotel-dot { z-index: 3; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
+button.hotel-dot { cursor: pointer; }
+.hotel-dot::before { content: ""; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; background: #2F7549; box-shadow: 0 0 0 1px #2F7549; }
+.hotel-dot.info { z-index: 2; }
+.hotel-dot.info::before { width: 14px; height: 14px; border: 3px solid var(--navy); background: #fff; box-shadow: 0 0 0 1px #fff; }
+.hotel-dot:hover::before, .hotel-dot.on::before { width: 24px; height: 24px; }
+.hotel-dot.on, .hotel-dot.info.on { z-index: 4; }
+.hotel-dot.info:hover::before, .hotel-dot.info.on::before { width: 20px; height: 20px; }
+.hotel-dot.on::before { box-shadow: 0 0 0 3px var(--lemon); }
+
+/* le informazioni essenziali, passando sopra un punto */
+.map-tip { position: absolute; z-index: 5; width: max-content; max-width: min(270px, calc(100% - 12px)); padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 8px 24px rgba(19, 38, 64, .18); pointer-events: none; font-size: 14px; line-height: 1.45; }
+.map-tip > div { display: grid; }
+.map-tip strong { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 22px; line-height: 1.15; }
+.map-tip .tip-rate { margin-top: 6px; font-weight: 500; }
+.map-tip .green { color: #2F7549; }
+.map-tip b { font-weight: 500; font-size: 16px; }
+.map-tip small { margin-top: 6px; font-size: 13px; color: var(--navy-soft); }
+
+/* ---------- Anteprima nell'area personale ---------- */
+.map-preview { width: 100%; max-width: 760px; margin: 24px 0 32px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-decoration: none; }
+.map-preview .gulf-map { width: 100%; height: 300px; }
+
+/* ---------- Pagina ---------- */
+.stay-page { padding-top: 40px; padding-bottom: 40px; }
+.stay-page h1 { font-size: 52px; line-height: 1.1; }
+.stay-intro { max-width: 760px; margin: 12px 0 0; }
+.stay-early { margin-top: 20px; padding: 12px 18px; border-left: 3px solid var(--lemon); background: var(--lemon-soft); border-radius: 0 4px 4px 0; font-weight: 500; }
+.stay-page h2 { font-size: 36px; }
+.stay-flats { margin: 24px 0 40px; padding-bottom: 40px; border-bottom: 1px solid var(--line); }
+.stay-flats p { margin: 8px 0 0; }
+.stay-stage { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.stay-map { position: sticky; top: 116px; }
+.stay-map #map { height: min(600px, calc(100vh - 346px)); min-height: 320px; touch-action: none; cursor: grab; }
+.stay-map #map.dragging { cursor: grabbing; }
+.map-tools { display: flex; gap: 8px; margin-bottom: 12px; }
+.map-tools button { min-height: 44px; padding: 0 16px; border: 1px solid var(--navy); border-radius: 22px; background: transparent; color: var(--navy); font-size: 15px; cursor: pointer; }
+.map-tools button:hover { background: var(--navy); color: var(--cream); }
+.map-tools .round { width: 44px; padding: 0; font-size: 22px; line-height: 1; }
+.map-tools #zoom-out { margin-left: auto; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; font-size: 14px; color: var(--navy-soft); }
+.map-legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.map-legend svg { flex: none; width: 18px; height: 18px; }
+.dot { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #2F7549; }
+.dot.info { border: 3px solid var(--navy); background: #fff; }
+.map-key { display: grid; gap: 4px; margin: 0 0 12px; font-size: 15px; line-height: 1.35; }
+.map-preview .map-key { margin: 0; }
+.map-key > span { display: flex; align-items: center; gap: 8px; }
+.map-key .green { font-weight: 500; color: #2F7549; }
+#hotels h3 .dot { margin-right: 10px; vertical-align: .08em; }
+.map-legend svg.small path { fill: #fff; stroke-width: 2; }
+.map-legend a { color: inherit; }
+.stay-list > p { margin: 4px 0 12px; }
+#hotels h3 { margin-top: 24px; font-size: 26px; }
+#hotels h3 + p { margin: 0 0 8px; font-size: 15px; color: var(--navy-soft); }
+.hotel-group { border-top: 1px solid var(--line); }
+.stars { margin-left: 10px; color: #8A6A00; letter-spacing: .1em; }
+.stay-foot { font-size: 14px; color: var(--navy-soft); }
+
+.hotel { border-bottom: 1px solid var(--line); scroll-margin-top: 112px; }
+.hotel summary { display: flex; justify-content: space-between; gap: 16px; padding: 16px 4px; cursor: pointer; list-style: none; }
+.hotel summary::-webkit-details-marker { display: none; }
+.hotel summary:hover .hotel-name { text-decoration: underline; text-decoration-thickness: 1px; }
+.hotel-main, .hotel-price { display: flex; flex-direction: column; }
+.hotel-price { flex: none; text-align: right; }
+.hotel-name { font-family: var(--serif); font-style: italic; font-size: 28px; line-height: 1.15; }
+.hotel-until, .hotel-from, .rooms small { font-size: 14px; color: var(--navy-soft); }
+.tier { font-weight: 500; }
+.tier i { font-style: normal; opacity: .3; }
+.hotel-body { padding: 0 4px 24px; }
+.rooms { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.rooms li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.rooms small { display: block; }
+.room-price { flex: none; text-align: right; font-weight: 500; }
+.room-price small { font-weight: 400; }
+.hotel-book { margin: 16px 0; padding: 12px 16px; border-left: 3px solid var(--lemon); background: var(--lemon-soft); border-radius: 0 4px 4px 0; line-height: 1.45; }
+.hotel-book h4 { margin: 0; font-family: inherit; font-size: inherit; font-weight: 500; }
+.hotel-book p { margin: 2px 0 4px; }
+.hotel-book a { display: flex; width: fit-content; max-width: 100%; min-height: 44px; align-items: center; font-weight: 500; color: var(--navy); overflow-wrap: anywhere; }
+.hotel-book span { display: block; margin-top: 8px; }
+.hotel-book span + a { min-height: 32px; margin-bottom: 6px; }
+.hotel-book .tbd { font-style: italic; }
+.hotel-facts { margin: 16px 0 0; display: grid; gap: 8px; }
+.hotel-facts div { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); gap: 0 12px; line-height: 1.45; }
+.hotel-facts dt { font-weight: 500; }
+.hotel-facts dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.hotel-facts .tbd { font-style: italic; color: var(--navy-soft); }
+.hotel-notes { margin: 16px 0 0; padding: 12px 16px 12px 34px; background: var(--lemon-soft); border-radius: 4px; font-size: 15px; line-height: 1.5; }
+.hotel-notes strong { font-weight: 600; }
+.hotel-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+@media (max-width: 860px) {
+  .stay-page h1 { font-size: 42px; }
+  .stay-stage { grid-template-columns: minmax(0, 1fr); }
+  .stay-map { position: static; }
+  .stay-map #map { height: 52vh; }
+}
+@media (max-width: 560px) {
+  .map-preview .gulf-map { height: 240px; }
+  .gulf-map .villa { font-size: 18px; }
+  .map-tools button { padding: 0 12px; font-size: 14px; }
+  .hotel-facts div { grid-template-columns: 1fr; }
+}

@@ -14,6 +14,7 @@ Per lanciarli in locale:
 
 import json
 import re
+import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -26,6 +27,7 @@ PAGES = {
     "benvenuto": ("benvenuto.html", "WELCOME_TRANSLATIONS"),
     "save the date": ("save-the-date.html", "STD_TRANSLATIONS"),
     "sito completo": ("sito-completo.html", "TRANSLATIONS"),
+    "dove dormire": ("dove-dormire.html", "STAY_TRANSLATIONS"),
 }
 LANGS = ["it", "fr", "en"]
 PUBLIC_PAGE = "index.html"  # l'unica che i motori di ricerca possono mostrare: le altre hanno noindex
@@ -117,6 +119,22 @@ def static_checks():
         else:
             check(noindex, f"{page}: ha noindex (non deve comparire nelle ricerche)")
 
+    section("Hotel: dati privati fuori dal repository (è pubblico)")
+    listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    data_files = [f for f in listed if re.search(r"hotel[^/]*\.(json|csv|tsv|xlsx?)$", f, re.I)]
+    check(not data_files, "nessun file con la lista degli hotel" + (f" ({', '.join(data_files)})" if data_files else ""))
+    leaks = []
+    for f in listed:
+        if f.endswith((".js", ".html", ".gs", ".md", ".txt")) and (ROOT / f).is_file():
+            text = (ROOT / f).read_text(encoding="utf-8", errors="replace")
+            # prezzi delle camere (solo quelli inventati di js/prova.js) e stati interni della mappa di lavoro
+            if (f != "js/prova.js" and re.search(r"""\b(was|p)["']?\s*:\s*\d+[\d.]*\s*,\s*["']?(n|was|same)\b""", text)) or \
+               re.search(r"""status["']?\s*:\s*["'](To Do|Rispondi|In attesa|Contattati|Prenotato|Opzione)""", text):
+                leaks.append(f)
+    check(not leaks, "nessun prezzo concordato né stato interno nei file" + (f" ({', '.join(leaks)})" if leaks else ""))
+    fake = re.findall(r'id: "[^"]+", name: "([^"]+)"', (ROOT / "js/prova.js").read_text(encoding="utf-8"))
+    check(len(fake) == 3 and all(n.startswith("Hotel di prova") for n in fake), "gli hotel della modalità di prova sono inventati")
+
     section("File citati")
     for name, (page, _) in PAGES.items():
         refs = Refs()
@@ -136,7 +154,8 @@ def translation_checks(browser):
     page = browser.new_page()
     for name, (html, var, keys) in PAGES.items():
         script = {"TRANSLATIONS": "js/i18n.js", "STD_TRANSLATIONS": "js/save-the-date-i18n.js",
-                  "WELCOME_TRANSLATIONS": "js/benvenuto-i18n.js", "WAIT_TRANSLATIONS": "js/attesa-i18n.js"}[var]
+                  "WELCOME_TRANSLATIONS": "js/benvenuto-i18n.js", "WAIT_TRANSLATIONS": "js/attesa-i18n.js",
+                  "STAY_TRANSLATIONS": "js/dove-dormire-i18n.js"}[var]
         page.set_content("<!doctype html><title>t</title>")
         page.add_script_tag(content=(ROOT / script).read_text(encoding="utf-8"))
         data = page.evaluate(f"window.{var}")
@@ -158,7 +177,26 @@ def translation_checks(browser):
 # 2. Pagine nel browser: lingue, telefono, errori
 # =========================================================
 
-def fake_google(context, guest=None, sent=None, previous=None, closed=False, mail="sent"):
+# hotel inventati: quelli veri stanno solo nel foglio di Alice e Max
+def _t(text):
+    return {lang: f"{text} ({lang})" for lang in LANGS}
+
+
+TEST_HOTELS = [
+    {"id": "uno", "name": "Hotel <b>Uno</b>", "area": "Lerici", "lat": 44.0752, "lng": 9.9085, "car": 5, "walk": 15, "until": None,
+     "rooms": [{"t": _t("Matrimoniale"), "p": 160, "was": 200, "n": 3}, {"t": _t("Singola"), "p": 80, "was": 100, "n": 1}],
+     "minNights": None, "treatment": _t("colazione"), "tax": None, "cancel": None, "parking": _t("gratuito"), "notes": [], "email": None, "link": None},
+    {"id": "due", "name": "Hotel Due", "stars": 4, "area": "La Spezia", "lat": 44.108, "lng": 9.835, "car": 15, "walk": None, "until": _t("31/5"),
+     "rooms": [{"t": _t("Doppia"), "p": 99.5, "was": 140, "n": 5}, {"t": _t("Doppia uso singola"), "p": 70, "was": 100, "same": True}],
+     "minNights": _t("2"), "treatment": None, "tax": None, "cancel": None, "parking": None, "notes": [_t("nota **solo <i>12</i>** cifre")],
+     "email": [{"name": "Nome <i>Finto</i>", "email": "nome@example.com"}, "info@example.com"], "phone": "+39 0187 000000", "link": "https://example.com/"},
+    # a titolo informativo, a pochi metri dal primo: sulla mappa non si devono coprire
+    {"id": "tre", "name": "Hotel Tre", "area": "Lerici", "info": True, "stars": 4, "lat": 44.0753, "lng": 9.9086, "car": 5, "walk": 15,
+     "rooms": [], "parking": None, "tier": 3, "spa": _t("sauna"), "beach": _t("bagni <b>Tre</b>"), "notes": [], "link": "https://example.com/"},
+]
+
+
+def fake_google(context, guest=None, sent=None, previous=None, closed=False, mail="sent", hotels=None):
     """La rete esterna è finta: Google Fonts vuoto, script Google che risponde sempre ok."""
 
     def handle(route):
@@ -177,7 +215,8 @@ def fake_google(context, guest=None, sent=None, previous=None, closed=False, mai
             elif "action=hearts" in url:
                 body = {"ok": True, "hearts": 41}
             elif "action=lookup" in url and guest:
-                body = {"ok": True, "closed": closed, "guest": guest, "previous": previous}
+                body = {"ok": True, "closed": closed, "guest": guest, "previous": previous,
+                        "hotels": TEST_HOTELS if hotels is None else hotels}
             else:
                 body = {"ok": True, "service": "rsvp"}
             return route.fulfill(status=200, body=json.dumps(body), content_type="application/json")
@@ -198,7 +237,7 @@ OPEN_SITE_JS = """(() => { let cfg; Object.defineProperty(window, 'RSVP_CONFIG',
 
 def open_page(browser, html, lang, size=(1280, 900), query="", site_open=True, **fake):
     # l'area personale (sito-completo.html) si apre solo con un codice: senza, torna al benvenuto (benvenuto.html)
-    if html == "sito-completo.html" and "code=" not in query:
+    if html in ("sito-completo.html", "dove-dormire.html") and "code=" not in query:
         query += "&code=" + (fake.get("guest") or {}).get("code", "LIMONE-4K7")
         fake.setdefault("guest", invite("LIMONE-4K7", lang=lang))
     context = browser.new_context(viewport={"width": size[0], "height": size[1]})
@@ -448,6 +487,169 @@ def area_checks(browser):
 
 
 # =========================================================
+# 2b-ter. «Dove dormire»: mappa ed elenco degli hotel, solo dopo il codice
+# =========================================================
+
+def stay_checks(browser):
+    section("Dove dormire")
+    context, page, errors = open_page(browser, "benvenuto.html", "it")
+    page.goto((ROOT / "dove-dormire.html").as_uri())
+    page.wait_for_url(re.compile(r"benvenuto\.html$"))
+    check(True, "senza codice si va al benvenuto")
+    page.goto((ROOT / "dove-dormire.html").as_uri() + "?code=SBAGLIATO")  # qui il finto Google non conosce nessun invito
+    page.wait_for_selector("#status:has-text('Presto')")
+    check(page.locator(".hotel").count() == 0 and page.locator(".hotel-dot").count() == 0, "senza hotel dallo script non si vede nessun hotel")
+    context.route(re.compile("script.google.com"), lambda r: r.fulfill(status=200, body='{"ok": false, "error": "not_found"}', content_type="application/json"))
+    page.reload()
+    page.wait_for_url(re.compile(r"benvenuto\.html$"))
+    check(True, "con un codice sbagliato si va al benvenuto")
+    page.goto((ROOT / "dove-dormire.html").as_uri() + "?code=UNO")
+    page.wait_for_url(re.compile(r"benvenuto\.html$"))
+    context.close()
+
+    for size_name, size in SIZES.items():
+        context, page, errors = open_page(browser, "sito-completo.html", "fr", size)
+        page.wait_for_selector("#stay-map-link:not([hidden])")
+        check(page.locator("#stay-map .hotel-dot").count() == 3 and not page.locator("#stay-soon").is_visible(), f"[{size_name}] anteprima con gli hotel")
+        page.click("#stay-map-link")
+        page.wait_for_url(re.compile(r"dove-dormire\.html\?code=LIMONE-4K7"))
+        page.wait_for_selector(".hotel")
+        check(page.evaluate("document.documentElement.lang") == "fr" and page.locator(".hotel").count() == 3
+              and page.locator(".hotel[open]").count() == 0, f"[{size_name}] un clic apre la pagina, nella stessa lingua, con l'elenco chiuso")
+        check(page.locator(".hotel-name").first.inner_text() == "Hotel <b>Uno</b>", f"[{size_name}] i nomi sono scritti come testo")
+        check("49,75" in page.locator("#hotel-due .hotel-from").inner_text() and "/pers." in page.locator("#hotel-due .hotel-from").inner_text(),
+              f"[{size_name}] nell'elenco il prezzo è a persona: metà della doppia meno cara")
+        if size_name == "desktop":  # con il dito non esiste
+            tip = page.locator("#map .map-tip")
+            page.hover('#map button[aria-label="Hotel Due"]')
+            due = tip.inner_text()
+            page.hover('#map button[aria-label="Hotel Tre"]')
+            tre = tip.inner_text()
+            inside = page.evaluate("() => { const m = document.querySelector('#map').getBoundingClientRect(), t = document.querySelector('.map-tip').getBoundingClientRect(); return t.left >= m.left && t.right <= m.right && t.top >= m.top && t.bottom <= m.bottom; }")
+            page.hover("h1")
+            check("49,75" in due and "Tarif préférentiel" in due and "★★★★" in due and "15 min" in due
+                  and "Sans tarif" in tre and "€" not in tre and inside and tip.count() == 0,
+                  "passando sopra un punto si vedono le informazioni essenziali, dentro la mappa")
+        check(page.locator(".map-key").inner_text().startswith("Points verts : hôtels à tarif préférentiel"),
+              f"[{size_name}] sopra la mappa è scritto che i punti verdi hanno la tariffa agevolata")
+        page.click('#map button[aria-label="Hotel Due"]')
+        body = page.locator("#hotel-due")
+        page.wait_for_timeout(700)
+        text = body.inner_text()
+        check(body.get_attribute("open") is not None and body.bounding_box()["y"] >= 90 and body.bounding_box()["y"] < size[1]
+              and "99,50" in text and "à définir" in text and "info@example.com" in text and "mariage d'Alice et Max" in text and "Nuits minimum" not in text
+              and page.get_attribute('#hotel-due a[href^="tel:"]', "href") == "tel:+390187000000" and "chambres que la double" in text,
+              f"[{size_name}] un clic sul punto apre l'hotel: prezzi, contatto e «da definire»")
+        check("Nome <i>Finto</i>" in text and page.locator('#hotel-due a[href^="mailto:"]').evaluate_all("l => l.map(a => a.getAttribute('href'))")
+              == ["mailto:nome@example.com", "mailto:info@example.com"], f"[{size_name}] più email per prenotare, con il nome scritto come testo")
+        check(page.locator("#hotel-due .hotel-notes strong").inner_text() == "solo <i>12</i>" and "**" not in text,
+              f"[{size_name}] nelle note il testo fra ** è in grassetto, e resta testo")
+        check("environ 29%" in text and ": 30%" in text, f"[{size_name}] se lo sconto cambia da una camera all'altra, è scritto per ognuna")
+        page.click("#hotel-uno summary")
+        uno = page.locator("#hotel-uno").inner_text()
+        check(page.locator(".hotel[open]").count() == 1 and "20%" in uno.replace("\u202f", "").replace("\xa0", ""), f"[{size_name}] uno alla volta, con lo sconto calcolato")
+        check(page.locator("#hotel-due .stars").inner_text() == "★★★★" and page.locator("#hotel-uno .hotel-area").inner_text() == "Lerici",
+              f"[{size_name}] le stelle, solo per chi le ha")
+        flats = page.evaluate("() => [...document.querySelectorAll('.stay-flats a')].map(a => a.href)")
+        check(flats == ["https://terremarine.it/", "https://solemarproperties.it/"], f"[{size_name}] i due siti per gli appartamenti")
+        tops = page.evaluate("() => ['.stay-flats', '#map', '#hotel-uno', '#hotel-tre'].map(s => document.querySelector(s).getBoundingClientRect().top)")
+        check(tops[0] < min(tops[1:]) and tops[2] < tops[3], f"[{size_name}] prima gli appartamenti, poi gli hotel convenzionati e gli altri")
+        page.click('#map button[aria-label="Hotel Tre"]')  # Playwright si ferma se un altro punto lo copre
+        tre = page.locator("#hotel-tre").inner_text()
+        check(page.locator("#hotels h3").count() == 2 and page.locator("#hotel-tre .stars").inner_text() == "★★★★"
+              and not re.search(r"\d\s*€|/pers", tre) and "à demander à l'hôtel" in tre, f"[{size_name}] gli hotel informativi sono a parte, con le stelle e senza prezzi")
+        check(page.locator("#hotel-tre .tier").get_attribute("aria-label") == "Catégorie de prix 3 sur 4" and page.locator("#hotel-tre .tier i").inner_text() == "€",
+              f"[{size_name}] gli hotel informativi hanno la fascia di prezzo scritta nel foglio")
+        check("sauna" in tre and "bagni <b>Tre</b>" in tre and "Spa" not in text and "Plage" not in text, f"[{size_name}] spa e spiaggia, solo per chi le ha")
+        check(page.evaluate("document.documentElement.scrollWidth") <= size[0], f"[{size_name}] niente scroll orizzontale")
+        small = page.evaluate("""() => [...document.querySelectorAll('main button:not(.hotel-dot), main summary, main .go-btn, .site-nav a')]
+            .filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).length""")
+        check(not small, f"[{size_name}] pulsanti abbastanza grandi")
+        check(not errors, f"[{size_name}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+        context.close()
+
+    # senza prezzo pieno: lo sconto è già nelle tariffe, non «da definire»
+    full = [dict(h, rooms=[{k: v for k, v in r.items() if k != "was"} for r in h["rooms"]]) for h in TEST_HOTELS]
+    context, page, errors = open_page(browser, "dove-dormire.html", "it", hotels=full)
+    page.wait_for_selector(".hotel")
+    check(page.locator("#hotel-uno .hotel-facts dd").first.text_content() == "già incluso nei prezzi indicati",
+          "se non si conosce il prezzo pieno, lo sconto è «già incluso nei prezzi indicati»")
+    context.close()
+
+    # sul telefono, da vicino: le scritte stanno dentro la mappa e nessun hotel copre «Villa Marigola»
+    near = [dict(TEST_HOTELS[2], id=f"v{i}", name=f"Vicino {i}", lat=lat, lng=lng) for i, (lat, lng) in enumerate([(44.082, 9.9027), (44.0815, 9.9068), (44.081, 9.9076)])]
+    for lang in LANGS:
+        context, page, errors = open_page(browser, "dove-dormire.html", lang, SIZES["telefono"], hotels=near)
+        page.wait_for_selector(".hotel")
+        page.click("#view-lerici")
+        bad = page.evaluate("""() => {
+            const r = e => e.getBoundingClientRect(), m = r(document.querySelector('#map')), v = r(document.querySelector('#map .villa span'));
+            const labels = [...document.querySelectorAll('#map .sat-place span, #map .villa span, #map .town')].filter(e => { const b = r(e); return b.right > m.left && b.left < m.right && b.top < m.bottom && b.bottom > m.top; });
+            const out = labels.filter(e => r(e).left < m.left || r(e).right > m.right).map(e => e.textContent);
+            const over = [...document.querySelectorAll('#map .hotel-dot')].filter(d => { const b = r(d); return b.left < v.right && b.right > v.left && b.top < v.bottom && b.bottom > v.top; }).map(d => d.getAttribute('aria-label'));
+            return out.concat(over);
+        }""")
+        check(not bad and not errors, f"[{lang}] telefono, solo Lerici: scritte intere e «Villa Marigola» libera" + (f": {bad}" if bad else ""))
+        context.close()
+
+    # la mappa: zoom, trascinamento, inquadrature
+    context, page, errors = open_page(browser, "dove-dormire.html", "it")
+    page.wait_for_selector(".hotel")
+    width = lambda: float(page.get_attribute("#map > svg", "viewBox").split()[2])
+    left = lambda: float(page.get_attribute("#map > svg", "viewBox").split()[0])
+    start = width()
+    page.click("#zoom-in")
+    zoomed, x0 = width(), left()
+    page.locator("#map").scroll_into_view_if_needed()
+    box = page.locator("#map").bounding_box()
+    page.mouse.move(box["x"] + 40, box["y"] + 40)
+    page.mouse.down()
+    page.mouse.move(box["x"] + 140, box["y"] + 40, steps=4)
+    page.mouse.up()
+    moved = left()
+    page.click("#view-lerici")
+    lerici = width()
+    named = page.locator("#map .sat-place b").all_inner_texts()
+    noted = all("da confermare" in x for x in page.locator("#map .sat-place small").all_inner_texts())
+    page.click("#view-all")
+    check(named == ["Municipio", "La Marinella"] and noted and not page.locator("#map .sat-place b").first.is_visible(), "i luoghi di sabato sono segnati «da confermare»; i nomi si vedono da vicino")
+    check(zoomed < start and moved < x0 and lerici < start and abs(width() - start) < 1, "la mappa si ingrandisce, si trascina e torna all'inquadratura iniziale")
+    page.click('.site-nav a')
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7&lang=it#stay"))
+    check(not errors, "«Torna al sito» riporta a «Dove dormire»" + (f": {errors[0]}" if errors else ""))
+    context.close()
+
+    context, page, errors = open_page(browser, "sito-completo.html", "it", hotels=[])
+    page.wait_for_selector("#part1:not([hidden])")
+    check(page.locator("#stay-soon").is_visible() and not page.locator("#stay-map-link").is_visible(), "se nel foglio non ci sono hotel: «presto qui», niente anteprima")
+    context.close()
+
+    # script: cosa esce dalla scheda «Hotel sito», e solo con un codice giusto
+    page = browser.new_page()
+    page.set_content("<!doctype html><title>t</title>")
+    page.add_script_tag(content=(ROOT / "apps-script/Code.gs").read_text(encoding="utf-8"))
+    page.add_script_tag(content=FAKE_SHEETS_JS)
+    r = page.evaluate("""hotel => {
+        const row = (name, on, extra) => [name, on, typeof extra === 'string' ? extra : JSON.stringify(Object.assign({}, hotel, { id: name }, extra))];
+        const ss = makeSpreadsheet({
+            Invitati: [GUEST_HEADERS, ['COPPIA-1', 'Giulia', '', '', '']], Risposte: [ANSWER_HEADERS], Contatti: [CONTACT_HEADERS],
+            'Hotel sito': [HOTEL_HEADERS, row('a', 'sì', { contact: { name: 'Segreto' }, booked: 1 }), row('b', 'no'), row('c', ''), row('d', 'Si', '{rotto'), row('e', 'SI'), row('f', 'sì', { info: true })]
+        });
+        const look = code => doGet({ parameter: { action: 'lookup', code } });
+        const out = { good: look('COPPIA-1'), wrong: look('ALTRO-1'), plain: doGet({ parameter: {} }) };
+        delete ss.sheets['Hotel sito'];
+        out.none = look('COPPIA-1').hotels;
+        return out;
+    }""", TEST_HOTELS[0])
+    check([h["id"] for h in r["good"]["hotels"]] == ["a", "e", "f"] and r["good"]["hotels"][2]["rooms"] == [], "script: escono solo gli hotel con «sì»; una riga scritta male si salta")
+    check("Segreto" not in json.dumps(r["good"]) and "booked" not in r["good"]["hotels"][0], "script: contatti e prenotazioni non escono, nemmeno se incollati per sbaglio")
+    check(all(k in r["good"]["hotels"][2] for k in ("tier", "spa", "beach")), "script: escono anche fascia di prezzo, spa e spiaggia")
+    check("hotels" not in r["wrong"] and "hotels" not in r["plain"], "script: senza un codice giusto non esce nessun hotel")
+    check(r["none"] == [], "script: senza la scheda il sito funziona lo stesso")
+    page.close()
+
+
+# =========================================================
 # 2c. Modalità di prova: ?prova=basilico (js/prova.js)
 # =========================================================
 
@@ -511,6 +713,7 @@ def closed_checks(browser):
         ("benvenuto.html", "?prova=limone", "parola di prova sbagliata"),
         ("sito-completo.html", "", "area personale, con un codice già ricordato"),
         ("sito-completo.html", "?code=LIMONE-4K7&lang=fr#rsvp", "area personale con il codice"),
+        ("dove-dormire.html", "?code=LIMONE-4K7", "dove dormire con il codice"),
     ]:
         try:
             page.goto(url(html, query))
@@ -1187,7 +1390,7 @@ def main():
     run(static_checks)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for part in (translation_checks, page_checks, wait_checks, welcome_checks, area_checks, prova_checks, closed_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, hearts_script_checks, mail_checks, rsvp_script_checks):
+        for part in (translation_checks, page_checks, wait_checks, welcome_checks, area_checks, stay_checks, prova_checks, closed_checks, form_checks, rsvp_checks, apps_script_checks, sheet_checks, hearts_script_checks, mail_checks, rsvp_script_checks):
             run(part, browser)
         browser.close()
 

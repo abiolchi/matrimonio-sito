@@ -49,6 +49,8 @@ def reminders(files):
             DEPLOY_NEW_VERSION,
             "Ricaricate la pagina del foglio: il menu 💍 Matrimonio si aggiorna solo così. Se sono cambiate schede, colonne "
             "o il Riepilogo, lanciate **💍 Matrimonio → Prepara il foglio** (non tocca invitati e risposte).",
+            "Se la scheda **Hotel sito** è vuota, incollateci gli hotel dall'archivio privato (vedi apps-script/GUIDA.md): "
+            "senza, sul sito resta «presto qui».",
         ]
         if site:
             steps.insert(1, "⚠️ In questa Pull Request cambiano **sia il sito sia lo script**: pubblicate lo script "
