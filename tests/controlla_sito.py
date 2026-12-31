@@ -552,6 +552,8 @@ def stay_checks(browser):
               f"[{size_name}] le stelle, solo per chi le ha")
         flats = page.evaluate("() => [...document.querySelectorAll('.stay-flats a')].map(a => a.href)")
         check(flats == ["https://terremarine.it/", "https://solemarproperties.it/"], f"[{size_name}] i due siti per gli appartamenti")
+        tops = page.evaluate("() => ['.stay-flats', '#map', '#hotel-uno', '#hotel-tre'].map(s => document.querySelector(s).getBoundingClientRect().top)")
+        check(tops[0] < min(tops[1:]) and tops[2] < tops[3], f"[{size_name}] prima gli appartamenti, poi gli hotel convenzionati e gli altri")
         page.click('#map button[aria-label="Hotel Tre"]')  # Playwright si ferma se un altro punto lo copre
         tre = page.locator("#hotel-tre").inner_text()
         check(page.locator("#hotels h3").count() == 2 and page.locator("#hotel-tre .stars").inner_text() == "★★★★"
@@ -598,6 +600,7 @@ def stay_checks(browser):
     start = width()
     page.click("#zoom-in")
     zoomed, x0 = width(), left()
+    page.locator("#map").scroll_into_view_if_needed()
     box = page.locator("#map").bounding_box()
     page.mouse.move(box["x"] + 40, box["y"] + 40)
     page.mouse.down()

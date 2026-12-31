@@ -83,10 +83,12 @@
       pin(p, el);
       pins[pins.length - 1].place = true;
       if (p.below) pins[pins.length - 1].below = text;
+      else pins[pins.length - 1].town = true;
     });
     function placeLabels(townHall, note) {
       places.townHall.firstChild.textContent = townHall;
       SATURDAY.forEach(function (p) { places[p.id].lastChild.textContent = note; });
+      draw(); // le scritte cambiano larghezza
     }
     var dots = {};
     function setHotels(list) {
