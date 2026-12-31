@@ -455,10 +455,11 @@ def area_checks(browser):
     context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"])
     page.wait_for_selector("#part1:not([hidden])")
     link = page.locator('[data-i18n="parkingMap"]')
-    check(page.locator("#travel details").count() == 5 and page.locator("#travel details[open]").count() == 0
-          and not link.is_visible(), "«Come arrivare»: cinque riquadri, chiusi all'inizio")
-    page.click('#travel summary:has([data-i18n="travelParking"])')
+    check(page.locator("#travel details").count() == 3 and page.locator("#travel details[open]").count() == 0
+          and not link.is_visible(), "«Come arrivare»: tre riquadri, chiusi all'inizio")
+    page.click('#travel summary:has([data-i18n="travelCar"])')
     check(link.is_visible() and link.bounding_box()["height"] >= 44 and link.evaluate("e => getComputedStyle(e).borderTopStyle") == "solid", "un clic apre il riquadro, con il pulsante della mappa")
+    check(page.locator('[data-i18n="travelParking"]').is_visible() and page.locator('[data-i18n="travelVilla"]').is_visible(), "i parcheggi di Lerici e della villa stanno sotto «In auto»")
     page.focus('#travel summary:has([data-i18n="travelPlane"])')
     page.keyboard.press("Enter")
     check(page.locator(".airports").is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0],
@@ -552,8 +553,8 @@ def stay_checks(browser):
               f"[{size_name}] le stelle, solo per chi le ha")
         flats = page.evaluate("() => [...document.querySelectorAll('.stay-flats a')].map(a => a.href)")
         check(flats == ["https://terremarine.it/", "https://solemarproperties.it/"], f"[{size_name}] i due siti per gli appartamenti")
-        tops = page.evaluate("() => ['.stay-flats', '#map', '#hotel-uno', '#hotel-tre'].map(s => document.querySelector(s).getBoundingClientRect().top)")
-        check(tops[0] < min(tops[1:]) and tops[2] < tops[3], f"[{size_name}] prima gli appartamenti, poi gli hotel convenzionati e gli altri")
+        tops = page.evaluate("() => ['.stay-early', '.stay-flats', '#map', '#hotel-uno', '#hotel-tre'].map(s => document.querySelector(s).getBoundingClientRect().top)")
+        check(tops[0] < tops[1] < min(tops[2:]) and tops[3] < tops[4], f"[{size_name}] prima l'avviso e gli appartamenti, poi gli hotel convenzionati e gli altri")
         page.click('#map button[aria-label="Hotel Tre"]')  # Playwright si ferma se un altro punto lo copre
         tre = page.locator("#hotel-tre").inner_text()
         check(page.locator("#hotels h3").count() == 2 and page.locator("#hotel-tre .stars").inner_text() == "★★★★"
