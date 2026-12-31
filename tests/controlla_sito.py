@@ -161,6 +161,12 @@ def translation_checks(browser):
         page.add_script_tag(content=(ROOT / script).read_text(encoding="utf-8"))
         data = page.evaluate(f"window.{var}")
         check(sorted(data) == sorted(LANGS), f"{script}: ci sono le tre lingue")
+        # una chiave scritta due volte nella stessa lingua: vince l'ultima, e il primo testo sparisce senza errori
+        twice = set()
+        for block in re.split(r"\n  (?:it|fr|en): \{", (ROOT / script).read_text(encoding="utf-8"))[1:]:
+            names = re.findall(r"(?m)(?:^    |\", )(\w+): (?=[\"'\[{])", block)
+            twice |= {n for n in names if names.count(n) > 1}
+        check(not twice, f"{script}: nessun testo scritto due volte" + (f" ({', '.join(sorted(twice))})" if twice else ""))
         base = set(data["it"])
         for lang in ["fr", "en"]:
             other = set(data[lang])
@@ -453,6 +459,14 @@ def area_checks(browser):
               f"[{size_name}] la banda con lingue e menu resta in alto")
         check(not errors, f"[{size_name}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
         context.close()
+
+    # la villa: descrizione e link a Google Earth (si apre fuori dal sito, che non carica niente da Google)
+    context, page, errors = open_page(browser, "sito-completo.html", "fr", SIZES["telefono"])
+    earth = page.locator('#day [data-i18n="aboutVillaEarth"]')
+    check(earth.is_visible() and earth.get_attribute("href").startswith("https://earth.google.com/web/@44.08") and earth.get_attribute("target") == "_blank"
+          and earth.bounding_box()["height"] >= 44 and page.locator("iframe").count() == 0
+          and "Grandi Giardini Italiani" in page.inner_text('[data-i18n="aboutVillaBody"]'), "«Il matrimonio»: descrizione della villa e link a Google Earth")
+    context.close()
 
     # in cima, il grazie per i cuori con il totale vero (41 nella rete finta), che cambia lingua con il resto
     context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"])
