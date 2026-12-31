@@ -20,11 +20,11 @@ Il totale (di tutti i visitatori) lo tiene lo script Google: `GET ?action=hearts
 (Apps Script → Impostazioni progetto → Proprietà script, chiave `hearts`), non nel foglio: per azzerarlo si cancella lì.
 Senza indirizzo dello script o in modalità di prova il contatore resta solo nel browser.
 
-**Il sito è chiuso:** finché `js/config.js` ha `siteOpen: false`, chi apre `benvenuto.html`, `sito-completo.html` o `dove-dormire.html` senza la modalità di prova viene mandato alla pagina principale, anche con un codice vero.
+**Il sito è chiuso:** finché `js/config.js` ha `siteOpen: false`, chi apre `benvenuto.html`, `sito-completo.html`, `dove-dormire.html` o `foto.html` senza la modalità di prova viene mandato alla pagina principale, anche con un codice vero.
 
 Quando l'RSVP sarà pronto: `siteOpen: true` in `js/config.js` (e `SITE_OPEN = True` in `tests/controlla_sito.py`), poi rimettere il benvenuto come pagina principale (`benvenuto.html` → `index.html`, e i rimandi in `js/main.js` e `js/prova.js`), togliendo il `noindex` dalla nuova `index.html`.
 
-Le altre pagine (`benvenuto.html`, `sito-completo.html`, `dove-dormire.html`, `save-the-date.html`) hanno `<meta name="robots" content="noindex">`: i motori di ricerca non devono mostrarle. Restano però pubbliche per chi conosce l'indirizzo.
+Le altre pagine (`benvenuto.html`, `sito-completo.html`, `dove-dormire.html`, `foto.html`, `save-the-date.html`) hanno `<meta name="robots" content="noindex">`: i motori di ricerca non devono mostrarle. Restano però pubbliche per chi conosce l'indirizzo.
 
 ## Pagina di benvenuto (pronta, per ora senza link)
 
@@ -43,6 +43,7 @@ js/benvenuto-i18n.js       testi del benvenuto nelle tre lingue
 js/benvenuto.js            cambio lingua + controllo del codice + memoria sul dispositivo
 sito-completo.html         l'area personale (solo con il codice): matrimonio, giorno prima, RSVP, come arrivare, dormire, in zona
 dove-dormire.html          mappa ed elenco degli hotel (solo con il codice; gli hotel arrivano dal foglio, scheda «Hotel sito»)
+foto.html                 tutte le foto di Alice e Max, con le didascalie (solo con il codice)
 DA-COMPLETARE.md           la lista di informazioni da scrivere nell'area personale
 save-the-date.html         la vecchia save the date con il modulo contatti, senza link: non serve più
 ```

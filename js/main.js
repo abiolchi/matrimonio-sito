@@ -310,6 +310,7 @@
   function openGuest(res) {
     var guest = res.guest;
     showHotels(guest.code, res.hotels);
+    document.querySelectorAll("[data-photos]").forEach(function (a) { a.href = "foto.html?code=" + encodeURIComponent(guest.code); });
     state.guest = guest;
     state.closed = !!res.closed;
     state.previous = res.previous || null;

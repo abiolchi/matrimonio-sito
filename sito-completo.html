@@ -430,87 +430,13 @@
         </div>
       </details>
     </div>
-    <h3 id="our-title" class="title our-title" data-i18n="ourTitle">Foto fatte da noi durante le nostre visite</h3>
+    <h3 class="title our-title" data-i18n="ourTitle">Foto fatte da noi durante le nostre visite</h3>
     <div class="our-photos">
-      <button type="button" class="our-photo" data-photo="riomaggiore"><img src="assets/img/nostra-riomaggiore-anteprima.webp" width="1000" height="750" loading="lazy" alt="Le case colorate di Riomaggiore, con le barche sullo scivolo e il mare" data-i18n-alt="ourAlt1"></button>
-      <button type="button" class="our-photo" data-photo="manarola-noi"><img src="assets/img/nostra-manarola-noi-anteprima.webp" width="525" height="700" loading="lazy" alt="Una coppia sorridente davanti alle case di Manarola" data-i18n-alt="ourAltManarolaNoi"></button>
-      <button type="button" class="our-photo" data-photo="villa-marigola-vista"><img src="assets/img/nostra-villa-marigola-vista-anteprima.webp" width="525" height="700" loading="lazy" alt="Una coppia abbracciata, con il castello di Lerici e il golfo alle spalle" data-i18n-alt="ourAlt5"></button>
+      <a class="our-photo" href="foto.html" data-photos><img src="assets/img/nostra-riomaggiore-anteprima.webp" width="1000" height="750" loading="lazy" alt="Le case colorate di Riomaggiore, con le barche sullo scivolo e il mare" data-i18n-alt="ourAlt1"></a>
+      <a class="our-photo" href="foto.html" data-photos><img src="assets/img/nostra-lerici-sera-anteprima.webp" width="525" height="700" loading="lazy" alt="Il castello di Lerici e il porto visti dal mare, con la luna" data-i18n-alt="ourAltLericiSera"></a>
+      <a class="our-photo" href="foto.html" data-photos><img src="assets/img/nostra-portovenere-case-anteprima.webp" width="525" height="700" loading="lazy" alt="Le case sul porto di Portovenere viste dal mare, con il castello in alto" data-i18n-alt="ourAltPortovenereCase"></a>
     </div>
-    <button type="button" class="btn btn-ghost our-open" data-photo="lerici-sera" data-i18n="ourOpen">Vedi tutte le foto</button>
-    <dialog id="gallery" class="gallery" aria-labelledby="our-title">
-      <div class="gallery-bar">
-        <span id="gallery-count" aria-live="polite"></span>
-        <button type="button" id="gallery-close" class="gallery-btn"><span aria-hidden="true">×</span><span class="only-reader" data-i18n="galleryClose">Chiudi</span></button>
-      </div>
-      <div class="gallery-strip">
-        <figure id="photo-lerici-sera">
-          <img src="assets/img/nostra-lerici-sera.webp" width="1050" height="1400" loading="lazy" alt="Il castello di Lerici e il porto visti dal mare, con la luna" data-i18n-alt="ourAltLericiSera">
-          <figcaption data-i18n="ourLericiSera">Lerici al tramonto</figcaption>
-        </figure>
-        <figure id="photo-lerici-centro">
-          <img src="assets/img/nostra-lerici-centro.webp" width="1050" height="1400" loading="lazy" alt="Case arancioni e gialle e tavolini all'aperto nel centro di Lerici" data-i18n-alt="ourAltLericiCentro">
-          <figcaption data-i18n="ourLericiCentro">A spasso per il centro di Lerici</figcaption>
-        </figure>
-        <figure id="photo-lerici-alto">
-          <img src="assets/img/nostra-lerici-alto.webp" width="1050" height="1400" loading="lazy" alt="Lerici, il castello e il golfo visti dalla collina" data-i18n-alt="ourAltLericiAlto">
-          <figcaption data-i18n="ourLericiAlto">Lerici e il golfo dall'alto</figcaption>
-        </figure>
-        <figure id="photo-caletta">
-          <img src="assets/img/nostra-caletta.webp" width="1050" height="1400" loading="lazy" alt="Acqua verde smeraldo tra le rocce e gli alberi" data-i18n-alt="ourAltCaletta">
-          <figcaption data-i18n="ourCaletta">Una caletta tra Lerici e Tellaro</figcaption>
-        </figure>
-        <figure id="photo-portovenere-case">
-          <img src="assets/img/nostra-portovenere-case.webp" width="1050" height="1400" loading="lazy" alt="Le case sul porto di Portovenere viste dal mare, con il castello in alto" data-i18n-alt="ourAltPortovenereCase">
-          <figcaption data-i18n="ourPortovenereCase">Le case colorate di Portovenere</figcaption>
-        </figure>
-        <figure id="photo-portovenere-finestra">
-          <img src="assets/img/nostra-portovenere-finestra.webp" width="1050" height="1400" loading="lazy" alt="La costa rocciosa e il mare mosso visti da un arco di pietra a Portovenere" data-i18n-alt="ourAlt3">
-          <figcaption data-i18n="our3">Una finestra sul mare, a Portovenere</figcaption>
-        </figure>
-        <figure id="photo-portovenere-rocce">
-          <img src="assets/img/nostra-portovenere-rocce.webp" width="1050" height="1400" loading="lazy" alt="Un uomo seduto sulle rocce di Portovenere, davanti alle antiche mura" data-i18n-alt="ourAlt2">
-          <figcaption data-i18n="our2">Una pausa tra le rocce di Portovenere</figcaption>
-        </figure>
-        <figure id="photo-portovenere-loggia">
-          <img src="assets/img/nostra-portovenere-loggia.webp" width="1050" height="1400" loading="lazy" alt="Le colonne della loggia in controluce, con il mare e le nuvole dietro" data-i18n-alt="ourAlt4">
-          <figcaption data-i18n="our4">La loggia della chiesa di San Pietro, a Portovenere</figcaption>
-        </figure>
-        <figure id="photo-portovenere-grotta">
-          <img src="assets/img/nostra-portovenere-grotta.webp" width="1050" height="1400" loading="lazy" alt="Scogliere a picco e acqua trasparente, con un gabbiano in volo" data-i18n-alt="ourAltPortovenereGrotta">
-          <figcaption data-i18n="ourPortovenereGrotta">La baia della Grotta Byron, a Portovenere</figcaption>
-        </figure>
-        <figure id="photo-riomaggiore">
-          <img src="assets/img/nostra-riomaggiore.webp" width="1400" height="1050" loading="lazy" alt="Le case colorate di Riomaggiore, con le barche sullo scivolo e il mare" data-i18n-alt="ourAlt1">
-          <figcaption data-i18n="our1">Riomaggiore, una delle Cinque Terre</figcaption>
-        </figure>
-        <figure id="photo-manarola-mare">
-          <img src="assets/img/nostra-manarola-mare.webp" width="1050" height="1400" loading="lazy" alt="Le case di Manarola sulla roccia, viste dal mare" data-i18n-alt="ourAltManarolaMare">
-          <figcaption data-i18n="ourManarolaMare">Manarola vista dalla barca</figcaption>
-        </figure>
-        <figure id="photo-corniglia-mare">
-          <img src="assets/img/nostra-corniglia-mare.webp" width="1050" height="1400" loading="lazy" alt="Corniglia in cima alla scogliera, vista dal mare" data-i18n-alt="ourAltCornigliaMare">
-          <figcaption data-i18n="ourCornigliaMare">Corniglia vista dalla barca</figcaption>
-        </figure>
-        <figure id="photo-manarola">
-          <img src="assets/img/nostra-manarola.webp" width="1050" height="1400" loading="lazy" alt="Le case colorate di Manarola a picco sul mare" data-i18n-alt="ourAltManarola">
-          <figcaption data-i18n="ourManarola">Manarola</figcaption>
-        </figure>
-        <figure id="photo-manarola-noi">
-          <img src="assets/img/nostra-manarola-noi.webp" width="1050" height="1400" loading="lazy" alt="Una coppia sorridente davanti alle case di Manarola" data-i18n-alt="ourAltManarolaNoi">
-          <figcaption data-i18n="ourManarolaNoi">Noi due a Manarola</figcaption>
-        </figure>
-        <figure id="photo-manarola-sera">
-          <img src="assets/img/nostra-manarola-sera.webp" width="1050" height="1400" loading="lazy" alt="Manarola all'imbrunire, con le prime luci accese" data-i18n-alt="ourAltManarolaSera">
-          <figcaption data-i18n="ourManarolaSera">Manarola di sera</figcaption>
-        </figure>
-        <figure id="photo-villa-marigola-vista">
-          <img src="assets/img/nostra-villa-marigola-vista.webp" width="1050" height="1400" loading="lazy" alt="Una coppia abbracciata, con il castello di Lerici e il golfo alle spalle" data-i18n-alt="ourAlt5">
-          <figcaption data-i18n="our5">Spoiler: la finestra su Lerici da Villa Marigola</figcaption>
-        </figure>
-      </div>
-      <button type="button" id="gallery-prev" class="gallery-btn"><span aria-hidden="true">‹</span><span class="only-reader" data-i18n="galleryPrev">Foto precedente</span></button>
-      <button type="button" id="gallery-next" class="gallery-btn"><span aria-hidden="true">›</span><span class="only-reader" data-i18n="galleryNext">Foto successiva</span></button>
-    </dialog>
+    <a class="btn btn-ghost our-open" href="foto.html" data-photos data-i18n="ourOpen">Vedi tutte le foto</a>
   </section>
 
 </main>
@@ -539,6 +465,5 @@
 <script src="js/costa.js"></script>
 <script src="js/mappa.js"></script>
 <script src="js/main.js"></script>
-<script src="js/galleria.js"></script>
 </body>
 </html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- qui in alto: se il sito è chiuso si va subito a index.html, senza far vedere la pagina -->
+  <script src="js/config.js"></script>
+  <script src="js/prova.js"></script>
+  <title>Le nostre foto · Alice &amp; Max</title>
+  <meta name="description" content="Le nostre foto · Alice & Max">
+  <meta name="theme-color" content="#FBF7EE">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/foto.css">
+</head>
+<body>
+
+<div class="site-bar">
+  <header class="wrap top">
+    <a class="mono" href="sito-completo.html" data-back="" aria-label="Alice &amp; Max">A &amp; M</a>
+    <div class="langs" role="group" aria-label="Lingua / Langue / Language">
+      <button type="button" data-lang="it" aria-pressed="true">IT</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <nav class="wrap site-nav">
+    <a href="sito-completo.html" data-back="#around"><span aria-hidden="true">←&nbsp;</span><span data-i18n="back">Torna al sito</span></a>
+  </nav>
+</div>
+
+<main class="wrap photos-page">
+  <h1 id="photos-title" data-i18n="title">Foto fatte da noi durante le nostre visite</h1>
+  <p data-i18n="intro">Cliccate su una foto per vederla in grande.</p>
+  <div class="photo-grid">
+    <figure id="photo-lerici-sera">
+      <button type="button"><img src="assets/img/nostra-lerici-sera-anteprima.webp" data-full="assets/img/nostra-lerici-sera.webp" width="525" height="700" loading="lazy" alt="Il castello di Lerici e il porto visti dal mare, con la luna" data-i18n-alt="ourAltLericiSera"></button>
+      <figcaption data-i18n="ourLericiSera">Lerici al tramonto</figcaption>
+    </figure>
+    <figure id="photo-lerici-centro">
+      <button type="button"><img src="assets/img/nostra-lerici-centro-anteprima.webp" data-full="assets/img/nostra-lerici-centro.webp" width="525" height="700" loading="lazy" alt="Case arancioni e gialle e tavolini all'aperto nel centro di Lerici" data-i18n-alt="ourAltLericiCentro"></button>
+      <figcaption data-i18n="ourLericiCentro">A spasso per il centro di Lerici</figcaption>
+    </figure>
+    <figure id="photo-lerici-alto">
+      <button type="button"><img src="assets/img/nostra-lerici-alto-anteprima.webp" data-full="assets/img/nostra-lerici-alto.webp" width="525" height="700" loading="lazy" alt="Lerici, il castello e il golfo visti dalla collina" data-i18n-alt="ourAltLericiAlto"></button>
+      <figcaption data-i18n="ourLericiAlto">Lerici e il golfo dall'alto</figcaption>
+    </figure>
+    <figure id="photo-caletta">
+      <button type="button"><img src="assets/img/nostra-caletta-anteprima.webp" data-full="assets/img/nostra-caletta.webp" width="525" height="700" loading="lazy" alt="Acqua verde smeraldo tra le rocce e gli alberi" data-i18n-alt="ourAltCaletta"></button>
+      <figcaption data-i18n="ourCaletta">Una caletta tra Lerici e Tellaro</figcaption>
+    </figure>
+    <figure id="photo-portovenere-case">
+      <button type="button"><img src="assets/img/nostra-portovenere-case-anteprima.webp" data-full="assets/img/nostra-portovenere-case.webp" width="525" height="700" loading="lazy" alt="Le case sul porto di Portovenere viste dal mare, con il castello in alto" data-i18n-alt="ourAltPortovenereCase"></button>
+      <figcaption data-i18n="ourPortovenereCase">Le case colorate di Portovenere</figcaption>
+    </figure>
+    <figure id="photo-portovenere-finestra">
+      <button type="button"><img src="assets/img/nostra-portovenere-finestra-anteprima.webp" data-full="assets/img/nostra-portovenere-finestra.webp" width="525" height="700" loading="lazy" alt="La costa rocciosa e il mare mosso visti da un arco di pietra a Portovenere" data-i18n-alt="ourAlt3"></button>
+      <figcaption data-i18n="our3">Una finestra sul mare, a Portovenere</figcaption>
+    </figure>
+    <figure id="photo-portovenere-rocce">
+      <button type="button"><img src="assets/img/nostra-portovenere-rocce-anteprima.webp" data-full="assets/img/nostra-portovenere-rocce.webp" width="525" height="700" loading="lazy" alt="Un uomo seduto sulle rocce di Portovenere, davanti alle antiche mura" data-i18n-alt="ourAlt2"></button>
+      <figcaption data-i18n="our2">Una pausa tra le rocce di Portovenere</figcaption>
+    </figure>
+    <figure id="photo-portovenere-loggia">
+      <button type="button"><img src="assets/img/nostra-portovenere-loggia-anteprima.webp" data-full="assets/img/nostra-portovenere-loggia.webp" width="525" height="700" loading="lazy" alt="Le colonne della loggia in controluce, con il mare e le nuvole dietro" data-i18n-alt="ourAlt4"></button>
+      <figcaption data-i18n="our4">La loggia della chiesa di San Pietro, a Portovenere</figcaption>
+    </figure>
+    <figure id="photo-portovenere-grotta">
+      <button type="button"><img src="assets/img/nostra-portovenere-grotta-anteprima.webp" data-full="assets/img/nostra-portovenere-grotta.webp" width="525" height="700" loading="lazy" alt="Scogliere a picco e acqua trasparente, con un gabbiano in volo" data-i18n-alt="ourAltPortovenereGrotta"></button>
+      <figcaption data-i18n="ourPortovenereGrotta">La baia della Grotta Byron, a Portovenere</figcaption>
+    </figure>
+    <figure id="photo-riomaggiore">
+      <button type="button"><img src="assets/img/nostra-riomaggiore-anteprima.webp" data-full="assets/img/nostra-riomaggiore.webp" width="1000" height="750" loading="lazy" alt="Le case colorate di Riomaggiore, con le barche sullo scivolo e il mare" data-i18n-alt="ourAlt1"></button>
+      <figcaption data-i18n="our1">Riomaggiore, una delle Cinque Terre</figcaption>
+    </figure>
+    <figure id="photo-manarola-mare">
+      <button type="button"><img src="assets/img/nostra-manarola-mare-anteprima.webp" data-full="assets/img/nostra-manarola-mare.webp" width="525" height="700" loading="lazy" alt="Le case di Manarola sulla roccia, viste dal mare" data-i18n-alt="ourAltManarolaMare"></button>
+      <figcaption data-i18n="ourManarolaMare">Manarola vista dalla barca</figcaption>
+    </figure>
+    <figure id="photo-corniglia-mare">
+      <button type="button"><img src="assets/img/nostra-corniglia-mare-anteprima.webp" data-full="assets/img/nostra-corniglia-mare.webp" width="525" height="700" loading="lazy" alt="Corniglia in cima alla scogliera, vista dal mare" data-i18n-alt="ourAltCornigliaMare"></button>
+      <figcaption data-i18n="ourCornigliaMare">Corniglia vista dalla barca</figcaption>
+    </figure>
+    <figure id="photo-manarola">
+      <button type="button"><img src="assets/img/nostra-manarola-anteprima.webp" data-full="assets/img/nostra-manarola.webp" width="525" height="700" loading="lazy" alt="Le case colorate di Manarola a picco sul mare" data-i18n-alt="ourAltManarola"></button>
+      <figcaption data-i18n="ourManarola">Manarola</figcaption>
+    </figure>
+    <figure id="photo-manarola-noi">
+      <button type="button"><img src="assets/img/nostra-manarola-noi-anteprima.webp" data-full="assets/img/nostra-manarola-noi.webp" width="525" height="700" loading="lazy" alt="Una coppia sorridente davanti alle case di Manarola" data-i18n-alt="ourAltManarolaNoi"></button>
+      <figcaption data-i18n="ourManarolaNoi">Noi due a Manarola</figcaption>
+    </figure>
+    <figure id="photo-manarola-sera">
+      <button type="button"><img src="assets/img/nostra-manarola-sera-anteprima.webp" data-full="assets/img/nostra-manarola-sera.webp" width="525" height="700" loading="lazy" alt="Manarola all'imbrunire, con le prime luci accese" data-i18n-alt="ourAltManarolaSera"></button>
+      <figcaption data-i18n="ourManarolaSera">Manarola di sera</figcaption>
+    </figure>
+    <figure id="photo-villa-marigola-vista">
+      <button type="button"><img src="assets/img/nostra-villa-marigola-vista-anteprima.webp" data-full="assets/img/nostra-villa-marigola-vista.webp" width="525" height="700" loading="lazy" alt="Una coppia abbracciata, con il castello di Lerici e il golfo alle spalle" data-i18n-alt="ourAlt5"></button>
+      <figcaption data-i18n="our5">Spoiler: la finestra su Lerici da Villa Marigola</figcaption>
+    </figure>
+  </div>
+</main>
+
+<!-- una foto in grande: le figure le prepara js/foto.js, copiando quelle qui sopra -->
+<dialog id="gallery" class="gallery" aria-labelledby="photos-title">
+  <div class="gallery-bar">
+    <span id="gallery-count" aria-live="polite"></span>
+    <button type="button" id="gallery-close" class="gallery-btn"><span aria-hidden="true">×</span><span class="only-reader" data-i18n="galleryClose">Chiudi</span></button>
+  </div>
+  <div class="gallery-strip"></div>
+  <button type="button" id="gallery-prev" class="gallery-btn"><span aria-hidden="true">‹</span><span class="only-reader" data-i18n="galleryPrev">Foto precedente</span></button>
+  <button type="button" id="gallery-next" class="gallery-btn"><span aria-hidden="true">›</span><span class="only-reader" data-i18n="galleryNext">Foto successiva</span></button>
+</dialog>
+
+<footer><p data-i18n="footer">Con amore, Alice &amp; Max</p></footer>
+
+<script src="js/foto-i18n.js"></script>
+<script src="js/foto.js"></script>
+</body>
+</html>
