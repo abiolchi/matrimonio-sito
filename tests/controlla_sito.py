@@ -468,6 +468,17 @@ def area_checks(browser):
           "si apre anche da tastiera; la tabella degli aeroporti sta nello schermo")
     context.close()
 
+    # «Cosa fare in zona»: cinque luoghi con foto; per ogni foto autore e licenza (obbligatori con Creative Commons)
+    context, page, errors = open_page(browser, "sito-completo.html", "fr", SIZES["telefono"])
+    page.wait_for_selector("#part1:not([hidden])")
+    photos = page.evaluate("""async () => Promise.all([...document.querySelectorAll('#around .places img')].map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth > 0 && !!i.alt; }))""")
+    credits = page.evaluate("() => ['commons.wikimedia.org/wiki/File:', 'creativecommons.org/licenses/'].map(u => document.querySelectorAll(`.photo-credits a[href*='${u}']`).length)")
+    page.click('#around summary:has([data-i18n="arBeachTitle"])')
+    check(photos == [True] * 5 and credits == [5, 5], "«Cosa fare in zona»: cinque foto, ognuna con autore e licenza")
+    check(page.locator('[data-i18n="arBeach3Body"]').is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0] and not errors,
+          "«Cosa fare in zona» sul telefono: i riquadri si aprono, niente scroll orizzontale")
+    context.close()
+
     # ogni lingua ha la sua mappa dei parcheggi
     maps = []
     for lang in LANGS:
