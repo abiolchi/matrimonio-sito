@@ -67,7 +67,7 @@
           { t: { it: "Doppia uso singola", fr: "Double à usage individuel", en: "Double for single use" }, p: 70, same: true }],
         minNights: { it: "2", fr: "2", en: "2" }, treatment: { it: "solo pernottamento", fr: "nuit seule", en: "room only" }, tax: { it: "2 € a notte", fr: "2 € par nuit", en: "€2 per night" }, cancel: null, parking: null,
         notes: [{ it: "Questo hotel non esiste: serve solo per la prova.", fr: "Cet hôtel n'existe pas : il sert seulement au test.", en: "This hotel doesn't exist: it's only for testing." }],
-        email: "info@example.com", link: "https://example.com/" },
+        email: "info@example.com", phone: "+39 0187 000000", link: "https://example.com/" },
       // info: true = a titolo informativo, senza tariffa per gli ospiti
       { id: "prova-3", name: "Hotel di prova Tre", area: "San Terenzo", info: true, stars: 4, lat: 44.0822, lng: 9.9025, car: 2, walk: 5,
         rooms: [], parking: null, notes: [], link: "https://example.com/" }

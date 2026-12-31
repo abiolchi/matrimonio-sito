@@ -130,12 +130,26 @@
       if (r.was) price.appendChild(el("small", "", t("insteadOf", { p: euro(r.was) })));
       li.appendChild(what); li.appendChild(price); rooms.appendChild(li);
     });
-    if (!h.info) body.appendChild(rooms);
+    if (!h.info) { // gli altri si prenotano dal loro sito
+      body.appendChild(rooms);
+      var book = el("div", "hotel-book");
+      book.appendChild(el("h4", "", t("book")));
+      book.appendChild(el("p", "", t("bookHow")));
+      [["mailto:", h.email], ["tel:", h.phone]].forEach(function (c) {
+        if (!c[1]) return;
+        var a = el("a", "", c[1]);
+        a.href = c[0] + (c[0] === "tel:" ? c[1].replace(/[^+\d]/g, "") : c[1]);
+        book.appendChild(a);
+      });
+      if (!h.email && !h.phone) book.appendChild(el("span", "tbd", t("tbd")));
+      body.appendChild(book);
+    }
 
     var dl = el("dl", "hotel-facts");
     var text = function (v) { return v && v[lang]; };
+    // le notti minime (h.minNights) per ora non si mostrano: decisione di Alice
     (h.info ? [["parking", text(h.parking) || t("askHotel")], ["car", t("minutes", { n: h.car })]]
-      : [["discount", discount(h)], ["minNights", text(h.minNights)], ["treatment", text(h.treatment)], ["tax", text(h.tax)],
+      : [["discount", discount(h)], ["treatment", text(h.treatment)], ["tax", text(h.tax)],
      ["cancel", text(h.cancel)], ["parking", text(h.parking)], ["car", t("minutes", { n: h.car })]])
       .concat(h.walk ? [["walk", t("minutes", { n: h.walk })]] : [])
       .forEach(function (f) {
@@ -144,10 +158,6 @@
         row.appendChild(el("dd", f[1] ? "" : "tbd", f[1] || t("tbd")));
         dl.appendChild(row);
       });
-    var row = el("div"), dd = el("dd", h.email ? "" : "tbd", h.email ? null : t("tbd"));
-    if (h.email) { var m = el("a", "", h.email); m.href = "mailto:" + h.email; dd.appendChild(m); }
-    row.appendChild(el("dt", "", t("book"))); row.appendChild(dd);
-    if (!h.info) dl.appendChild(row); // gli altri si prenotano dal loro sito
     body.appendChild(dl);
 
     if (h.notes.length) {
