@@ -28,6 +28,7 @@ PAGES = {
     "save the date": ("save-the-date.html", "STD_TRANSLATIONS"),
     "sito completo": ("sito-completo.html", "TRANSLATIONS"),
     "dove dormire": ("dove-dormire.html", "STAY_TRANSLATIONS"),
+    "foto": ("foto.html", "PHOTO_TRANSLATIONS"),
 }
 LANGS = ["it", "fr", "en"]
 PUBLIC_PAGE = "index.html"  # l'unica che i motori di ricerca possono mostrare: le altre hanno noindex
@@ -155,7 +156,7 @@ def translation_checks(browser):
     for name, (html, var, keys) in PAGES.items():
         script = {"TRANSLATIONS": "js/i18n.js", "STD_TRANSLATIONS": "js/save-the-date-i18n.js",
                   "WELCOME_TRANSLATIONS": "js/benvenuto-i18n.js", "WAIT_TRANSLATIONS": "js/attesa-i18n.js",
-                  "STAY_TRANSLATIONS": "js/dove-dormire-i18n.js"}[var]
+                  "STAY_TRANSLATIONS": "js/dove-dormire-i18n.js", "PHOTO_TRANSLATIONS": "js/foto-i18n.js"}[var]
         page.set_content("<!doctype html><title>t</title>")
         page.add_script_tag(content=(ROOT / script).read_text(encoding="utf-8"))
         data = page.evaluate(f"window.{var}")
@@ -237,7 +238,7 @@ OPEN_SITE_JS = """(() => { let cfg; Object.defineProperty(window, 'RSVP_CONFIG',
 
 def open_page(browser, html, lang, size=(1280, 900), query="", site_open=True, touch=False, **fake):
     # l'area personale (sito-completo.html) si apre solo con un codice: senza, torna al benvenuto (benvenuto.html)
-    if html in ("sito-completo.html", "dove-dormire.html") and "code=" not in query:
+    if html in ("sito-completo.html", "dove-dormire.html", "foto.html") and "code=" not in query:
         query += "&code=" + (fake.get("guest") or {}).get("code", "LIMONE-4K7")
         fake.setdefault("guest", invite("LIMONE-4K7", lang=lang))
     context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=touch)
@@ -438,6 +439,8 @@ def area_checks(browser):
         links = page.evaluate("() => [...document.querySelectorAll('.site-nav a')].map(a => a.getAttribute('href').slice(1))")
         check(found == AREA_SECTIONS and links == AREA_SECTIONS,
               f"[{size_name}] sezioni nell'ordine giusto, ognuna nel menu" + ("" if found == links == AREA_SECTIONS else f" ({found} / {links})"))
+        menu = page.evaluate("() => ['it', 'fr', 'en'].flatMap(l => [...document.querySelectorAll('.site-nav a')].map(a => TRANSLATIONS[l][a.dataset.i18n]))")
+        check(len(menu) == 3 * len(AREA_SECTIONS) and all(len(m.split()) <= 2 for m in menu), f"[{size_name}] voci del menu di una o due parole, nelle tre lingue")
         page.click('.site-nav a[href="#travel"]')
         page.wait_for_timeout(900)
         ok = page.evaluate("""() => {
@@ -450,6 +453,15 @@ def area_checks(browser):
               f"[{size_name}] la banda con lingue e menu resta in alto")
         check(not errors, f"[{size_name}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
         context.close()
+
+    # in cima, il grazie per i cuori con il totale vero (41 nella rete finta), che cambia lingua con il resto
+    context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"])
+    page.wait_for_function("document.getElementById('hearts-thanks').textContent.includes('41')")
+    first = page.inner_text("#hearts-thanks")
+    page.click('.langs button[data-lang="en"]')
+    check(first == "Grazie ai vostri 41 cuori di incoraggiamento siamo riusciti a completare il sito!" and "your 41 hearts" in page.inner_text("#hearts-thanks"),
+          "in cima: grazie per i cuori, con il numero, nella lingua scelta")
+    context.close()
 
     # «Come arrivare»: riquadri chiusi, si aprono con un clic (o da tastiera)
     context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"])
@@ -465,6 +477,76 @@ def area_checks(browser):
     check(page.locator(".airports").is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0],
           "si apre anche da tastiera; la tabella degli aeroporti sta nello schermo")
     context.close()
+
+    # «Cosa fare in zona»: cinque luoghi con foto; per quelle non nostre autore e licenza (obbligatori con Creative Commons)
+    context, page, errors = open_page(browser, "sito-completo.html", "fr", SIZES["telefono"])
+    page.wait_for_selector("#part1:not([hidden])")
+    photos = page.evaluate("""async () => Promise.all([...document.querySelectorAll('#around .places img')].map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth > 0 && !!i.alt; }))""")
+    credits = page.evaluate("() => ['commons.wikimedia.org/wiki/File:', 'creativecommons.org/licenses/'].map(u => document.querySelectorAll(`.photo-credits a[href*='${u}']`).length)")
+    page.click('#around summary:has([data-i18n="arBeachTitle"])')
+    others = page.locator("#around .places img[src*='/zona-']").count()
+    check(photos == [True] * 5 and credits == [others, others], "«Cosa fare in zona»: cinque foto; quelle non nostre con autore e licenza")
+    check(page.locator('[data-i18n="arBeach3Body"]').is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0] and not errors,
+          "«Cosa fare in zona» sul telefono: i riquadri si aprono, niente scroll orizzontale")
+    context.close()
+
+    # le nostre foto: tre in anteprima, che portano alla pagina con tutte le foto e le didascalie
+    context, page, errors = open_page(browser, "foto.html", "it")
+    page.goto((ROOT / "sito-completo.html").as_uri() + "?code=LIMONE-4K7&lang=it")
+    page.wait_for_selector("#part1:not([hidden])")
+    preview = page.evaluate("""async () => Promise.all([...document.querySelectorAll('.our-photo img')].map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth > 0 && !!i.alt; }))""")
+    links = page.evaluate("() => [...document.querySelectorAll('[data-photos]')].map(a => a.getAttribute('href'))")
+    check(preview == [True] * 3 and links == ["foto.html?code=LIMONE-4K7"] * 4, "le nostre foto: tre in anteprima, che aprono la pagina con tutte le foto")
+    page.click(".our-open")
+    page.wait_for_url(re.compile(r"foto\.html\?code=LIMONE-4K7"))
+    ours = page.evaluate("""async () => Promise.all([...document.querySelectorAll('.photo-grid figure')].map(async f => {
+      const i = f.querySelector('img'); i.loading = 'eager'; await i.decode();
+      return i.naturalWidth > 0 && !!i.alt && !!f.querySelector('figcaption').textContent.trim(); }))""")
+    groups = page.evaluate("() => [...document.querySelectorAll('.photos-page h2')].map(h => [h.textContent, h.nextElementSibling.querySelectorAll('figure').length])")
+    check(ours == [True] * 14 and groups == [["Lerici e dintorni", 5], ["Portovenere", 5], ["Le Cinque Terre", 4]],
+          "pagina delle foto: quattordici foto, divise per località, ognuna con la didascalia")
+    big = "performance.getEntriesByType('resource').filter(r => /nostra-.*\\.webp$/.test(r.name) && !r.name.includes('-anteprima')).length"
+    check(page.evaluate(big) == 0, "pagina delle foto: quelle grandi non si caricano finché non se ne apre una")
+    count = lambda: page.inner_text("#gallery-count")
+    page.click("#photo-corniglia-mare button")
+    check(count() == "12 / 14" and page.locator(".gallery-strip figure").nth(11).locator("figcaption").inner_text() == page.inner_text("#photo-corniglia-mare figcaption"),
+          "cliccando una foto si vede in grande proprio quella, con la sua didascalia")
+    page.click("#gallery-next")
+    page.wait_for_timeout(150)  # la foto sta ancora scorrendo: la freccia successiva deve contare lo stesso
+    page.keyboard.press("ArrowRight")
+    try:
+        page.wait_for_function("Math.abs(document.querySelector('.gallery-strip figure:last-child').getBoundingClientRect().left) < 2")
+    except Exception:
+        pass  # lo dice il controllo qui sotto
+    shift = page.evaluate("Math.abs(document.querySelector('.gallery-strip figure:last-child').getBoundingClientRect().left)")
+    check(count() == "14 / 14" and shift < 2 and page.is_disabled("#gallery-next"), "in grande: frecce sullo schermo e sulla tastiera, fino all'ultima foto")
+    page.wait_for_timeout(200)
+    page.hover(".gallery-strip")
+    page.mouse.wheel(-1280, 0)  # come con il dito: il numero segue la foto
+    try:
+        page.wait_for_function("document.getElementById('gallery-count').textContent === '13 / 14'")
+    except Exception:
+        pass
+    check(count() == "13 / 14", "in grande: scorrendo a mano il numero segue la foto")
+    page.keyboard.press("Escape")
+    check(not page.is_visible("#gallery"), "in grande: Esc chiude")
+    page.click("#photo-lerici-sera button")
+    check(count() == "1 / 14", "in grande: si riparte dalla foto cliccata")
+    page.click("#gallery-close")
+    page.wait_for_timeout(200)  # l'evento «close» arriva un attimo dopo
+    check(not page.is_visible("#gallery") and page.evaluate("getComputedStyle(document.documentElement).overflowY") != "hidden", "in grande: la X chiude e la pagina torna a scorrere")
+    page.click('.langs button[data-lang="fr"]')
+    page.click(".site-nav a")
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7&lang=fr#around"))
+    check(not errors, "«Torna al sito» riporta a «Cosa fare in zona», nella lingua scelta" + (f": {errors[0]}" if errors else ""))
+    context.close()
+    context, page, errors = open_page(browser, "benvenuto.html", "it")
+    page.goto((ROOT / "foto.html").as_uri())
+    page.wait_for_url(re.compile(r"benvenuto\.html$"))
+    check(True, "pagina delle foto: senza codice si torna al benvenuto")
+    context.close()
+    photo_files = [p.read_bytes() for p in ROOT.glob("assets/img/nostra-*")]
+    check(photo_files and not any(b"EXIF" in d or b"Exif" in d or b"XMP " in d for d in photo_files), "le nostre foto non contengono dati nascosti (posizione, data)")
 
     # ogni lingua ha la sua mappa dei parcheggi
     maps = []
@@ -729,7 +811,8 @@ def prova_checks(browser):
     stored = page.evaluate("[localStorage.getItem('guestCode'), localStorage.getItem('guestCodeProva')]")
     check(json.loads(stored[0]) == real and "LIMONE-4K7" in (stored[1] or ""),
           "il codice vero ricordato non cambia (la prova ne usa uno suo)")
-    check(not google and not sent, "in prova, con un codice finto, non parte nessuna richiesta verso Google" +
+    google[:] = [u for u in google if not u.endswith("?action=hearts")]  # solo il totale dei cuori, in lettura
+    check(not google and not sent, "in prova, con un codice finto, verso Google parte solo la lettura dei cuori" +
           (f" ({google[0][:80]})" if google else ""))
     page.click("#prova-exit")
     page.wait_for_url(re.compile(r"benvenuto\.html$"))
@@ -782,6 +865,7 @@ def closed_checks(browser):
         ("sito-completo.html", "", "area personale, con un codice già ricordato"),
         ("sito-completo.html", "?code=LIMONE-4K7&lang=fr#rsvp", "area personale con il codice"),
         ("dove-dormire.html", "?code=LIMONE-4K7", "dove dormire con il codice"),
+        ("foto.html", "?code=LIMONE-4K7", "pagina delle foto con il codice"),
     ]:
         try:
             page.goto(url(html, query))

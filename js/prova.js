@@ -5,7 +5,7 @@
        alicemaxlerici.it/?prova=basilico
    - resta attiva passando da una pagina all'altra, finché si chiude la scheda
      (sessionStorage) o si preme «Esci dalla prova»;
-   - con i codici finti qui sotto non parte nessuna richiesta verso Google;
+   - con i codici finti qui sotto si chiede a Google solo il totale dei cuori (si legge, non si scrive);
    - con un codice vero si LEGGE dal foglio (nomi e hotel veri), per controllare che sia
      tutto a posto; le risposte già date non si mostrano;
    - in ogni caso le risposte nuove restano solo in questo browser: non si scrive mai nel foglio;
