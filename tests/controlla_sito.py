@@ -473,6 +473,10 @@ def area_checks(browser):
     page.wait_for_selector("#part1:not([hidden])")
     photos = page.evaluate("""async () => Promise.all([...document.querySelectorAll('#around .places img')].map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth > 0 && !!i.alt; }))""")
     credits = page.evaluate("() => ['commons.wikimedia.org/wiki/File:', 'creativecommons.org/licenses/'].map(u => document.querySelectorAll(`.photo-credits a[href*='${u}']`).length)")
+    ours = page.evaluate("""async () => Promise.all([...document.querySelectorAll('.our-photos figure')].map(async f => {
+      const i = f.querySelector('img'); i.loading = 'eager'; await i.decode();
+      return i.naturalWidth > 0 && i.offsetHeight > 100 && !!i.alt && !!f.querySelector('figcaption').textContent.trim(); }))""")
+    check(ours == [True] * 5, "«Cosa fare in zona»: le nostre cinque foto, ognuna con la didascalia")
     page.click('#around summary:has([data-i18n="arBeachTitle"])')
     check(photos == [True] * 5 and credits == [5, 5], "«Cosa fare in zona»: cinque foto, ognuna con autore e licenza")
     check(page.locator('[data-i18n="arBeach3Body"]').is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0] and not errors,
