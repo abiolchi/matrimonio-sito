@@ -109,6 +109,8 @@ button.hotel-dot { cursor: pointer; }
 .hotel-book h4 { margin: 0; font-family: inherit; font-size: inherit; font-weight: 500; }
 .hotel-book p { margin: 2px 0 4px; }
 .hotel-book a { display: flex; width: fit-content; max-width: 100%; min-height: 44px; align-items: center; font-weight: 500; color: var(--navy); overflow-wrap: anywhere; }
+.hotel-book span { display: block; margin-top: 8px; }
+.hotel-book span + a { min-height: 32px; margin-bottom: 6px; }
 .hotel-book .tbd { font-style: italic; }
 .hotel-facts { margin: 16px 0 0; display: grid; gap: 8px; }
 .hotel-facts div { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); gap: 0 12px; line-height: 1.45; }

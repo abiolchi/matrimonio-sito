@@ -139,13 +139,16 @@
       var book = el("div", "hotel-book");
       book.appendChild(el("h4", "", t("book")));
       book.appendChild(el("p", "", t("bookHow")));
-      [["mailto:", h.email], ["tel:", h.phone]].forEach(function (c) {
-        if (!c[1]) return;
+      // email: un indirizzo, oppure una lista di indirizzi o { name, email }
+      var ways = [].concat(h.email || []).map(function (m) { return ["mailto:", m.email || m, m.name]; });
+      if (h.phone) ways.push(["tel:", h.phone]);
+      ways.forEach(function (c) {
+        if (c[2]) book.appendChild(el("span", "", c[2]));
         var a = el("a", "", c[1]);
         a.href = c[0] + (c[0] === "tel:" ? c[1].replace(/[^+\d]/g, "") : c[1]);
         book.appendChild(a);
       });
-      if (!h.email && !h.phone) book.appendChild(el("span", "tbd", t("tbd")));
+      if (!ways.length) book.appendChild(el("span", "tbd", t("tbd")));
       body.appendChild(book);
     }
 

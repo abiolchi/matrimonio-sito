@@ -72,7 +72,7 @@ var MAX_RSVP_MAILS_PER_INVITE = 5;
 var SHEET_HOTELS = 'Hotel sito';
 var HOTEL_HEADERS = ['Hotel', 'Sul sito (sì / no)', 'Dati (preparati da Claude, da incollare)'];
 // gli unici campi che possono uscire: tutto il resto (contatti, note nostre…) si ferma qui
-// (email e phone: solo quelli generali dell'hotel, mai di un referente)
+// (email e phone: quelli che gli ospiti usano per prenotare, decisi da Alice)
 // (info: true = hotel vicino a titolo informativo, senza tariffa per gli ospiti e senza camere)
 var HOTEL_FIELDS = ['id', 'name', 'area', 'info', 'stars', 'lat', 'lng', 'car', 'walk', 'until', 'rooms', 'minNights', 'treatment', 'tax', 'cancel', 'parking', 'notes', 'email', 'phone', 'link'];
 
