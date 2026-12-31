@@ -453,6 +453,15 @@ def area_checks(browser):
         check(not errors, f"[{size_name}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
         context.close()
 
+    # in cima, il grazie per i cuori con il totale vero (41 nella rete finta), che cambia lingua con il resto
+    context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"])
+    page.wait_for_function("document.getElementById('hearts-thanks').textContent.includes('41')")
+    first = page.inner_text("#hearts-thanks")
+    page.click('.langs button[data-lang="en"]')
+    check(first == "Grazie ai vostri 41 cuori di incoraggiamento siamo riusciti a completare il sito!" and "your 41 hearts" in page.inner_text("#hearts-thanks"),
+          "in cima: grazie per i cuori, con il numero, nella lingua scelta")
+    context.close()
+
     # «Come arrivare»: riquadri chiusi, si aprono con un clic (o da tastiera)
     context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"])
     page.wait_for_selector("#part1:not([hidden])")
@@ -768,7 +777,8 @@ def prova_checks(browser):
     stored = page.evaluate("[localStorage.getItem('guestCode'), localStorage.getItem('guestCodeProva')]")
     check(json.loads(stored[0]) == real and "LIMONE-4K7" in (stored[1] or ""),
           "il codice vero ricordato non cambia (la prova ne usa uno suo)")
-    check(not google and not sent, "in prova, con un codice finto, non parte nessuna richiesta verso Google" +
+    google[:] = [u for u in google if not u.endswith("?action=hearts")]  # solo il totale dei cuori, in lettura
+    check(not google and not sent, "in prova, con un codice finto, verso Google parte solo la lettura dei cuori" +
           (f" ({google[0][:80]})" if google else ""))
     page.click("#prova-exit")
     page.wait_for_url(re.compile(r"benvenuto\.html$"))

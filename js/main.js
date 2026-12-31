@@ -55,7 +55,25 @@
     });
     try { localStorage.setItem("lang", lang); } catch (e) {}
 
+    renderHearts();
     render();
+  }
+
+  // Grazie per i cuori ricevuti dalla pagina principale: il totale vero arriva dallo script (si legge soltanto,
+  // anche in prova); finché non arriva, o se non arriva, la frase resta senza numero.
+  var hearts = 0;
+
+  function renderHearts() {
+    if (hearts > 1) $("hearts-thanks").textContent = fill(t("heartsThanksCount"), { n: hearts.toLocaleString(current) });
+  }
+
+  if (CFG.endpoint) {
+    fetch(CFG.endpoint + "?action=hearts")
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && typeof res.hearts === "number") { hearts = res.hearts; renderHearts(); }
+      })
+      .catch(function () {});
   }
 
   // La scelta manuale vale solo per questa visita: alla visita successiva

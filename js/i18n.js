@@ -138,6 +138,8 @@ window.TRANSLATIONS = {
 
     /* Menu e apertura */
     navRsvp: "RSVP",
+    heartsThanks: "Grazie ai vostri cuori di incoraggiamento siamo riusciti a completare il sito!",
+    heartsThanksCount: "Grazie ai vostri {n} cuori di incoraggiamento siamo riusciti a completare il sito!",
     kicker: "Ci sposiamo",
     date: "Domenica 19 settembre 2027",
     place: "Lerici · Golfo dei Poeti",
@@ -393,6 +395,8 @@ window.TRANSLATIONS = {
     photoCredits: "Photos (redimensionnées) :",
 
     navRsvp: "RSVP",
+    heartsThanks: "Grâce à vos cœurs d'encouragement, nous avons réussi à terminer le site !",
+    heartsThanksCount: "Grâce à vos {n} cœurs d'encouragement, nous avons réussi à terminer le site !",
     kicker: "Nous nous marions",
     date: "Dimanche 19 septembre 2027",
     place: "Lerici · Golfe des Poètes",
@@ -631,6 +635,8 @@ window.TRANSLATIONS = {
     photoCredits: "Photos (resized):",
 
     navRsvp: "RSVP",
+    heartsThanks: "Thanks to your hearts of encouragement, we managed to finish the website!",
+    heartsThanksCount: "Thanks to your {n} hearts of encouragement, we managed to finish the website!",
     kicker: "We're getting married",
     date: "Sunday, 19 September 2027",
     place: "Lerici · Gulf of Poets",
