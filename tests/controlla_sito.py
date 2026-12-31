@@ -473,10 +473,32 @@ def area_checks(browser):
     page.wait_for_selector("#part1:not([hidden])")
     photos = page.evaluate("""async () => Promise.all([...document.querySelectorAll('#around .places img')].map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth > 0 && !!i.alt; }))""")
     credits = page.evaluate("() => ['commons.wikimedia.org/wiki/File:', 'creativecommons.org/licenses/'].map(u => document.querySelectorAll(`.photo-credits a[href*='${u}']`).length)")
-    ours = page.evaluate("""async () => Promise.all([...document.querySelectorAll('.our-photos figure')].map(async f => {
+    # le nostre foto: tre in anteprima, tutte (caricate solo all'apertura) nella galleria a schermo intero
+    preview = page.evaluate("""async () => Promise.all([...document.querySelectorAll('.our-photo img')].map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth > 0 && !!i.alt; }))""")
+    early = page.evaluate("performance.getEntriesByType('resource').filter(r => /nostra-.*\\.webp$/.test(r.name) && !r.name.includes('-anteprima')).length")
+    check(preview == [True] * 3 and early == 0, "le nostre foto: tre in anteprima, le altre non si caricano finché non si apre la galleria")
+    count = lambda: page.inner_text("#gallery-count")
+    page.click('.our-photo[data-photo="manarola-noi"]')
+    check(page.is_visible("#photo-manarola-noi img") and count() == "14 / 16", "galleria: toccando una foto si apre proprio quella")
+    page.click("#gallery-next")
+    page.wait_for_timeout(700)
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(700)
+    shift = page.evaluate("Math.abs(document.querySelector('#photo-villa-marigola-vista').getBoundingClientRect().left)")
+    check(count() == "16 / 16" and shift < 2 and page.is_disabled("#gallery-next"), "galleria: frecce sullo schermo e sulla tastiera, fino all'ultima foto")
+    ours = page.evaluate("""async () => Promise.all([...document.querySelectorAll('.gallery-strip figure')].map(async f => {
       const i = f.querySelector('img'); i.loading = 'eager'; await i.decode();
-      return i.naturalWidth > 0 && i.offsetHeight > 100 && !!i.alt && !!f.querySelector('figcaption').textContent.trim(); }))""")
-    check(ours == [True] * 5, "«Cosa fare in zona»: le nostre cinque foto, ognuna con la didascalia")
+      return i.naturalWidth > 0 && !!i.alt && !!f.querySelector('figcaption').textContent.trim(); }))""")
+    check(ours == [True] * 16, "galleria: sedici foto, ognuna con la didascalia")
+    page.keyboard.press("Escape")
+    check(not page.is_visible("#gallery"), "galleria: Esc chiude")
+    page.click(".our-open")
+    check(count() == "1 / 16", "galleria: «Vedi tutte le foto» parte dalla prima")
+    page.click("#gallery-close")
+    page.wait_for_timeout(200)  # l'evento «close» arriva un attimo dopo
+    check(not page.is_visible("#gallery") and page.evaluate("getComputedStyle(document.documentElement).overflowY") != "hidden", "galleria: la X chiude e la pagina torna a scorrere")
+    photo_files = [p.read_bytes() for p in ROOT.glob("assets/img/nostra-*")]
+    check(photo_files and not any(b"EXIF" in d or b"Exif" in d or b"XMP " in d for d in photo_files), "le nostre foto non contengono dati nascosti (posizione, data)")
     page.click('#around summary:has([data-i18n="arBeachTitle"])')
     check(photos == [True] * 5 and credits == [5, 5], "«Cosa fare in zona»: cinque foto, ognuna con autore e licenza")
     check(page.locator('[data-i18n="arBeach3Body"]').is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0] and not errors,
