@@ -476,6 +476,8 @@ def area_checks(browser):
     context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"], sent=sent, message=answer, guest=invite("SOLA-1", ("Claire",), needs_email=True))
     page.wait_for_selector("#part1:not([hidden])")
     page.click('#faq summary:has([data-i18n="faq1"])')
+    tell = page.evaluate("() => [...document.querySelectorAll('.tell-us')].map(a => [a.getAttribute('href'), getComputedStyle(a).fontStyle, getComputedStyle(a, '::before').content.includes('🏠'), a.offsetHeight >= 44])")
+    check(tell == [["#contact", "italic", True, True]] * 2, "«Diteci dove alloggiate»: in evidenza con la casetta, in «Dove dormire» e nelle FAQ" + ("" if len(tell) == 2 else f" ({tell})"))
     page.click('#faq [data-i18n="tellUs"]')
     check(page.locator("#faq details").count() == 7 and page.url.endswith("#contact"), "FAQ: sette domande; quella sulla navetta porta ai contatti")
     page.click("#message-send")
