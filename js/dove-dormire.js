@@ -53,11 +53,15 @@
     var d = doubles(h), p = cheapest(d.length ? d : h.rooms);
     return p <= 100 ? 1 : p <= 150 ? 2 : p <= 200 ? 3 : 4;
   }
+  // uno solo se è uguale per tutte le camere, altrimenti camera per camera (la media ingannerebbe chi viene in coppia)
   function discount(h) {
-    var d = h.rooms.filter(function (r) { return r.was; }).map(function (r) { return (1 - r.p / r.was) * 100; });
+    var d = h.rooms.filter(function (r) { return r.was; }).map(function (r) {
+      var x = (1 - r.p / r.was) * 100, n = Math.round(x) + "%";
+      return { x: x, n: Math.abs(x - Math.round(x)) < 0.05 ? n : t("about", { n: n }), room: r.t[lang] };
+    });
     if (!d.length) return null;
-    var avg = Math.round(d.reduce(function (a, b) { return a + b; }) / d.length) + "%";
-    return d.every(function (x) { return Math.abs(x - d[0]) < 0.5; }) ? avg : t("about", { n: avg });
+    if (d.every(function (o) { return Math.abs(o.x - d[0].x) < 0.5; })) return d[0].n;
+    return d.map(function (o) { return o.room + ": " + o.n; }).join("\n");
   }
 
   var hotels = [], status = "loading"; // "loading" | "ok" | "empty" | "error"

@@ -187,7 +187,7 @@ TEST_HOTELS = [
      "rooms": [{"t": _t("Matrimoniale"), "p": 160, "was": 200, "n": 3}, {"t": _t("Singola"), "p": 80, "was": 100, "n": 1}],
      "minNights": None, "treatment": _t("colazione"), "tax": None, "cancel": None, "parking": _t("gratuito"), "notes": [], "email": None, "link": None},
     {"id": "due", "name": "Hotel Due", "stars": 4, "area": "La Spezia", "lat": 44.108, "lng": 9.835, "car": 15, "walk": None, "until": _t("31/5"),
-     "rooms": [{"t": _t("Doppia"), "p": 99.5, "n": 5}, {"t": _t("Doppia uso singola"), "p": 70, "same": True}],
+     "rooms": [{"t": _t("Doppia"), "p": 99.5, "was": 140, "n": 5}, {"t": _t("Doppia uso singola"), "p": 70, "was": 100, "same": True}],
      "minNights": _t("2"), "treatment": None, "tax": None, "cancel": None, "parking": None, "notes": [_t("nota")],
      "email": "info@example.com", "phone": "+39 0187 000000", "link": "https://example.com/"},
     # a titolo informativo, a pochi metri dal primo: sulla mappa non si devono coprire
@@ -540,6 +540,7 @@ def stay_checks(browser):
               and "99,50" in text and "à définir" in text and "info@example.com" in text and "mariage d'Alice et Max" in text and "Nuits minimum" not in text
               and page.get_attribute('#hotel-due a[href^="tel:"]', "href") == "tel:+390187000000" and "chambres que la double" in text,
               f"[{size_name}] un clic sul punto apre l'hotel: prezzi, contatto e «da definire»")
+        check("environ 29%" in text and ": 30%" in text, f"[{size_name}] se lo sconto cambia da una camera all'altra, è scritto per ognuna")
         page.click("#hotel-uno summary")
         uno = page.locator("#hotel-uno").inner_text()
         check(page.locator(".hotel[open]").count() == 1 and "20%" in uno.replace("\u202f", "").replace("\xa0", ""), f"[{size_name}] uno alla volta, con lo sconto calcolato")
