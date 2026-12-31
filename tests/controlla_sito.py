@@ -477,7 +477,7 @@ def area_checks(browser):
     page.wait_for_selector("#part1:not([hidden])")
     page.click('#faq summary:has([data-i18n="faq1"])')
     page.click('#faq [data-i18n="tellUs"]')
-    check(page.locator("#faq details").count() == 6 and page.url.endswith("#contact"), "FAQ: sei domande; quella sulla navetta porta ai contatti")
+    check(page.locator("#faq details").count() == 7 and page.url.endswith("#contact"), "FAQ: sette domande; quella sulla navetta porta ai contatti")
     page.click("#message-send")
     check(page.is_visible("#message-error") and not sent, "contatti: un messaggio vuoto non parte")
     page.fill("#message-text", "Alloggiamo a <b>Lerici</b>")
