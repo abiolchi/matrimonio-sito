@@ -574,6 +574,22 @@ def stay_checks(browser):
           "se non si conosce il prezzo pieno, lo sconto è «già incluso nei prezzi indicati»")
     context.close()
 
+    # sul telefono, da vicino: le scritte stanno dentro la mappa e nessun hotel copre «Villa Marigola»
+    near = [dict(TEST_HOTELS[2], id=f"v{i}", name=f"Vicino {i}", lat=lat, lng=lng) for i, (lat, lng) in enumerate([(44.082, 9.9027), (44.0815, 9.9068), (44.081, 9.9076)])]
+    for lang in LANGS:
+        context, page, errors = open_page(browser, "dove-dormire.html", lang, SIZES["telefono"], hotels=near)
+        page.wait_for_selector(".hotel")
+        page.click("#view-lerici")
+        bad = page.evaluate("""() => {
+            const r = e => e.getBoundingClientRect(), m = r(document.querySelector('#map')), v = r(document.querySelector('#map .villa span'));
+            const labels = [...document.querySelectorAll('#map .sat-place span, #map .villa span, #map .town')].filter(e => { const b = r(e); return b.right > m.left && b.left < m.right && b.top < m.bottom && b.bottom > m.top; });
+            const out = labels.filter(e => r(e).left < m.left || r(e).right > m.right).map(e => e.textContent);
+            const over = [...document.querySelectorAll('#map .hotel-dot')].filter(d => { const b = r(d); return b.left < v.right && b.right > v.left && b.top < v.bottom && b.bottom > v.top; }).map(d => d.getAttribute('aria-label'));
+            return out.concat(over);
+        }""")
+        check(not bad and not errors, f"[{lang}] telefono, solo Lerici: scritte intere e «Villa Marigola» libera" + (f": {bad}" if bad else ""))
+        context.close()
+
     # la mappa: zoom, trascinamento, inquadrature
     context, page, errors = open_page(browser, "dove-dormire.html", "it")
     page.wait_for_selector(".hotel")

@@ -73,7 +73,7 @@ window.STAY_TRANSLATIONS = {
     intro: "We've picked a few hotels with special rates for you. Before you book, do compare prices on your favourite platforms: with Booking.com's Genius discount or other promotions, you may sometimes find an even better deal.",
     criteria: "The map doesn't show every hotel in the area: we chose the ones close to the wedding venues that we liked best, in different price ranges. Between San Terenzo and Lerici you'll be close to all the celebrations; from Sarzana and La Spezia you'll need a car.",
     legendSaturday: "Saturday, to be confirmed: Lerici town hall (civil wedding) and La Marinella (welcome apericena)",
-    townHall: "Town hall", placeNote: "Saturday, to be confirmed",
+    townHall: "Town hall", placeNote: "Saturday, TBC",
     bookEarly: "Don't wait too long to book: this is a very popular tourist area and the best-priced rooms go quickly.",
     flatsTitle: "Would you rather have an apartment?", flatsText: "You can look for houses and apartments in the area on these websites.",
     mapLabel: "Map of the Gulf of Poets with Villa Marigola and the hotels",

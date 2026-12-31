@@ -21,12 +21,12 @@
 .gulf-map.close .sat-place span { display: block; }
 .gulf-map .sat-place b { display: block; font-weight: 500; }
 .gulf-map .sat-place small { font-size: 12px; }
-.gulf-map .sat-place.below span { position: absolute; left: 9px; top: 13px; transform: translateX(-72%); text-align: center; text-shadow: none; }
+.gulf-map .sat-place.below span { position: absolute; left: 9px; top: 17px; transform: translateX(-72%); text-align: center; text-shadow: none; }
 /* la scritta sta sopra la stella: a destra ci sono gli hotel */
-.gulf-map .villa span { position: absolute; left: 13px; bottom: 11px; line-height: 1; transform: translateX(-50%); }
+.gulf-map .villa span { position: absolute; left: 13px; bottom: 21px; line-height: 1; transform: translateX(-50%); }
 .gulf-map .town.far { margin-left: 20px; }
 .gulf-map .town.far::before { display: none; }
-.gulf-map.close .villa span { position: static; transform: none; } /* da vicino c'è posto a destra */
+.gulf-map.close .villa span { position: static; transform: translateY(-17px); } /* da vicino c'è posto a destra, sopra gli hotel del lungomare */
 .gulf-map .villa svg { flex: none; width: 26px; height: 26px; }
 .gulf-map .villa path, .map-legend svg path { fill: var(--lemon); stroke: var(--navy); stroke-width: 1.2; }
 .hotel-dot { z-index: 3; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; }

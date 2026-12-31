@@ -57,6 +57,7 @@
       el.setAttribute("aria-hidden", "true");
       el.textContent = t.name;
       pin(t, el);
+      if (!t.left && !t.far) pins[pins.length - 1].town = true;
     });
     var villa = document.createElement("span");
     villa.className = "villa";
@@ -81,6 +82,7 @@
       places[p.id] = text;
       pin(p, el);
       pins[pins.length - 1].place = true;
+      if (p.below) pins[pins.length - 1].below = text;
     });
     function placeLabels(townHall, note) {
       places.townHall.firstChild.textContent = townHall;
@@ -150,6 +152,14 @@
       spread();
       box.classList.toggle("close", view.s > 0.8);
       pins.forEach(function (p) { p.el.style.left = p.sx + "px"; p.el.style.top = p.sy + "px"; });
+      // le scritte vicine al bordo non devono uscire dalla mappa
+      pins.forEach(function (p) {
+        if (p.town) p.el.classList.toggle("left", p.sx < w && p.sx + p.el.offsetWidth > w);
+        if (p.below) {
+          var out = 6 - (p.sx - p.below.offsetWidth * 0.72); // 72%: come nel CSS
+          p.below.style.marginLeft = (p.sx > 0 && out > 0 ? out : 0) + "px";
+        }
+      });
     }
     // da lontano gli hotel vicini si coprirebbero (e coprirebbero le stelle): si scostano quanto basta per cliccarli
     function spread() {
