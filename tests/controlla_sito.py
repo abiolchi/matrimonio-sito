@@ -503,13 +503,13 @@ def area_checks(browser):
       const i = f.querySelector('img'); i.loading = 'eager'; await i.decode();
       return i.naturalWidth > 0 && !!i.alt && !!f.querySelector('figcaption').textContent.trim(); }))""")
     groups = page.evaluate("() => [...document.querySelectorAll('.photos-page h2')].map(h => [h.textContent, h.nextElementSibling.querySelectorAll('figure').length])")
-    check(ours == [True] * 14 and groups == [["Lerici e dintorni", 5], ["Portovenere", 5], ["Le Cinque Terre", 4]],
+    check(ours == [True] * 14 and groups == [["Lerici e dintorni", 5], ["Portovenere", 6], ["Le Cinque Terre", 3]],
           "pagina delle foto: quattordici foto, divise per località, ognuna con la didascalia")
     big = "performance.getEntriesByType('resource').filter(r => /nostra-.*\\.webp$/.test(r.name) && !r.name.includes('-anteprima')).length"
     check(page.evaluate(big) == 0, "pagina delle foto: quelle grandi non si caricano finché non se ne apre una")
     count = lambda: page.inner_text("#gallery-count")
-    page.click("#photo-corniglia-mare button")
-    check(count() == "12 / 14" and page.locator(".gallery-strip figure").nth(11).locator("figcaption").inner_text() == page.inner_text("#photo-corniglia-mare figcaption"),
+    page.click("#photo-riomaggiore button")
+    check(count() == "12 / 14" and page.locator(".gallery-strip figure").nth(11).locator("figcaption").inner_text() == page.inner_text("#photo-riomaggiore figcaption"),
           "cliccando una foto si vede in grande proprio quella, con la sua didascalia")
     page.click("#gallery-next")
     page.wait_for_timeout(150)  # la foto sta ancora scorrendo: la freccia successiva deve contare lo stesso
