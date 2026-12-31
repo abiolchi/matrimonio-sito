@@ -74,7 +74,7 @@ var HOTEL_HEADERS = ['Hotel', 'Sul sito (sì / no)', 'Dati (preparati da Claude,
 // gli unici campi che possono uscire: tutto il resto (contatti, note nostre…) si ferma qui
 // (email e phone: quelli che gli ospiti usano per prenotare, decisi da Alice)
 // (info: true = hotel vicino a titolo informativo, senza tariffa per gli ospiti e senza camere)
-var HOTEL_FIELDS = ['id', 'name', 'area', 'info', 'stars', 'lat', 'lng', 'car', 'walk', 'until', 'rooms', 'minNights', 'treatment', 'tax', 'cancel', 'parking', 'notes', 'email', 'phone', 'link'];
+var HOTEL_FIELDS = ['id', 'name', 'area', 'info', 'stars', 'lat', 'lng', 'car', 'walk', 'until', 'rooms', 'minNights', 'treatment', 'tax', 'cancel', 'parking', 'spa', 'beach', 'tier', 'notes', 'email', 'phone', 'link'];
 
 var LOG_HEADERS = ['Data', 'Codice', 'Azione', 'Dettaglio (JSON)'];
 

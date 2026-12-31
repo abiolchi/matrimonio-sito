@@ -55,6 +55,7 @@
   }
   // Fascia dalla doppia meno cara: € ≤100, €€ ≤150, €€€ ≤200, €€€€ oltre
   function tier(h) {
+    if (h.info) return Math.min(4, Math.max(0, Math.round(h.tier) || 0)); // prezzi pubblici, scritta a mano nel foglio; 0 = non si mostra
     var d = doubles(h), p = cheapest(d.length ? d : h.rooms);
     return p <= 100 ? 1 : p <= 150 ? 2 : p <= 200 ? 3 : 4;
   }
@@ -120,14 +121,15 @@
     left.appendChild(el("span", "hotel-name", h.name));
     left.appendChild(place(h));
     if (!h.info) left.appendChild(el("span", "hotel-until", h.until ? t("until", { d: h.until[lang] }) : t("untilTbd")));
-    if (!h.info) {
-      var n = tier(h), range = el("span", "tier");
+    var n = tier(h);
+    if (n) {
+      var range = el("span", "tier");
       range.setAttribute("role", "img");
       range.setAttribute("aria-label", t("tier", { n: n }));
       range.appendChild(document.createTextNode("€".repeat(n)));
       range.appendChild(el("i", "", "€".repeat(4 - n)));
       right.appendChild(range);
-      if (price(h)) right.appendChild(el("span", "hotel-from", price(h)));
+      if (!h.info && price(h)) right.appendChild(el("span", "hotel-from", price(h)));
     }
     sum.appendChild(left); sum.appendChild(right);
     d.appendChild(sum);
@@ -164,6 +166,7 @@
       : [["discount", discount(h)], ["treatment", text(h.treatment)], ["tax", text(h.tax)],
      ["cancel", text(h.cancel)], ["parking", text(h.parking)], ["car", t("minutes", { n: h.car })]])
       .concat(h.walk ? [["walk", t("minutes", { n: h.walk })]] : [])
+      .concat(["spa", "beach"].filter(function (k) { return text(h[k]); }).map(function (k) { return [k, text(h[k])]; })) // solo chi li ha
       .forEach(function (f) {
         var row = el("div");
         row.appendChild(el("dt", "", t(f[0])));

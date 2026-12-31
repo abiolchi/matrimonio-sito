@@ -192,7 +192,7 @@ TEST_HOTELS = [
      "email": [{"name": "Nome <i>Finto</i>", "email": "nome@example.com"}, "info@example.com"], "phone": "+39 0187 000000", "link": "https://example.com/"},
     # a titolo informativo, a pochi metri dal primo: sulla mappa non si devono coprire
     {"id": "tre", "name": "Hotel Tre", "area": "Lerici", "info": True, "stars": 4, "lat": 44.0753, "lng": 9.9086, "car": 5, "walk": 15,
-     "rooms": [], "parking": None, "notes": [], "link": "https://example.com/"},
+     "rooms": [], "parking": None, "tier": 3, "spa": _t("sauna"), "beach": _t("bagni <b>Tre</b>"), "notes": [], "link": "https://example.com/"},
 ]
 
 
@@ -555,7 +555,10 @@ def stay_checks(browser):
         page.click('#map button[aria-label="Hotel Tre"]')  # Playwright si ferma se un altro punto lo copre
         tre = page.locator("#hotel-tre").inner_text()
         check(page.locator("#hotels h3").count() == 2 and page.locator("#hotel-tre .stars").inner_text() == "★★★★"
-              and "€" not in tre and "à demander à l'hôtel" in tre, f"[{size_name}] gli hotel informativi sono a parte, con le stelle e senza prezzi")
+              and not re.search(r"\d\s*€|/pers", tre) and "à demander à l'hôtel" in tre, f"[{size_name}] gli hotel informativi sono a parte, con le stelle e senza prezzi")
+        check(page.locator("#hotel-tre .tier").get_attribute("aria-label") == "Catégorie de prix 3 sur 4" and page.locator("#hotel-tre .tier i").inner_text() == "€",
+              f"[{size_name}] gli hotel informativi hanno la fascia di prezzo scritta nel foglio")
+        check("sauna" in tre and "bagni <b>Tre</b>" in tre and "Spa" not in text and "Plage" not in text, f"[{size_name}] spa e spiaggia, solo per chi le ha")
         check(page.evaluate("document.documentElement.scrollWidth") <= size[0], f"[{size_name}] niente scroll orizzontale")
         small = page.evaluate("""() => [...document.querySelectorAll('main button:not(.hotel-dot), main summary, main .go-btn, .site-nav a')]
             .filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).length""")
@@ -621,6 +624,7 @@ def stay_checks(browser):
     }""", TEST_HOTELS[0])
     check([h["id"] for h in r["good"]["hotels"]] == ["a", "e", "f"] and r["good"]["hotels"][2]["rooms"] == [], "script: escono solo gli hotel con «sì»; una riga scritta male si salta")
     check("Segreto" not in json.dumps(r["good"]) and "booked" not in r["good"]["hotels"][0], "script: contatti e prenotazioni non escono, nemmeno se incollati per sbaglio")
+    check(all(k in r["good"]["hotels"][2] for k in ("tier", "spa", "beach")), "script: escono anche fascia di prezzo, spa e spiaggia")
     check("hotels" not in r["wrong"] and "hotels" not in r["plain"], "script: senza un codice giusto non esce nessun hotel")
     check(r["none"] == [], "script: senza la scheda il sito funziona lo stesso")
     page.close()

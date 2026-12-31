@@ -70,7 +70,8 @@
         email: "info@example.com", phone: "+39 0187 000000", link: "https://example.com/" },
       // info: true = a titolo informativo, senza tariffa per gli ospiti
       { id: "prova-3", name: "Hotel di prova Tre", area: "San Terenzo", info: true, stars: 4, lat: 44.0822, lng: 9.9025, car: 2, walk: 5,
-        rooms: [], parking: null, notes: [], link: "https://example.com/" }
+        rooms: [], tier: 3, parking: null, notes: [], link: "https://example.com/",
+        spa: { it: "sauna (di prova)", fr: "sauna (test)", en: "sauna (test)" }, beach: { it: "convenzionata (di prova)", fr: "conventionnée (test)", en: "partner beach (test)" } }
     ],
     exit: function () {
       try { sessionStorage.removeItem(KEY); } catch (e) {}
