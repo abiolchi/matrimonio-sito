@@ -42,7 +42,7 @@
     // Gli stessi invitati di prova creati nel Google Sheet da "Prepara il foglio" (TEST_GUESTS in Code.gs)
     guests: [
       { code: "LIMONE-4K7", names: ["Giulia", "Marco"], children: [], plusOne: false, needsEmail: false, lang: "it" },
-      { code: "ONDA-9RT", names: ["Claire"], children: [], plusOne: true, needsEmail: true, lang: "fr" },   // +1, senza email
+      { code: "ONDA-9RT", names: ["Claire"], children: [], plusOne: true, needsEmail: true, needsContact: true, lang: "fr" },   // +1, senza email né cellulare
       { code: "VILLA-2G3", names: ["Alice"], children: [], plusOne: false, needsEmail: false, lang: "en" }, // da sola, senza +1
       { code: "VELA-3MX", names: ["Luca", "Sara", "Tommaso"], children: [], plusOne: false, needsEmail: false, lang: "it" },
       { code: "SOLE-8PW", names: ["Emma", "James"], children: ["Leo", "Mia"], plusOne: false, needsEmail: false, lang: "en" }, // con bambini

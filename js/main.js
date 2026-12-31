@@ -30,8 +30,10 @@
      Lingua
      ========================================================= */
 
-  // t("q1", 1) usa "q1_one" se esiste (versione per una sola persona)
+  // t("q1", 1) usa "q1_one" se esiste (versione per una sola persona).
+  // Senza numero contano le persone dell'invito: «voi» per due o più, «tu» per una sola.
   function t(key, count) {
+    if (count === undefined) count = state.guest ? state.people.length : savedNames().length;
     var dict = T[current] || {};
     var base = T[DEFAULT_LANG];
     if (count === 1 && (dict[key + "_one"] || (!dict[key] && base[key + "_one"]))) key = key + "_one";
@@ -47,7 +49,16 @@
     current = lang;
     document.documentElement.lang = lang;
 
-    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      // le parti fra **asterischi** in grassetto; sempre come testo, mai HTML
+      el.textContent = "";
+      t(el.dataset.i18n).split("**").forEach(function (part, i) {
+        if (!part) return;
+        var node = document.createTextNode(part);
+        if (i % 2) { var strong = document.createElement("strong"); strong.appendChild(node); node = strong; }
+        el.appendChild(node);
+      });
+    });
     document.querySelectorAll("[data-i18n-alt]").forEach(function (el) { el.alt = t(el.dataset.i18nAlt); });
     document.querySelectorAll("[data-i18n-href]").forEach(function (el) { el.href = t(el.dataset.i18nHref); });
     document.querySelectorAll(".langs button").forEach(function (b) {
@@ -129,7 +140,8 @@
         // niente header Content-Type: così il browser non fa la richiesta "preflight",
         // che Google Apps Script non supporta
         return fetch(url, { method: "POST", body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
-      }
+      },
+      message: function (payload) { return this.save(payload); }
     };
   }
 
@@ -162,7 +174,8 @@
         all[g.code] = { updatedAt: now, people: payload.people };
         store(all);
         return later({ ok: true, updatedAt: now, mail: g.needsEmail && !payload.email ? "none" : "sent" });
-      }
+      },
+      message: function () { return later({ ok: true }); } // in prova non parte niente
     };
   }
 
@@ -172,11 +185,15 @@
   function savedCode() {
     try { var s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); return (s && s.code) || ""; } catch (e) { return ""; }
   }
+  // i nomi ricordati, per dare subito del tu o del voi mentre arriva l'invito
+  function savedNames() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null").names || []; } catch (e) { return []; }
+  }
   var api = isDemo ? demoApi() : remoteApi(CFG.endpoint);
   if (api.warm) {
     api.warm();
     // mentre l'invitato compila (anche a lungo), lo script resta sveglio
-    ["code-form", "rsvp-form"].forEach(function (id) {
+    ["code-form", "rsvp-form", "message-form"].forEach(function (id) {
       ["focusin", "click"].forEach(function (ev) { $(id).addEventListener(ev, api.warm); });
     });
   }
@@ -192,6 +209,8 @@
     { id: "ape", field: "aperitif", step: 2, question: "q3", recap: "recapApe" },
     { id: "boat", field: "boat", step: 3, question: "q4", recap: "recapBoat", yes: "boatYes", no: "boatNo" }
   ];
+  var CHECK = window.contactCheck; // js/contatti.js: gli stessi controlli della save the date
+  var EMAIL = CHECK.EMAIL;
   var DIETS = [["none", "dietNone"], ["vegetarian", "dietVegetarian"], ["vegan", "dietVegan"]];
 
   var state = {
@@ -331,8 +350,8 @@
     buildForm();
     hideErrors();
 
-    // Lingua dell'invito, se l'ospite non ne ha scelta una
-    if (!langChosenByUser() && guest.lang && guest.lang !== current) setLang(guest.lang);
+    // Lingua dell'invito, se l'ospite non ne ha scelta una; in ogni caso si riscrivono i testi, con il tu o il voi giusto
+    setLang(!langChosenByUser() && guest.lang ? guest.lang : current);
 
     // il dispositivo si ricorda il codice (come il benvenuto)
     try { localStorage.setItem(STORE_KEY, JSON.stringify({ code: guest.code, names: allNames() })); } catch (e) {}
@@ -647,7 +666,7 @@
     if (!stepOk(3)) return;
 
     var email = !$("email-box").hidden && anyoneComes() ? $("email").value.trim() : "";
-    if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(email)) {
+    if (email && !EMAIL.test(email)) {
       $("err-email").hidden = false;
       $("email").focus();
       return;
@@ -665,7 +684,7 @@
           state.fresh = true;
           state.answered = true;
           state.mail = res.mail || "";
-          if (email) state.guest.needsEmail = false;
+          if (email) state.guest.needsEmail = state.guest.needsContact = false;
           go("thanks", $("thanks-title"));
           return;
         }
@@ -720,7 +739,7 @@
     $("next-2").hidden = !somebody;
     $("send-2").hidden = somebody;
     $("email-box").hidden = !state.guest.needsEmail;
-    $("email-box").querySelector("label").textContent = t("emailLabel", n);
+    messageBoxes();
 
     renderThanks(n);
   }
@@ -766,6 +785,125 @@
       recap.appendChild(card);
     });
   }
+
+  /* =========================================================
+     Contatti: un messaggio che arriva per mail ad Alice e Max
+     ========================================================= */
+
+  // Si chiede solo quello che manca: niente email né cellulare → avviso, e ne serve almeno uno;
+  // manca solo l'email → casella facoltativa.
+  function messageBoxes() {
+    var none = !!state.guest.needsContact;
+    $("message-missing").hidden = !none;
+    $("message-phone-box").hidden = !none;
+    $("message-email-box").hidden = !state.guest.needsEmail;
+    $("message-email-box").querySelector("label").textContent = t(none ? "messageMailLabel" : "messageEmailLabel");
+    // il prefisso segue la lingua, finché l'ospite non lo sceglie o non scrive il numero
+    if (!ccTouched && !$("message-phone").value.trim()) $("message-cc").value = CHECK.startCountry(current);
+  }
+
+  var ccTouched = false;
+  CHECK.fillPrefixes($("message-cc"));
+
+  function fieldError(id, key) {
+    if (key) { showError($(id + "-error"), key); $(id).setAttribute("aria-invalid", "true"); }
+    else { $(id + "-error").hidden = true; $(id).removeAttribute("aria-invalid"); }
+    return !key;
+  }
+
+  // vuoto va bene: se serve almeno un contatto lo si dice all'invio
+  function checkMessageEmail() {
+    var v = $("message-email").value.trim();
+    return fieldError("message-email", !v || EMAIL.test(v) ? null : "errEmail");
+  }
+  // restituisce il numero "+39333…", "" se è vuoto, null se è sbagliato
+  function checkMessagePhone() {
+    var r = CHECK.parsePhone($("message-phone").value, $("message-cc").value);
+    if (r.country) { $("message-cc").value = r.country; ccTouched = true; }
+    fieldError("message-phone", r.error || null);
+    return r.error ? null : r.value || "";
+  }
+  $("message-email").addEventListener("blur", checkMessageEmail);
+  $("message-phone").addEventListener("blur", checkMessagePhone);
+  $("message-cc").addEventListener("change", function () { ccTouched = true; checkMessagePhone(); });
+
+  $("message-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = $("message-text").value.trim();
+    var email = state.guest && state.guest.needsEmail ? $("message-email").value.trim() : "";
+    var none = !!(state.guest && state.guest.needsContact);
+    if (!state.guest || $("message-send").disabled) return;
+    var emailOk = !email || checkMessageEmail();
+    var phone = none ? checkMessagePhone() : "";
+    $("message-error").hidden = true;
+    $("message-done").hidden = true;
+    if (!text) { showError($("message-error"), "errMessage"); $("message-text").focus(); return; }
+    if (!emailOk) { $("message-email").focus(); return; }
+    if (phone === null) { $("message-phone").focus(); return; }
+    if (none && !email && !phone) { showError($("message-error"), "errContact"); $("message-email").focus(); return; }
+
+    setBusy($("message-send"), true, "sending");
+    var hideWait = slowNote($("message-wait"));
+    api.message({ action: "message", code: state.guest.code, lang: current, website: $("message-website").value, email: email, phone: phone, message: text })
+      .then(function (res) {
+        if (res && res.ok) {
+          $("message-text").value = "";
+          // il contatto ora è nel foglio: non si chiede più
+          if (email || phone) state.guest.needsContact = false;
+          if (email) state.guest.needsEmail = false;
+          render();
+          showError($("message-done"), isDemo ? "messageProva" : "messageSent");
+          return;
+        }
+        // il testo resta nella casella, così non va perso
+        showError($("message-error"), res && res.error === "limit" ? "errMessageLimit" : "errMessageSend");
+      })
+      .catch(function () { showError($("message-error"), "errNetwork"); })
+      .then(function () { hideWait(); setBusy($("message-send"), false, "messageSend"); });
+  });
+  ["message-text", "message-email", "message-phone"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      $("message-error").hidden = true;
+      $("message-done").hidden = true;
+      if (id !== "message-text") fieldError(id, null);
+    });
+  });
+
+  /* =========================================================
+     Menu: la voce della sezione che si sta guardando
+     ========================================================= */
+
+  var menu = document.querySelector(".site-nav");
+  var bar = document.querySelector(".site-bar");
+  var menuLinks = [].slice.call(menu.querySelectorAll("a"));
+  var menuWaiting = false;
+
+  function markMenu() {
+    menuWaiting = false;
+    // la sezione che passa a un terzo dello schermo; in fondo alla pagina, sempre l'ultima
+    var line = bar.offsetHeight + (window.innerHeight - bar.offsetHeight) / 3;
+    var end = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    var now = null;
+    menuLinks.forEach(function (a) {
+      var top = document.querySelector(a.getAttribute("href")).getBoundingClientRect().top;
+      if (top <= line || end) now = a; // «Programma» vale anche per il giorno prima, che sta fra #day e #rsvp
+    });
+    menuLinks.forEach(function (a) {
+      if (a !== now) a.removeAttribute("aria-current");
+      else if (!a.hasAttribute("aria-current")) {
+        a.setAttribute("aria-current", "true");
+        // sugli schermi stretti il menu scorre di lato: la voce attiva resta in vista
+        menu.scrollLeft = a.offsetLeft - menu.offsetLeft - (menu.clientWidth - a.offsetWidth) / 2;
+      }
+    });
+  }
+  function menuSoon() {
+    if (menuWaiting) return;
+    menuWaiting = true;
+    requestAnimationFrame(markMenu);
+  }
+  window.addEventListener("scroll", menuSoon, { passive: true });
+  window.addEventListener("resize", menuSoon);
 
   /* =========================================================
      Avvio

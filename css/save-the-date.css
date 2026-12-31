@@ -83,16 +83,6 @@ html { scroll-padding-top: 88px; }
 .field .help { font-style: italic; margin: -2px 0 2px; }
 .privacy { font-style: italic; }
 
-/* prefisso + numero sulla stessa riga */
-.phone { display: flex; gap: 8px; }
-.phone input { flex: 1 1 auto; min-width: 0; }
-.cc {
-  flex: 0 0 auto; min-height: 48px; padding: 0 10px;
-  border: 1px solid var(--field); border-radius: 4px;
-  background: #fff; color: var(--navy); font: inherit; font-size: 16px; cursor: pointer;
-}
-.cc:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
-
 /* campi facoltativi raggruppati, separati da una linea */
 .optional { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
 .optional legend {
@@ -100,7 +90,6 @@ html { scroll-padding-top: 88px; }
   font-family: var(--sans); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500;
   color: var(--navy-soft);
 }
-.field input[aria-invalid="true"] { border-color: var(--error); }
 
 /* indirizzo: CAP stretto e città sulla stessa riga; il paese come gli altri menu */
 .addr-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }

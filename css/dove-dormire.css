@@ -62,6 +62,8 @@ button.hotel-dot { cursor: pointer; }
 .stay-page h1 { font-size: 52px; line-height: 1.1; }
 .stay-intro { max-width: 760px; margin: 12px 0 0; }
 .stay-early { margin-top: 20px; padding: 12px 18px; border-left: 3px solid var(--lemon); background: var(--lemon-soft); border-radius: 0 4px 4px 0; font-weight: 500; }
+.stay-early p { margin: 0; }
+.stay-early p + p { margin-top: 8px; }
 .stay-page h2 { font-size: 36px; }
 .stay-flats { margin: 24px 0 40px; padding-bottom: 40px; border-bottom: 1px solid var(--line); }
 .stay-flats p { margin: 8px 0 0; }

@@ -15,10 +15,11 @@
   var params = new URLSearchParams(location.search);
   var $ = function (id) { return document.getElementById(id); };
 
-  var saved = "";
+  var saved = "", alone = false; // alone = invito per una persona sola: in italiano si dà del tu (chiavi _one)
   try {
     var s = JSON.parse(localStorage.getItem(window.PROVA.active ? "guestCodeProva" : "guestCode") || "null");
     saved = (s && s.code) || "";
+    alone = !!(s && s.names && s.names.length === 1);
   } catch (e) {}
   var code = params.get("code") || saved;
   if (!code) { location.replace("benvenuto.html"); return; }
@@ -31,7 +32,7 @@
   if (LANGS.indexOf(lang) === -1) lang = "it";
 
   function t(key, vars) {
-    return T[lang][key].replace(/\{(\w+)\}/g, function (m, k) { return vars && k in vars ? vars[k] : m; });
+    return ((alone && vars === undefined && T[lang][key + "_one"]) || T[lang][key]).replace(/\{(\w+)\}/g, function (m, k) { return vars && k in vars ? vars[k] : m; });
   }
   function el(tag, cls, text) {
     var e = document.createElement(tag);

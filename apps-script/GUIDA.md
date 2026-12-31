@@ -89,7 +89,7 @@ Nella scheda **Invitati**, una riga per invito:
 ## Cosa chiede l'RSVP
 
 1. **Domenica, Villa Marigola:** sì/no per persona; per chi viene, esigenze alimentari (nessuna, vegetariano, vegano) e allergie.
-2. **Sabato:** matrimonio civile e apericena di benvenuto. Il cibo si chiede qui solo a chi non viene domenica.
+2. **Sabato:** cerimonia civile e apericena. Il cibo si chiede qui solo a chi non viene domenica.
 3. **Altro:** interesse per il giro in barca e, se nei Contatti non c'è un'email per quell'invito, la possibilità di lasciarla. Se non viene nessuno, questa parte non compare.
 
 - **+1:** l'invitato lo aggiunge, con il nome, nel primo evento a cui viene. Negli eventi successivi il +1 ha la sua riga sì/no, come tutti.
@@ -185,3 +185,11 @@ I nomi e i prezzi degli hotel non sono nei file del sito, che sono pubblici: sta
 2. Apri `hotel-ospiti.tsv` (nell'archivio privato, cartella `mappa-hotel/dati`), copia tutto e incolla nella cella **A2**.
 3. Colonna B: **sì** = l'hotel si vede sul sito, **no** = nascosto. La modifica vale subito, senza ripubblicare lo script.
 4. La colonna C è il testo che legge il sito: per cambiare un prezzo o una condizione è più sicuro farlo preparare di nuovo a Claude. Se è scritta male, quell'hotel non compare.
+
+## Messaggi dalla sezione «Domande»
+
+- Chi entra con il codice può scrivervi dal fondo del sito: il messaggio arriva per mail a chi ha pubblicato lo script (Alice) e a Max.
+- **Rispondi** scrive direttamente all'ospite, se nella scheda **Contatti** c'è la sua email o se l'ha lasciata nel modulo.
+- Se in **Contatti** non c'è né l'email né il cellulare di quell'invito, il sito lo dice e ne chiede almeno uno prima di inviare. Lo script lo scrive in **Contatti**; i contatti che ci sono già non si cambiano da qui.
+- Ogni messaggio resta anche nello **Storico** ("Messaggio"). Se Gmail ha finito le mail del giorno, il sito avvisa l'ospite e nello Storico si legge "Messaggio: mail non partita".
+- Al massimo 10 messaggi per invito ogni 6 ore (`MAX_MESSAGES_PER_INVITE`).

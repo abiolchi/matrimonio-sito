@@ -71,45 +71,10 @@
      Prefissi e controllo dei numeri
      ========================================================= */
 
-  // trunk = cifra nazionale da togliere davanti al numero (0 in Belgio, Francia…; 1 negli USA).
-  // re = come deve essere il numero nazionale, senza prefisso internazionale.
-  var COUNTRIES = [
-    { id: "IT", flag: "🇮🇹", dial: "39", trunk: "",  re: /^(3\d{8,9}|0\d{5,10})$/ }, // in Italia lo 0 resta
-    { id: "BE", flag: "🇧🇪", dial: "32", trunk: "0", re: /^(4\d{8}|[1-9]\d{7})$/ },
-    { id: "FR", flag: "🇫🇷", dial: "33", trunk: "0", re: /^[1-9]\d{8}$/ },
-    { id: "UK", flag: "🇬🇧", dial: "44", trunk: "0", re: /^[1-9]\d{8,9}$/ },
-    { id: "US", flag: "🇺🇸", dial: "1",  trunk: "1", re: /^[2-9]\d{2}[2-9]\d{6}$/ },
-    { id: "PL", flag: "🇵🇱", dial: "48", trunk: "",  re: /^[1-9]\d{8}$/ },
-    { id: "NL", flag: "🇳🇱", dial: "31", trunk: "0", re: /^[1-9]\d{8}$/ },
-    { id: "CH", flag: "🇨🇭", dial: "41", trunk: "0", re: /^[1-9]\d{8}$/ }
-  ];
-  var BY_ID = {};
-  COUNTRIES.forEach(function (c) { BY_ID[c.id] = c; });
-
-  // Prefisso iniziale secondo la lingua della pagina
-  var LANG_COUNTRY = { it: "IT", fr: "BE", en: "UK" };
-  function startCountry() { return LANG_COUNTRY[current] || "IT"; }
-
-  // Restituisce { empty } | { error, country } | { value: "+32470123456", country }.
-  // country è il paese letto da un numero che inizia con + o 00 (per aggiornare il menu).
-  function parsePhone(raw, countryId) {
-    var s = String(raw || "").replace(/[\s\-.()\/]/g, "");
-    if (!s) return { empty: true };
-    var c = BY_ID[countryId] || BY_ID.IT;
-    var fromNumber = null;
-    if (/^(\+|00)/.test(s)) {
-      s = s.replace(/^(\+|00)/, "");
-      if (!/^\d+$/.test(s)) return { error: "errPhone" };
-      c = COUNTRIES.filter(function (x) { return s.indexOf(x.dial) === 0; })[0];
-      if (!c) return { error: "errPhoneCountry" };
-      s = s.slice(c.dial.length);
-      fromNumber = c.id;
-    }
-    if (!/^\d+$/.test(s)) return { error: "errPhone", country: fromNumber };
-    if (c.trunk && s.charAt(0) === c.trunk) s = s.slice(1);
-    if (!c.re.test(s)) return { error: "errPhone", country: fromNumber };
-    return { value: "+" + c.dial + s, country: fromNumber };
-  }
+  // prefissi, numeri ed email si controllano con js/contatti.js (lo stesso del sito completo)
+  var CHECK = window.contactCheck;
+  var COUNTRIES = CHECK.COUNTRIES, parsePhone = CHECK.parsePhone;
+  function startCountry() { return CHECK.startCountry(current); }
 
   /* ---------- Menu dei prefissi ---------- */
 
@@ -119,15 +84,7 @@
   var touched = { "1": false, "2": false };
 
   function fillSelects() {
-    PHONES.forEach(function (n) {
-      var sel = $("cc" + n);
-      COUNTRIES.forEach(function (c) {
-        var opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = c.flag + " +" + c.dial;
-        sel.appendChild(opt);
-      });
-    });
+    PHONES.forEach(function (n) { CHECK.fillPrefixes($("cc" + n)); });
   }
 
   function resetSelects() {
@@ -219,7 +176,7 @@
      Controllo dei campi
      ========================================================= */
 
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var EMAIL_RE = CHECK.EMAIL;
   var FIELDS = ["name", "email", "phone1", "email2", "phone2", "street", "zip", "city"];
 
   function setError(id, key) {
@@ -366,7 +323,7 @@
     saved.phones.forEach(function (p, i) {
       var n = PHONES[i];
       if (!n) return;
-      if (BY_ID[p.cc]) setCountry(n, p.cc);
+      if (COUNTRIES.some(function (c) { return c.id === p.cc; })) setCountry(n, p.cc);
       $("phone" + n).value = p.number;
     });
     var a = saved.address;

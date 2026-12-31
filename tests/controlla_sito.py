@@ -161,6 +161,12 @@ def translation_checks(browser):
         page.add_script_tag(content=(ROOT / script).read_text(encoding="utf-8"))
         data = page.evaluate(f"window.{var}")
         check(sorted(data) == sorted(LANGS), f"{script}: ci sono le tre lingue")
+        # una chiave scritta due volte nella stessa lingua: vince l'ultima, e il primo testo sparisce senza errori
+        twice = set()
+        for block in re.split(r"\n  (?:it|fr|en): \{", (ROOT / script).read_text(encoding="utf-8"))[1:]:
+            names = re.findall(r"(?m)(?:^    |\", )(\w+): (?=[\"'\[{])", block)
+            twice |= {n for n in names if names.count(n) > 1}
+        check(not twice, f"{script}: nessun testo scritto due volte" + (f" ({', '.join(sorted(twice))})" if twice else ""))
         base = set(data["it"])
         for lang in ["fr", "en"]:
             other = set(data[lang])
@@ -197,7 +203,7 @@ TEST_HOTELS = [
 ]
 
 
-def fake_google(context, guest=None, sent=None, previous=None, closed=False, mail="sent", hotels=None):
+def fake_google(context, guest=None, sent=None, previous=None, closed=False, mail="sent", hotels=None, message=None):
     """La rete esterna è finta: Google Fonts vuoto, script Google che risponde sempre ok."""
 
     def handle(route):
@@ -211,6 +217,8 @@ def fake_google(context, guest=None, sent=None, previous=None, closed=False, mai
                 if sent is not None:
                     sent.append(data)
                 body = {"ok": True, "updatedAt": "2027-01-01T10:00:00.000Z", "mail": mail}
+                if data.get("action") == "message" and message:
+                    body = message
                 if data.get("action") == "heart":
                     body = {"ok": True, "hearts": 41 + int(data.get("count") or 0)}
             elif "action=hearts" in url:
@@ -226,9 +234,9 @@ def fake_google(context, guest=None, sent=None, previous=None, closed=False, mai
     context.route(re.compile(r"^https?://"), handle)
 
 
-def invite(code="PROVA-1", names=("Giulia", "Marco"), children=(), plus=False, needs_email=False, lang="it"):
+def invite(code="PROVA-1", names=("Giulia", "Marco"), children=(), plus=False, needs_email=False, lang="it", needs_contact=False):
     """Un invito come lo restituisce lookup_ in Code.gs."""
-    return {"code": code, "names": list(names), "children": list(children), "plusOne": plus, "needsEmail": needs_email, "lang": lang}
+    return {"code": code, "names": list(names), "children": list(children), "plusOne": plus, "needsEmail": needs_email or needs_contact, "needsContact": needs_contact, "lang": lang}
 
 
 # apre il sito nelle prove, qualunque sia siteOpen in js/config.js: così si controlla tutto anche mentre è chiuso
@@ -421,7 +429,8 @@ def welcome_checks(browser):
 # 2b-bis. Area personale (sito-completo.html): solo con il codice
 # =========================================================
 
-AREA_SECTIONS = ["day", "saturday", "rsvp", "travel", "stay", "around"]
+AREA_SECTIONS = ["day", "saturday", "rsvp", "travel", "stay", "around", "faq"]
+AREA_MENU = [s for s in AREA_SECTIONS if s != "saturday"]  # «Programma» porta alla domenica, il giorno prima sta subito sotto
 
 
 def area_checks(browser):
@@ -437,10 +446,23 @@ def area_checks(browser):
         page.wait_for_selector("#part1:not([hidden])")
         found = page.evaluate("ids => ids.filter(id => document.getElementById(id))", AREA_SECTIONS)
         links = page.evaluate("() => [...document.querySelectorAll('.site-nav a')].map(a => a.getAttribute('href').slice(1))")
-        check(found == AREA_SECTIONS and links == AREA_SECTIONS,
-              f"[{size_name}] sezioni nell'ordine giusto, ognuna nel menu" + ("" if found == links == AREA_SECTIONS else f" ({found} / {links})"))
+        check(found == AREA_SECTIONS and links == AREA_MENU,
+              f"[{size_name}] sezioni nell'ordine giusto, sei voci nel menu" + ("" if found == AREA_SECTIONS and links == AREA_MENU else f" ({found} / {links})"))
         menu = page.evaluate("() => ['it', 'fr', 'en'].flatMap(l => [...document.querySelectorAll('.site-nav a')].map(a => TRANSLATIONS[l][a.dataset.i18n]))")
-        check(len(menu) == 3 * len(AREA_SECTIONS) and all(len(m.split()) <= 2 for m in menu), f"[{size_name}] voci del menu di una o due parole, nelle tre lingue")
+        check(len(menu) == 3 * len(AREA_MENU) and all(len(m.split()) <= 2 for m in menu), f"[{size_name}] voci del menu di una o due parole, nelle tre lingue")
+        wide = page.evaluate("""() => { const now = document.querySelector('[data-lang][aria-pressed=true]').dataset.lang, n = document.querySelector('.site-nav');
+            n.style.fontFamily = "Arial, 'Liberation Sans'"; if (innerWidth < 600) n.style.fontSize = '12.4px'; // qui Jost non si scarica: così le parole sono larghe uguale
+            const out = ['it', 'fr', 'en'].filter(l => { document.querySelector(`[data-lang=${l}]`).click(); return n.scrollWidth > n.clientWidth; });
+            document.querySelector(`[data-lang=${now}]`).click(); n.style.fontFamily = n.style.fontSize = ''; return out; }""")
+        check(not wide, f"[{size_name}] il menu ci sta tutto senza scorrere, nelle tre lingue" + (f" (non ci sta: {wide})" if wide else ""))
+        lit = page.evaluate("""async () => { const out = [], root = document.documentElement; root.style.scrollBehavior = 'auto';
+            for (const id of [null, 'day', 'saturday', 'rsvp', 'travel', 'stay', 'around', 'faq', 'contact', null]) {
+                if (id) document.getElementById(id).scrollIntoView(); else window.scrollTo(0, 0);
+                await new Promise(r => setTimeout(r, 120));
+                out.push([...document.querySelectorAll('.site-nav a[aria-current]')].map(a => a.getAttribute('href').slice(1)).join());
+            }
+            root.style.scrollBehavior = ''; return out; }""")
+        check(lit == ["", "day", "day", "rsvp", "travel", "stay", "around", "faq", "faq", ""], f"[{size_name}] nel menu si evidenzia la sezione che si guarda" + ("" if lit[1:3] == ["day", "day"] and lit[-1] == "" else f" ({lit})"))
         page.click('.site-nav a[href="#travel"]')
         page.wait_for_timeout(900)
         ok = page.evaluate("""() => {
@@ -452,6 +474,104 @@ def area_checks(browser):
         check(page.locator(".site-bar").is_visible() and page.evaluate("document.querySelector('.site-bar').getBoundingClientRect().top") == 0,
               f"[{size_name}] la banda con lingue e menu resta in alto")
         check(not errors, f"[{size_name}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+        context.close()
+
+    # la villa: descrizione e link a Google Earth (si apre fuori dal sito, che non carica niente da Google)
+    context, page, errors = open_page(browser, "sito-completo.html", "fr", SIZES["telefono"])
+    earth = page.locator('#day [data-i18n="aboutVillaEarth"]')
+    check(earth.is_visible() and earth.get_attribute("href").startswith("https://earth.google.com/web/@44.08") and earth.get_attribute("target") == "_blank"
+          and earth.bounding_box()["height"] >= 44 and page.locator("iframe").count() == 0
+          and "Grandi Giardini Italiani" in page.inner_text('[data-i18n="aboutVillaBody"]'), "«Il matrimonio»: descrizione della villa e link a Google Earth")
+    check(page.inner_text('[data-i18n="aboutVillaPoets"] strong') == "Golfe des Poètes" and "**" not in page.inner_text("body"), "testi fra **asterischi** in grassetto, senza asterischi in vista")
+    context.close()
+
+    # FAQ e contatti: il messaggio parte con il codice dell'invito; se non parte, il testo resta nella casella
+    sent, answer = [], {"ok": False, "error": "mail"}
+    context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"], sent=sent, message=answer, guest=invite("SOLA-1", ("Claire",), needs_email=True))
+    page.wait_for_selector("#part1:not([hidden])")
+    page.click('#faq summary:has([data-i18n="faq1"])')
+    tell = page.evaluate("() => [...document.querySelectorAll('.tell-us')].map(a => [a.getAttribute('href'), getComputedStyle(a).fontStyle, getComputedStyle(a, '::before').content.includes('🏠'), a.offsetHeight >= 44])")
+    check(tell == [["#contact", "italic", True, True]] * 2, "«Diteci dove alloggiate»: in evidenza con la casetta, in «Dove dormire» e nelle FAQ" + ("" if len(tell) == 2 else f" ({tell})"))
+    page.click('#faq [data-i18n="tellUs"]')
+    check(page.locator("#faq details").count() == 7 and page.url.endswith("#contact"), "FAQ: sette domande; quella sulla navetta porta al modulo sotto")
+    page.wait_for_function("() => { const y = scrollY, same = window.lastY === y; window.lastY = y; return same; }", polling=300)
+    under = page.evaluate("document.querySelector('#contact h3').getBoundingClientRect().top - document.querySelector('.site-bar').getBoundingClientRect().bottom")
+    check(0 <= under < 200, "contatti: arrivando dal link, il titolo del modulo si vede sotto la banda" + ("" if 0 <= under < 200 else f" ({under})"))
+    page.click("#message-send")
+    check(page.is_visible("#message-error") and not sent, "contatti: un messaggio vuoto non parte")
+    page.fill("#message-text", "Alloggiamo a <b>Lerici</b>")
+    page.fill("#message-email", "sbagliata")
+    page.click("#message-send")
+    check(page.is_visible("#message-email-error") and not sent, "contatti: l'email sbagliata si corregge prima di inviare")
+    page.fill("#message-email", "c@x.fr")
+    page.click("#message-send")
+    page.wait_for_selector("#message-error:not([hidden])")
+    check("non è partito" in page.inner_text("#message-error") and page.input_value("#message-text") != "" and not page.is_visible("#message-done"),
+          "contatti: se la mail non parte lo si dice, e il testo resta")
+    answer.update(ok=True)
+    page.click("#message-send")
+    page.wait_for_selector("#message-done:not([hidden])")
+    check({k: sent[-1].get(k) for k in ("action", "code", "email", "message", "website")} == {"action": "message", "code": "SOLA-1", "email": "c@x.fr", "message": "Alloggiamo a <b>Lerici</b>", "website": ""}
+          and page.input_value("#message-text") == "" and "Ti risponderemo" in page.inner_text("#message-done"), "contatti: il messaggio parte con il codice, e lo si conferma")
+    check(page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0] and not [e for e in errors if "Failed to load" not in e], "FAQ e contatti sul telefono: niente scroll orizzontale né errori")
+    context.close()
+
+    # senza nessun contatto: avviso, e prima di inviare serve almeno un'email o un cellulare
+    sent = []
+    context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"], sent=sent, message={"ok": True}, guest=invite("SOLA-2", ("Claire",), needs_contact=True))
+    page.wait_for_selector("#part1:not([hidden])")
+    check(page.is_visible("#message-missing") and page.is_visible("#message-email") and page.is_visible("#message-phone") and "nessun tuo contatto" in page.inner_text("#message-missing"),
+          "contatti mancanti: avviso e caselle per email e cellulare")
+    page.fill("#message-text", "Ciao")
+    page.click("#message-send")
+    none = page.inner_text("#message-error")
+    check("almeno" in none and not sent, "contatti mancanti: senza nessuno dei due non parte")
+    def phone_error(number):
+        page.fill("#message-phone", number)
+        page.click("#message-send")
+        return page.is_visible("#message-phone-error") and page.inner_text("#message-phone-error")
+    check(page.input_value("#message-cc") == "IT" and "non sembra valido" in (phone_error("333 12") or "") and "Non conosciamo" in (phone_error("+49 151 1234567") or "") and not sent,
+          "contatti mancanti: il numero si controlla secondo il paese, come nella save the date")
+    page.fill("#message-phone", "+32 0470 12 34 56")
+    page.dispatch_event("#message-phone", "blur")
+    check(page.input_value("#message-cc") == "BE" and not page.is_visible("#message-phone-error"), "contatti mancanti: il menu segue il prefisso scritto nel numero")
+    bad = []
+    for mail in ("claire", "claire@", "claire@x", "claire@x..it", "a@x.it, b@x.it", "claire @x.it"):
+        page.fill("#message-email", mail)
+        page.click("#message-send")
+        bad.append(page.is_visible("#message-email-error"))
+    check(all(bad) and not sent, f"contatti mancanti: un'email scritta male non parte ({bad})")
+    page.fill("#message-email", "")
+    page.fill("#message-phone", "333 123-4567")
+    page.select_option("#message-cc", "IT")
+    page.click("#message-send")
+    page.wait_for_selector("#message-done:not([hidden])")
+    check(sent[-1]["phone"] == "+393331234567" and sent[-1]["email"] == "" and not page.is_visible("#message-missing") and not page.is_visible("#message-phone"),
+          "contatti mancanti: basta il cellulare, e dopo l'invio non si chiede più")
+    check(page.is_visible("#message-email") and "facoltativa" in page.inner_text("#message-email-box"), "con il solo cellulare l'email resta facoltativa")
+    context.close()
+
+    # in italiano: «tu» a una persona sola, «voi» a due o più (bambini compresi)
+    voi = r"\b(vi|voi|vostr\w|venite|cercate|cliccate|controllate(?! da telecamere)|portate|arrivate|guardate|troverete|potrete|fateci|scriveteci|inserite|contattate|toccate|dite|trovate)\b"
+    tu = r"\b(ti|tuo|tua|tue|tuoi|vieni|cerca|clicca|controlla|porta|guarda|troverai|potrai|facci|scrivici|inserisci|contatta|tocca|trovi)\b"
+    for names, kids, wrong, label in [(("Claire",), (), voi, "una persona: sempre «tu»"), (("Giulia", "Marco"), (), tu, "una coppia: sempre «voi»"), (("Anna",), ("Leo",), tu, "un adulto con un bambino: «voi»")]:
+        context, page, errors = open_page(browser, "sito-completo.html", "it", guest=invite("TUVOI-1", names, kids, needs_contact=True))
+        page.wait_for_selector("#part1:not([hidden])")
+        page.wait_for_selector("#stay-map-link:not([hidden])")
+        found = []
+        read = """() => [...document.querySelectorAll('[data-i18n], #hello-sub, legend')].filter(e => !['heartsThanks', 'demoNote', 'codeIntro'].includes(e.dataset.i18n) && !e.id.startsWith('hearts')).map(e => e.textContent)"""
+        for html in ("sito-completo.html", "dove-dormire.html", "foto.html"):
+            if html != "sito-completo.html":
+                page.goto((ROOT / html).as_uri() + "?code=TUVOI-1&lang=it")
+                page.wait_for_load_state("load")
+                if html == "dove-dormire.html":
+                    page.wait_for_selector("#hotel-due")
+                    read = "() => [document.querySelector('main').textContent]"
+                else:
+                    read = "() => [...document.querySelectorAll('[data-i18n]')].map(e => e.textContent)"
+            for text in page.evaluate(read):
+                found += [f"{html}: {m.group(0)} in «{text.strip()[:60]}»" for m in re.finditer(wrong, text, re.I)]
+        check(not found, label + (f" ({'; '.join(found[:4])})" if found else ""))
         context.close()
 
     # in cima, il grazie per i cuori con il totale vero (41 nella rete finta), che cambia lingua con il resto
@@ -474,6 +594,8 @@ def area_checks(browser):
     check(page.locator('[data-i18n="travelParking"]').is_visible() and page.locator('[data-i18n="travelVilla"]').is_visible(), "i parcheggi di Lerici e della villa stanno sotto «In auto»")
     page.focus('#travel summary:has([data-i18n="travelPlane"])')
     page.keyboard.press("Enter")
+    trains = page.evaluate("() => [...document.querySelectorAll('.airports tbody tr')].map(r => [r.cells.length, /\\d h( \\d\\d)? [12] cambi/.test(r.cells[3].textContent)])")
+    check(trains == [[4, True]] * 7, "aeroporti: per ognuno anche il tempo in treno e i cambi" + ("" if trains == [[4, True]] * 7 else f" ({trains})"))
     check(page.locator(".airports").is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0],
           "si apre anche da tastiera; la tabella degli aeroporti sta nello schermo")
     context.close()
@@ -483,6 +605,10 @@ def area_checks(browser):
     page.wait_for_selector("#part1:not([hidden])")
     photos = page.evaluate("""async () => Promise.all([...document.querySelectorAll('#around .places img')].map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth > 0 && !!i.alt; }))""")
     credits = page.evaluate("() => ['commons.wikimedia.org/wiki/File:', 'creativecommons.org/licenses/'].map(u => document.querySelectorAll(`.photo-credits a[href*='${u}']`).length)")
+    toggles = page.evaluate("() => [...document.querySelectorAll('#around .toggle')].map(d => [d.open, d.querySelectorAll('.places .card').length, d.querySelectorAll('.photo-credits').length])")
+    check(toggles == [[False, 5, 1], [False, 0, 0], [False, 0, 0]], "in zona: tre riquadri chiusi; nel primo i cinque luoghi, con i crediti delle foto" + ("" if len(toggles) == 3 else f" ({toggles})"))
+    page.click('#around summary:has([data-i18n="arPlacesTitle"])')
+    check(page.is_visible('#around [data-i18n="arCinqueTitle"]') and page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "in zona: il riquadro dei borghi si apre e sta nella pagina")
     page.click('#around summary:has([data-i18n="arBeachTitle"])')
     others = page.locator("#around .places img[src*='/zona-']").count()
     check(photos == [True] * 5 and credits == [others, others], "«Cosa fare in zona»: cinque foto; quelle non nostre con autore e licenza")
@@ -503,13 +629,13 @@ def area_checks(browser):
       const i = f.querySelector('img'); i.loading = 'eager'; await i.decode();
       return i.naturalWidth > 0 && !!i.alt && !!f.querySelector('figcaption').textContent.trim(); }))""")
     groups = page.evaluate("() => [...document.querySelectorAll('.photos-page h2')].map(h => [h.textContent, h.nextElementSibling.querySelectorAll('figure').length])")
-    check(ours == [True] * 14 and groups == [["Lerici e dintorni", 5], ["Portovenere", 5], ["Le Cinque Terre", 4]],
+    check(ours == [True] * 14 and groups == [["Lerici e dintorni", 5], ["Portovenere", 6], ["Le Cinque Terre", 3]],
           "pagina delle foto: quattordici foto, divise per località, ognuna con la didascalia")
     big = "performance.getEntriesByType('resource').filter(r => /nostra-.*\\.webp$/.test(r.name) && !r.name.includes('-anteprima')).length"
     check(page.evaluate(big) == 0, "pagina delle foto: quelle grandi non si caricano finché non se ne apre una")
     count = lambda: page.inner_text("#gallery-count")
-    page.click("#photo-corniglia-mare button")
-    check(count() == "12 / 14" and page.locator(".gallery-strip figure").nth(11).locator("figcaption").inner_text() == page.inner_text("#photo-corniglia-mare figcaption"),
+    page.click("#photo-riomaggiore button")
+    check(count() == "12 / 14" and page.locator(".gallery-strip figure").nth(11).locator("figcaption").inner_text() == page.inner_text("#photo-riomaggiore figcaption"),
           "cliccando una foto si vede in grande proprio quella, con la sua didascalia")
     page.click("#gallery-next")
     page.wait_for_timeout(150)  # la foto sta ancora scorrendo: la freccia successiva deve contare lo stesso
@@ -635,6 +761,7 @@ def stay_checks(browser):
               f"[{size_name}] le stelle, solo per chi le ha")
         flats = page.evaluate("() => [...document.querySelectorAll('.stay-flats a')].map(a => a.href)")
         check(flats == ["https://terremarine.it/", "https://solemarproperties.it/"], f"[{size_name}] i due siti per gli appartamenti")
+        check(page.locator('.stay-early p').count() == 2 and page.is_visible('.stay-early [data-i18n="groups"]'), f"[{size_name}] nel riquadro giallo c'è anche il consiglio ai gruppi di amici")
         tops = page.evaluate("() => ['.stay-early', '.stay-flats', '#map', '#hotel-uno', '#hotel-tre'].map(s => document.querySelector(s).getBoundingClientRect().top)")
         check(tops[0] < tops[1] < min(tops[2:]) and tops[3] < tops[4], f"[{size_name}] prima l'avviso e gli appartamenti, poi gli hotel convenzionati e gli altri")
         page.click('#map button[aria-label="Hotel Tre"]')  # Playwright si ferma se un altro punto lo copre
@@ -811,6 +938,10 @@ def prova_checks(browser):
     stored = page.evaluate("[localStorage.getItem('guestCode'), localStorage.getItem('guestCodeProva')]")
     check(json.loads(stored[0]) == real and "LIMONE-4K7" in (stored[1] or ""),
           "il codice vero ricordato non cambia (la prova ne usa uno suo)")
+    page.fill("#message-text", "Prova")
+    page.click("#message-send")
+    page.wait_for_selector("#message-done:not([hidden])")
+    check("non è stato inviato davvero" in page.inner_text("#message-done"), "in prova il messaggio dei contatti non parte, e lo si dice")
     google[:] = [u for u in google if not u.endswith("?action=hearts")]  # solo il totale dei cuori, in lettura
     check(not google and not sent, "in prova, con un codice finto, verso Google parte solo la lettura dei cuori" +
           (f" ({google[0][:80]})" if google else ""))
@@ -1450,7 +1581,7 @@ def rsvp_script_checks(browser):
         const contact = (name, email, lang, code) => [new Date(), name, email, '', "'+39333", '', lang, code, '', '✓ ' + email];
         const ss = makeSpreadsheet({
             Contatti: [CONTACT_HEADERS, contact('Giulia e Marco', 'g@x.it', 'fr', 'COPPIA-1')],
-            Invitati: [GUEST_HEADERS.concat(['', '', '', '']).concat(GUEST_EXTRA_HEADERS), guest('COPPIA-1', 'Giulia; Marco', '', '', 'Leo'), guest('SOLA-1', 'Claire', 'en', 'sì', '')],
+            Invitati: [GUEST_HEADERS.concat(['', '', '', '']).concat(GUEST_EXTRA_HEADERS), guest('COPPIA-1', 'Giulia; Marco', '', '', 'Leo'), guest('SOLA-1', 'Claire', 'en', 'sì', ''), guest('VUOTA-1', 'Paola', 'it', '', '')],
             Risposte: [ANSWER_HEADERS.slice(0, 7)], Storico: [LOG_HEADERS]
         });
         const A = ss.sheets.Risposte, C = ss.sheets.Contatti, I = ss.sheets.Invitati;
@@ -1490,7 +1621,40 @@ def rsvp_script_checks(browser):
         sendMissingConfirmations();
         out.recovered = [mails.length - before, A.data[A.getLastRow() - 1][ANSWER_MAIL_COLUMN - 1], lastAlert];
 
+        // messaggi dalla sezione Contatti: ad Alice (chi ha pubblicato lo script) e a Max, con «Rispondi» all'ospite
+        const write = d => post(Object.assign({ action: 'message', code: 'COPPIA-1', message: 'Siamo a <b>Lerici</b>\\nciao' }, d));
+        const rowsBefore = A.getLastRow(), n0 = mails.length;
+        out.message = write({});
+        out.messageMail = mails[mails.length - 1];
+        out.messageLog = ss.sheets.Storico.data[ss.sheets.Storico.getLastRow() - 1].slice(1);
+        out.messageBad = [write({ message: '  ' }), write({ message: 'x'.repeat(2001) }), write({ email: 'no' }), write({ code: 'INVENTATO' })].map(x => x.error);
+        out.messageBot = [write({ website: 'x' }).ok, mails.length - n0, A.getLastRow() - rowsBefore];
+        mailQuota = 1;
+        out.messageNoQuota = [write({}).error, ss.sheets.Storico.data[ss.sheets.Storico.getLastRow() - 1][2]];
+        mailQuota = 100;
+        // un invito senza nessun contatto: ne serve almeno uno, e resta nella scheda Contatti
+        const empty = d => write(Object.assign({ code: 'VUOTA-1' }, d));
+        const C2 = ss.sheets.Contatti, last = () => C2.data[C2.getLastRow() - 1].slice(0, 10);
+        const contactRows = C2.getLastRow();
+        out.emptyFlag = lookup('VUOTA-1').guest.needsContact;
+        out.emptyBad = [empty({}).error, empty({ phone: '333' }).error, C2.getLastRow() - contactRows];
+        out.emptyOk = empty({ phone: '+393331234567' }).ok;
+        out.emptyRow = last();
+        out.emptyMail = mails[mails.length - 1];
+        const after = lookup('VUOTA-1').guest;
+        out.emptyAfter = [after.needsContact, after.needsEmail];
+        empty({ email: 'p@x.it', phone: '+390000000000' });
+        out.emptySecond = last();
+        out.emptyRows = C2.getLastRow() - contactRows;
+        write({ phone: '+390000000000', email: 'altro@x.it' }); // chi ha già i contatti non li cambia da qui
+        out.coupleKept = !JSON.stringify(C2.data).includes('altro@x.it');
+        for (let i = 0; i < 12; i++) out.messageMany = write({}).error;
+
         for (let i = 0; i < 8; i++) out.many = post({ code: 'COPPIA-1', lang: 'fr', people: couple });
+
+        const mailTo = names => rsvpMessage_(['a@x.it'], '', { code: 'X', lang: 'it', people: names.map(n => P(n)) });
+        const one = mailTo(['Anna']), two = mailTo(['Anna', 'Leo']);
+        out.tu = [one.subject, one.body.includes('Puoi rivedere') && one.body.includes('contattaci '), two.subject, two.body.includes('Potete rivedere')];
 
         RSVP_DEADLINE = '2020-01-01';
         out.closedLook = lookup('COPPIA-1');
@@ -1523,6 +1687,19 @@ def rsvp_script_checks(browser):
     check(r["emailKept"] == ["c@x.fr", "c@x.fr", 3], "un'email già presente non si può cambiare dall'RSVP")
     check(r["noQuota"].get("ok") and r["noQuota"].get("mail") == "pending" and "⏳" in r["pendingCell"], "limite di Gmail finito: risposte salvate, mail ⏳")
     check(r["recovered"][0] == 1 and r["recovered"][1] == "✓ c@x.fr" and "RSVP: mandate 1" in r["recovered"][2], "il menu manda le mail RSVP rimaste (e solo quelle)")
+    m = r["messageMail"]
+    check(r["message"] == {"ok": True} and m["to"] == "alice@example.com,maxence.draguet@gmail.com" and m["replyTo"] == "g@x.it" and "Giulia, Marco" in m["subject"],
+          "messaggio dai contatti: arriva ad Alice e a Max, e «Rispondi» scrive all'ospite")
+    check("&lt;b&gt;Lerici" in m["htmlBody"] and "<b>Lerici" not in m["htmlBody"] and r["messageLog"][:2] == ["COPPIA-1", "Messaggio"], "messaggio: il testo non diventa HTML, e resta nello Storico")
+    check(r["messageBad"] == ["invalid", "invalid", "invalid", "not_found"] and r["messageBot"] == [True, 1, 0], "messaggio vuoto, troppo lungo, con email o codice sbagliati, o di un bot: niente mail")
+    check(r["messageNoQuota"] == ["mail", "Messaggio: mail non partita"] and r["messageMany"] == "limit", "messaggio: limite di Gmail finito o troppi messaggi → lo si dice")
+    check(r["emptyFlag"] is True and r["emptyBad"] == ["contact", "invalid", 0], "messaggio senza nessun contatto: ne serve almeno uno")
+    row = r["emptyRow"]
+    check(r["emptyOk"] and row[1] == "Paola" and row[2] == "" and row[4].lstrip("'") == "+393331234567" and row[7] == "VUOTA-1" and "+393331234567" in r["emptyMail"]["body"] and "replyTo" not in r["emptyMail"],
+          "messaggio: il cellulare va in Contatti e nella mail" + f" ({row})")
+    check(r["emptyAfter"] == [False, True] and r["emptySecond"][2] == "p@x.it" and r["emptySecond"][4].lstrip("'") == "+393331234567" and r["emptyRows"] == 1 and r["coupleKept"],
+          "messaggio: si aggiunge solo quello che manca, sulla stessa riga; i contatti che ci sono non cambiano")
+    check("Your answers" in r["mailAlone"]["subject"] and r["tu"] == ["Alice & Max · Le tue risposte", True, "Alice & Max · Le vostre risposte", True], "mail RSVP in italiano: «tu» a una persona, «voi» a due o più")
     check(r["many"].get("ok") and r["many"].get("mail") == "pending", "molte modifiche di seguito: salvate, ma le mail si fermano")
     check(r["closedLook"]["closed"] and len(r["closedLook"]["previous"]["people"]) == 3 and r["closedSave"].get("error") == "closed",
           "dopo la data limite: si leggono le risposte ma non si salvano")

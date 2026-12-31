@@ -14,10 +14,11 @@
   var T = window.PHOTO_TRANSLATIONS;
   var params = new URLSearchParams(location.search);
 
-  var saved = "";
+  var saved = "", alone = false; // alone = invito per una persona sola: in italiano si dà del tu (chiavi _one)
   try {
     var s = JSON.parse(localStorage.getItem(window.PROVA.active ? "guestCodeProva" : "guestCode") || "null");
     saved = (s && s.code) || "";
+    alone = !!(s && s.names && s.names.length === 1);
   } catch (e) {}
   var code = params.get("code") || saved;
   if (!code) { location.replace("benvenuto.html"); return; }
@@ -34,7 +35,7 @@
     document.documentElement.lang = l;
     try { localStorage.setItem("lang", l); } catch (e) {}
     document.title = T[l].title + " · Alice & Max";
-    document.querySelectorAll("[data-i18n]").forEach(function (e) { e.textContent = T[l][e.dataset.i18n]; });
+    document.querySelectorAll("[data-i18n]").forEach(function (e) { e.textContent = (alone && T[l][e.dataset.i18n + "_one"]) || T[l][e.dataset.i18n]; });
     document.querySelectorAll("[data-i18n-alt]").forEach(function (e) { e.alt = T[l][e.dataset.i18nAlt]; });
     document.querySelectorAll(".langs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
     document.querySelectorAll("[data-back]").forEach(function (a) {

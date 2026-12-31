@@ -77,6 +77,8 @@ nav a { text-decoration: none; }
 .site-nav::-webkit-scrollbar { display: none; }
 .site-nav a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .site-nav a:hover { text-decoration: underline; }
+/* la sezione che si sta guardando (markMenu in js/main.js): una riga, così le voci non si spostano */
+.site-nav a[aria-current] { color: var(--navy); text-decoration: none; box-shadow: inset 0 -3px 0 var(--lemon); }
 /* le sezioni si fermano sotto la banda quando si clicca il menu */
 main section[id] { scroll-margin-top: 112px; }
 
@@ -147,6 +149,10 @@ main section[id] { scroll-margin-top: 112px; }
 .saturday h2, .info-section h2 { text-align: center; }
 .section-intro { max-width: 620px; margin: 12px auto 40px; text-align: center; }
 .cards-one { grid-template-columns: minmax(0, 760px); justify-content: center; }
+.villa-about { max-width: 760px; margin: 48px auto 0; text-align: center; }
+.villa-about .title { margin: 0 0 12px; font-style: italic; font-size: 30px; line-height: 1.25; }
+.villa-about p { margin: 0 0 12px; }
+.villa-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
 .card-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .card-wide img { height: 100%; aspect-ratio: auto; }
 .card-icon { background: var(--sand); display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; }
@@ -164,16 +170,18 @@ main section[id] { scroll-margin-top: 112px; }
 .toggle summary::-webkit-details-marker { display: none; }
 .toggle summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 6px; border: solid var(--navy); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); transition: transform .2s; }
 .toggle[open] summary::after { transform: translateY(3px) rotate(225deg); }
-.toggle h3 { margin: 0; font-style: italic; font-size: 28px; }
+.toggle summary h3 { margin: 0; font-style: italic; font-size: 28px; }
 .toggle-body { padding: 0 4px 24px; }
 .toggle-body p { margin: 0 0 12px; }
 .toggle-body h4 { margin: 28px 0 8px; font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; }
 /* cosa fare in zona: quattro luoghi a due a due, le Cinque Terre in largo */
-.places { width: 100%; margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.places { width: 100%; margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .places .card-wide { grid-column: 1 / -1; }
 .places p { margin: 0; }
+.places .place-how { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); font-weight: 500; }
 .places .go-btn { margin-top: 8px; }
 .photo-credits { max-width: 760px; margin: 32px 0 0; font-size: 13px; line-height: 1.6; text-align: center; color: var(--navy-soft); }
+.toggle-body .photo-credits { margin: 20px 0 0; }
 .photo-credits a { color: inherit; }
 /* le nostre foto: un'anteprima di tre, che porta a foto.html */
 .our-title { margin: 56px 0 24px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 30px; line-height: 1.25; text-align: center; }
@@ -183,6 +191,10 @@ main section[id] { scroll-margin-top: 112px; }
 .our-photo:hover img { opacity: .9; }
 .our-open { margin-top: 24px; }
 /* link in evidenza, a forma di pulsante chiaro */
+/* «Diteci dove alloggiate»: porta ai Contatti (la casetta è solo decorativa: chi usa un lettore di schermo non la sente) */
+.tell-us { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; margin-top: 12px; padding: 8px 26px; background: #fff; border: 2px solid var(--lemon); border-radius: 999px; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 24px; line-height: 1.2; color: var(--navy); text-decoration: none; }
+.tell-us::before { content: "🏠"; content: "🏠" / ""; font-style: normal; font-size: 22px; }
+.tell-us:hover { background: var(--lemon); }
 .go-btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; margin-top: 4px; padding: 8px 20px; border: 1.5px solid var(--navy); border-radius: 999px; font-size: 16px; font-weight: 500; line-height: 1.3; color: var(--navy); text-decoration: none; }
 .go-btn::after { content: "\2197"; }
 .go-btn:hover { background: var(--navy); color: #fff; }
@@ -191,7 +203,10 @@ main section[id] { scroll-margin-top: 112px; }
 .airports th, .airports td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
 .airports thead th { font-size: 14px; font-weight: 500; color: var(--navy-soft); }
 .airports tbody th { font-weight: 500; }
+.airports th, .airports td { vertical-align: top; }
 .airports td { white-space: nowrap; }
+.airports small { display: block; font-size: 14px; color: var(--navy-soft); }
+@media (max-width: 560px) { .airports th, .airports td { padding-right: 6px; font-size: 15px; } .airports thead th, .airports small { font-size: 13px; } }
 .soon { margin: 0; font-size: 15px; font-style: italic; color: var(--navy-soft); }
 .stay { background: var(--sand); }
 
@@ -211,6 +226,8 @@ main section[id] { scroll-margin-top: 112px; }
 }
 .panel-cover { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
 .panel-inner { padding: 40px 40px 48px; }
+#contact { width: 100%; margin-top: 56px; }
+#contact h3 { margin: 0; font-style: italic; font-size: 28px; }
 .panel-head { text-align: center; margin-bottom: 24px; }
 .panel-head p { margin: 4px 0 0; color: var(--navy-soft); }
 
@@ -223,6 +240,16 @@ main section[id] { scroll-margin-top: 112px; }
   background: #fff; color: var(--navy);
 }
 .field textarea { padding: 12px 14px; resize: vertical; }
+.field input[aria-invalid="true"] { border-color: var(--error); }
+/* prefisso + numero sulla stessa riga */
+.phone { display: flex; gap: 8px; }
+.phone input { flex: 1 1 auto; min-width: 0; }
+.cc {
+  flex: 0 0 auto; min-height: 48px; padding: 0 10px;
+  border: 1px solid var(--field); border-radius: 4px;
+  background: #fff; color: var(--navy); font: inherit; font-size: 16px; cursor: pointer;
+}
+.cc:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
 .field input:focus, .field textarea:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
 #code { font-size: 20px; letter-spacing: .12em; text-transform: uppercase; text-align: center; }
 #code::placeholder { color: #B5AE9E; letter-spacing: .12em; }
@@ -387,7 +414,8 @@ footer p { margin: 0; }
   .our-photo:first-child { grid-column: 1 / -1; }
   .card-icon, .card-wide .card-icon { aspect-ratio: 3 / 1; }
   .card-icon svg { width: 72px; height: 72px; }
-  .site-nav { gap: 4px 10px; font-size: 13px; } /* tutte e sei le voci senza scorrere, su uno schermo da 390px */
+  .site-bar .wrap { padding-left: 14px; padding-right: 14px; }
+  .site-nav { gap: 4px 7px; font-size: 13px; } /* tutte e sei le voci senza scorrere, su uno schermo da 390px */
   .saturday, .info-section { padding-top: 64px; padding-bottom: 56px; }
   h2 { font-size: 42px; }
   nav { gap: 16px; }
