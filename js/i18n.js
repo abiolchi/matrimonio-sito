@@ -22,16 +22,12 @@ window.TRANSLATIONS = {
     labelDress: "Dress code",
     dressFormal: "Formale: abito lungo per le signore, completo elegante per i signori",
     dressSummer: "Elegante estivo",
-    labelDuration: "Durata",
-    labelCost: "Costo",
     satTitle: "Il giorno prima",
     satIntro: "Sabato 18 settembre, per chi arriva già il giorno prima, altri momenti di festa insieme.",
     satUpdate: "Aggiorneremo il programma appena orari e luoghi saranno definiti meglio.",
     satMorning: "Sabato 18 · mattina",
     satEvening: "Sabato 18 · sera",
     evBoatTitle: "Giro in barca a Portovenere e Palmaria",
-    evBoatDuration: "circa 4 ore",
-    evBoatCost: "intorno a 80 € a persona",
     evAperTitle: "Apericena di benvenuto",
     evAperTime: "da definire (verso il tramonto)",
     evAperPlace: "La Marinella, San Terenzo (da confermare)",
@@ -80,7 +76,6 @@ window.TRANSLATIONS = {
     ctaAnswered_one: "Bentornato/a! Vedi le tue risposte",
 
     /* Programma */
-    labelDate: "Data",
     labelTime: "Orario",
     labelPlace: "Luogo",
     mapLink: "Apri su Google Maps",
@@ -106,7 +101,7 @@ window.TRANSLATIONS = {
     errClosed: "Le risposte sono chiuse dal 30 aprile 2027. Per un cambiamento dell'ultimo momento, contattateci personalmente.",
     errNetwork: "Problema di connessione. Riprova tra poco.",
     demoNote: "Modalità di prova: le risposte restano solo in questo browser. Codici di prova:",
-    provaBanner: "Modalità di prova: niente viene inviato a Google.",
+    provaBanner: "Modalità di prova: le risposte non vengono salvate nel foglio.",
     provaExit: "Esci dalla prova",
 
     /* RSVP – modulo */
@@ -157,7 +152,6 @@ window.TRANSLATIONS = {
 
     /* RSVP: eventi, +1, cibo, email, riepilogo */
     rsvpDeadline: "Vi chiediamo di rispondere entro il 30 aprile 2027.",
-    ev1Desc: "La giornata comincia con un rito di matrimonio simbolico, poi la cena e la festa fino a tarda notte.",
     evAperDesc: "Offriamo noi! Luogo e ora sono ancora da definire, ma abbiamo bisogno di sapere chi ci sarà.",
     evBoatDay: "Sabato 18 settembre 2027, pomeriggio",
     evBoatDesc: "Il Golfo di Lerici è bellissimo visto dal mare! Per chi è interessato, sabato pomeriggio stiamo cercando di organizzare un giro in barca di circa 4 ore tra Portovenere e la Palmaria. Il costo si aggirerà intorno a 80 euro a persona. Non è ancora una prenotazione: fateci solo sapere se vi interessa.",
@@ -213,16 +207,12 @@ window.TRANSLATIONS = {
     labelDress: "Dress code",
     dressFormal: "Formel : robe longue pour les dames, costume élégant pour les messieurs",
     dressSummer: "Élégant et estival",
-    labelDuration: "Durée",
-    labelCost: "Prix",
     satTitle: "La veille",
     satIntro: "Samedi 18 septembre, pour ceux qui arrivent dès la veille, d'autres moments de fête ensemble.",
     satUpdate: "Nous mettrons le programme à jour dès que les horaires et les lieux seront mieux définis.",
     satMorning: "Samedi 18 · matin",
     satEvening: "Samedi 18 · soir",
     evBoatTitle: "Balade en bateau à Portovenere et Palmaria",
-    evBoatDuration: "environ 4 heures",
-    evBoatCost: "environ 80 € par personne",
     evAperTitle: "Apéritif dînatoire de bienvenue",
     evAperTime: "à définir (vers le coucher du soleil)",
     evAperPlace: "La Marinella, San Terenzo (à confirmer)",
@@ -268,7 +258,6 @@ window.TRANSLATIONS = {
     cta: "Confirmer votre présence",
     ctaAnswered: "Bon retour ! Voir vos réponses",
 
-    labelDate: "Date",
     labelTime: "Horaire",
     labelPlace: "Lieu",
     mapLink: "Ouvrir dans Google Maps",
@@ -292,7 +281,7 @@ window.TRANSLATIONS = {
     errClosed: "Les réponses sont closes depuis le 30 avril 2027. Pour un changement de dernière minute, contactez-nous personnellement.",
     errNetwork: "Problème de connexion. Réessayez dans un instant.",
     demoNote: "Mode test : les réponses restent uniquement dans ce navigateur. Codes de test :",
-    provaBanner: "Mode test : rien n'est envoyé à Google.",
+    provaBanner: "Mode test : les réponses ne sont pas enregistrées.",
     provaExit: "Quitter le mode test",
 
     hello: "Bonjour {names} !",
@@ -335,7 +324,6 @@ window.TRANSLATIONS = {
 
     /* RSVP: eventi, +1, cibo, email, riepilogo */
     rsvpDeadline: "Merci de répondre au plus tard le 30 avril 2027.",
-    ev1Desc: "La journée commence par une cérémonie de mariage symbolique, suivie du dîner et de la fête jusque tard dans la nuit.",
     evAperDesc: "C'est nous qui vous invitons ! Le lieu et l'heure sont encore à définir, mais nous avons besoin de savoir qui sera là.",
     evBoatDay: "Samedi 18 septembre 2027, après-midi",
     evBoatDesc: "Le golfe de Lerici est magnifique vu de la mer ! Pour ceux que cela intéresse, nous essayons d'organiser samedi après-midi une balade en bateau d'environ 4 heures entre Portovenere et l'île de Palmaria. Le prix sera d'environ 80 euros par personne. Ce n'est pas encore une réservation : dites-nous seulement si cela vous intéresse.",
@@ -386,16 +374,12 @@ window.TRANSLATIONS = {
     labelDress: "Dress code",
     dressFormal: "Formal: long dress for the ladies, elegant suit for the gentlemen",
     dressSummer: "Smart summer",
-    labelDuration: "Duration",
-    labelCost: "Cost",
     satTitle: "The day before",
     satIntro: "Saturday 18 September: for those arriving the day before, more moments to celebrate together.",
     satUpdate: "We'll update the schedule as soon as times and places are more clearly defined.",
     satMorning: "Saturday 18 · morning",
     satEvening: "Saturday 18 · evening",
     evBoatTitle: "Boat trip to Portovenere and Palmaria",
-    evBoatDuration: "about 4 hours",
-    evBoatCost: "around €80 per person",
     evAperTitle: "Welcome apericena",
     evAperTime: "to be decided (around sunset)",
     evAperPlace: "La Marinella, San Terenzo (to be confirmed)",
@@ -441,7 +425,6 @@ window.TRANSLATIONS = {
     cta: "RSVP now",
     ctaAnswered: "Welcome back! See your answers",
 
-    labelDate: "Date",
     labelTime: "Time",
     labelPlace: "Location",
     mapLink: "Open in Google Maps",
@@ -465,7 +448,7 @@ window.TRANSLATIONS = {
     errClosed: "Replies closed on 30 April 2027. For last-minute changes, please contact us personally.",
     errNetwork: "Connection problem. Please try again shortly.",
     demoNote: "Test mode: answers stay in this browser only. Test codes:",
-    provaBanner: "Test mode: nothing is sent to Google.",
+    provaBanner: "Test mode: answers are not saved.",
     provaExit: "Leave test mode",
 
     hello: "Hi {names}!",
@@ -507,7 +490,6 @@ window.TRANSLATIONS = {
 
     /* RSVP: eventi, +1, cibo, email, riepilogo */
     rsvpDeadline: "Please reply by 30 April 2027.",
-    ev1Desc: "The day starts with a symbolic wedding ceremony, followed by dinner and a party until late at night.",
     evAperDesc: "It's on us! An apericena is an Italian aperitivo with enough food to be dinner. The place and time are still to be decided, but we need to know who will be there.",
     evBoatDay: "Saturday 18 September 2027, afternoon",
     evBoatDesc: "The Gulf of Lerici is beautiful from the sea! For anyone interested, we're trying to organise a boat trip of about 4 hours on Saturday afternoon, around Portovenere and Palmaria island. It will cost around 80 euros per person. This isn't a booking yet: just let us know if you're interested.",

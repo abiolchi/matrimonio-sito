@@ -87,8 +87,9 @@ Non serve nessun build. Per vedere il sito in locale basta aprire `index.html` (
 ## Modalità di prova
 
 **Sul sito vero, anche dal telefono:** aprite **`https://alicemaxlerici.it/benvenuto.html?prova=basilico`** (finché la pagina principale è l'avviso).
-- In basso compare una fascia gialla «Modalità di prova: niente viene inviato a Google».
-- Nel benvenuto ci sono i codici finti da cliccare; l'RSVP funziona, ma le risposte restano solo in quel browser. Nessuna richiesta parte verso lo script Google: il foglio vero non viene toccato e nessuna mail parte.
+- In basso compare una fascia gialla «Modalità di prova: le risposte non vengono salvate nel foglio».
+- Nel benvenuto ci sono i codici finti da cliccare; l'RSVP funziona, ma le risposte restano solo in quel browser: il foglio vero non viene toccato e nessuna mail parte. Con i codici finti gli hotel sono inventati e non parte nessuna richiesta a Google.
+- Con il **vostro codice vero** (`Alice; Max`) il sito legge dal foglio i nomi e gli **hotel veri**, per controllare che sia tutto a posto. Legge soltanto: le risposte già date non si vedono e quelle nuove non vengono salvate.
 - Resta attiva passando da una pagina all'altra; si spegne con «Esci dalla prova» o chiudendo la scheda.
 - Il codice vero ricordato sul dispositivo (per esempio quello di `Alice; Max`) non viene toccato.
 - Una parola diversa da `basilico` non fa niente. Il meccanismo sta in `js/prova.js`, con la lista degli invitati finti.

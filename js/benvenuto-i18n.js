@@ -18,7 +18,7 @@ window.WELCOME_TRANSLATIONS = {
     notYou: "Non siete voi? Usate un altro codice",
     and: "e",
     demoNote: "Codici di prova:",
-    provaBanner: "Modalità di prova: niente viene inviato a Google.",
+    provaBanner: "Modalità di prova: le risposte non vengono salvate nel foglio.",
     provaExit: "Esci dalla prova",
 
     errCodeEmpty: "Inserite il codice.",
@@ -41,7 +41,7 @@ window.WELCOME_TRANSLATIONS = {
     notYou: "Ce n'est pas vous ? Utilisez un autre code",
     and: "et",
     demoNote: "Codes de test :",
-    provaBanner: "Mode test : rien n'est envoyé à Google.",
+    provaBanner: "Mode test : les réponses ne sont pas enregistrées.",
     provaExit: "Quitter le mode test",
 
     errCodeEmpty: "Saisissez le code.",
@@ -64,7 +64,7 @@ window.WELCOME_TRANSLATIONS = {
     notYou: "Not you? Use another code",
     and: "and",
     demoNote: "Test codes:",
-    provaBanner: "Test mode: nothing is sent to Google.",
+    provaBanner: "Test mode: answers are not saved.",
     provaExit: "Leave test mode",
 
     errCodeEmpty: "Please enter your code.",

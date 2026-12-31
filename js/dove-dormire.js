@@ -98,8 +98,8 @@
     }
     return area;
   }
-  // Il riquadro che compare sulla mappa passando sopra un punto
-  function tip(h) {
+  // Il riquadro che compare sulla mappa passando sopra un punto, o toccandolo (allora c'è open: apre l'hotel nell'elenco)
+  function tip(h, open) {
     var box = el("div");
     box.appendChild(el("strong", "", h.name));
     box.appendChild(place(h));
@@ -108,7 +108,12 @@
     if (!h.info && h.until) box.appendChild(el("span", "", t("until", { d: h.until[lang] })));
     box.appendChild(el("span", "", t("car") + ": " + t("minutes", { n: h.car })));
     if (h.walk) box.appendChild(el("span", "", t("walk") + ": " + t("minutes", { n: h.walk })));
-    box.appendChild(el("small", "", t("tipMore")));
+    if (open) {
+      var more = el("button", "tip-open", t("tipOpen"));
+      more.type = "button";
+      more.addEventListener("click", open);
+      box.appendChild(more);
+    } else box.appendChild(el("small", "", t("tipMore")));
     return box;
   }
 
@@ -243,10 +248,7 @@
   }
   function plain(c) { return String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function lookup() {
-    if (window.PROVA.active) {
-      var known = window.PROVA.guests.some(function (g) { return plain(g.code) === plain(code); });
-      return Promise.resolve(known ? { ok: true, hotels: window.PROVA.hotels } : { ok: false, error: "not_found" });
-    }
+    if (window.PROVA.active) return window.PROVA.lookup(code);
     return fetch(window.RSVP_CONFIG.endpoint + "?action=lookup&code=" + encodeURIComponent(code)).then(function (r) { return r.json(); });
   }
 

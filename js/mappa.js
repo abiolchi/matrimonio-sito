@@ -3,9 +3,10 @@
    Nessun servizio esterno. La usano dove-dormire.html (si sposta e si ingrandisce)
    e l'anteprima in sito-completo.html (ferma).
 
-   window.hotelMap(elemento, { live: true, onPick: function (id) {}, tip: function (hotel) {} })
+   window.hotelMap(elemento, { live: true, onPick: function (id) {}, tip: function (hotel, apri) {} })
      → { setHotels(lista), placeLabels(municipio, nota), fit("all" | "lerici"), zoom(fattore), select(id) }
    tip: l'elemento con le informazioni essenziali, mostrato passando il mouse su un punto (o arrivandoci con Tab).
+        Con il dito lo mostra il tocco: allora riceve apri(), da mettere in un pulsante che porta all'hotel.
    ========================================================= */
 
 (function () {
@@ -104,12 +105,18 @@
       if (live) {
         el.type = "button";
         el.setAttribute("aria-label", h.name);
-        el.addEventListener("click", function () { hideTip(); opts.onPick(h.id); });
-        // con il dito niente riquadro: il tocco apre subito l'hotel nell'elenco
+        // con il mouse (o Invio) il clic apre subito l'hotel; con il dito prima il riquadro, che ha un pulsante per aprirlo
+        var touch = false;
+        el.addEventListener("pointerdown", function (e) { touch = e.pointerType === "touch"; });
+        el.addEventListener("keydown", function () { touch = false; });
+        el.addEventListener("click", function () {
+          if (touch) showTip(h, el, true);
+          else { hideTip(); opts.onPick(h.id); }
+        });
         el.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") showTip(h, el); });
-        el.addEventListener("pointerleave", hideTip);
+        el.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") hideTip(); });
         el.addEventListener("focus", function () { if (el.matches(":focus-visible")) showTip(h, el); });
-        el.addEventListener("blur", hideTip);
+        el.addEventListener("blur", function () { if (tip && !tip.touch) hideTip(); });
       }
       dots[h.id] = pin(h, el);
       pins[pins.length - 1].hotel = true;
@@ -122,20 +129,29 @@
       tip.el.remove();
       tip = null;
     }
-    function showTip(h, dot) {
+    function showTip(h, dot, touch, moved) {
       hideTip();
       var el = document.createElement("div");
       el.className = "map-tip";
       el.id = "map-tip";
-      el.setAttribute("role", "tooltip");
-      el.appendChild(opts.tip(h));
+      if (touch) { el.classList.add("touch"); el.setAttribute("role", "group"); el.setAttribute("aria-label", h.name); }
+      else el.setAttribute("role", "tooltip");
+      el.appendChild(opts.tip(h, touch ? function () { hideTip(); opts.onPick(h.id); } : null));
       box.appendChild(el);
-      dot.setAttribute("aria-describedby", "map-tip");
-      tip = { el: el, dot: dot };
+      if (!touch) dot.setAttribute("aria-describedby", "map-tip");
+      tip = { el: el, dot: dot, touch: touch };
       // sopra il punto; se non c'è posto, sotto. Sempre dentro la mappa
       var x = parseFloat(dot.style.left), y = parseFloat(dot.style.top), w = el.offsetWidth, t = el.offsetHeight;
+      // con il dito il riquadro resta aperto: se coprirebbe il punto toccato, prima si sposta la mappa quanto basta
+      var up = t + 26 - y, down = y - (box.clientHeight - 26 - t); // quanto manca sopra e sotto
+      if (touch && !moved && up > 0 && down > 0) {
+        view.y += (up <= down ? -up : down) / view.s;
+        limit(); draw();
+        return showTip(h, dot, touch, true);
+      }
       el.style.left = clamp(x - w / 2, 6, Math.max(6, box.clientWidth - w - 6)) + "px";
-      el.style.top = (y - 20 - t >= 6 ? y - 20 - t : y + 20) + "px";
+      el.style.top = clamp(y - 20 - t >= 6 ? y - 20 - t : y + 20, 6, Math.max(6, box.clientHeight - t - 6)) + "px";
+      if (touch) el.querySelector("button").focus({ preventScroll: true }); // chi usa un lettore di schermo arriva subito al pulsante
     }
 
     function draw() {
@@ -219,7 +235,8 @@
       var fingers = {};
       var at = function (e) { var r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
       box.addEventListener("pointerdown", function (e) {
-        if (e.target.closest("button") || e.button) return;
+        if (e.target.closest("button, .map-tip") || e.button) return;
+        hideTip(); // toccando altrove il riquadro si chiude
         fingers[e.pointerId] = at(e);
         box.setPointerCapture(e.pointerId);
         box.classList.add("dragging");

@@ -235,12 +235,12 @@ OPEN_SITE_JS = """(() => { let cfg; Object.defineProperty(window, 'RSVP_CONFIG',
     get: () => cfg, set: v => { cfg = Object.assign({}, v, { siteOpen: %s }); } }); })()"""
 
 
-def open_page(browser, html, lang, size=(1280, 900), query="", site_open=True, **fake):
+def open_page(browser, html, lang, size=(1280, 900), query="", site_open=True, touch=False, **fake):
     # l'area personale (sito-completo.html) si apre solo con un codice: senza, torna al benvenuto (benvenuto.html)
     if html in ("sito-completo.html", "dove-dormire.html") and "code=" not in query:
         query += "&code=" + (fake.get("guest") or {}).get("code", "LIMONE-4K7")
         fake.setdefault("guest", invite("LIMONE-4K7", lang=lang))
-    context = browser.new_context(viewport={"width": size[0], "height": size[1]})
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=touch)
     context.set_default_timeout(10000)
     fake_google(context, **fake)
     context.add_init_script(OPEN_SITE_JS % json.dumps(site_open))
@@ -455,10 +455,11 @@ def area_checks(browser):
     context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"])
     page.wait_for_selector("#part1:not([hidden])")
     link = page.locator('[data-i18n="parkingMap"]')
-    check(page.locator("#travel details").count() == 5 and page.locator("#travel details[open]").count() == 0
-          and not link.is_visible(), "«Come arrivare»: cinque riquadri, chiusi all'inizio")
-    page.click('#travel summary:has([data-i18n="travelParking"])')
+    check(page.locator("#travel details").count() == 3 and page.locator("#travel details[open]").count() == 0
+          and not link.is_visible(), "«Come arrivare»: tre riquadri, chiusi all'inizio")
+    page.click('#travel summary:has([data-i18n="travelCar"])')
     check(link.is_visible() and link.bounding_box()["height"] >= 44 and link.evaluate("e => getComputedStyle(e).borderTopStyle") == "solid", "un clic apre il riquadro, con il pulsante della mappa")
+    check(page.locator('[data-i18n="travelParking"]').is_visible() and page.locator('[data-i18n="travelVilla"]').is_visible(), "i parcheggi di Lerici e della villa stanno sotto «In auto»")
     page.focus('#travel summary:has([data-i18n="travelPlane"])')
     page.keyboard.press("Enter")
     check(page.locator(".airports").is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0],
@@ -519,7 +520,7 @@ def stay_checks(browser):
         check(page.locator(".hotel-name").first.inner_text() == "Hotel <b>Uno</b>", f"[{size_name}] i nomi sono scritti come testo")
         check("49,75" in page.locator("#hotel-due .hotel-from").inner_text() and "/pers." in page.locator("#hotel-due .hotel-from").inner_text(),
               f"[{size_name}] nell'elenco il prezzo è a persona: metà della doppia meno cara")
-        if size_name == "desktop":  # con il dito non esiste
+        if size_name == "desktop":  # con il dito: più sotto
             tip = page.locator("#map .map-tip")
             page.hover('#map button[aria-label="Hotel Due"]')
             due = tip.inner_text()
@@ -552,8 +553,8 @@ def stay_checks(browser):
               f"[{size_name}] le stelle, solo per chi le ha")
         flats = page.evaluate("() => [...document.querySelectorAll('.stay-flats a')].map(a => a.href)")
         check(flats == ["https://terremarine.it/", "https://solemarproperties.it/"], f"[{size_name}] i due siti per gli appartamenti")
-        tops = page.evaluate("() => ['.stay-flats', '#map', '#hotel-uno', '#hotel-tre'].map(s => document.querySelector(s).getBoundingClientRect().top)")
-        check(tops[0] < min(tops[1:]) and tops[2] < tops[3], f"[{size_name}] prima gli appartamenti, poi gli hotel convenzionati e gli altri")
+        tops = page.evaluate("() => ['.stay-early', '.stay-flats', '#map', '#hotel-uno', '#hotel-tre'].map(s => document.querySelector(s).getBoundingClientRect().top)")
+        check(tops[0] < tops[1] < min(tops[2:]) and tops[3] < tops[4], f"[{size_name}] prima l'avviso e gli appartamenti, poi gli hotel convenzionati e gli altri")
         page.click('#map button[aria-label="Hotel Tre"]')  # Playwright si ferma se un altro punto lo copre
         tre = page.locator("#hotel-tre").inner_text()
         check(page.locator("#hotels h3").count() == 2 and page.locator("#hotel-tre .stars").inner_text() == "★★★★"
@@ -590,6 +591,45 @@ def stay_checks(browser):
             return out.concat(over);
         }""")
         check(not bad and not errors, f"[{lang}] telefono, solo Lerici: scritte intere e «Villa Marigola» libera" + (f": {bad}" if bad else ""))
+        context.close()
+
+    # con il dito: il tocco mostra il riquadro, il suo pulsante porta all'hotel nell'elenco.
+    # anche su un telefono piccolo e con un carattere più largo (se quelli del sito non si caricano)
+    wide = "* { font-family: 'Courier New', monospace !important }"
+    for lang, label, size, css in [("it", "Cliccate qui per maggiori dettagli", SIZES["telefono"], ""), ("fr", "Cliquez ici pour plus de détails", SIZES["telefono"], wide),
+                                   ("en", "Tap here for more details", (360, 740), ""), ("it", "Cliccate qui per maggiori dettagli", (360, 740), wide)]:
+        what = f"[{lang}, {size[0]}px{', carattere largo' if css else ''}]"
+        context, page, errors = open_page(browser, "dove-dormire.html", lang, size, touch=True)
+        page.wait_for_selector(".hotel")
+        if css:
+            page.add_style_tag(content=css)
+        tip = page.locator("#map .map-tip")
+        bad = []
+        for i, h in enumerate(TEST_HOTELS):
+            page.locator("#view-all").tap()  # chiude il riquadro e rimette la mappa com'era
+            page.locator("#map .hotel-dot").nth(i).tap()
+            fine = tip.count() == 1 and h["name"] in tip.inner_text() and page.evaluate("""i => {
+                const r = e => e.getBoundingClientRect(), m = r(document.querySelector('#map')), t = r(document.querySelector('.map-tip')), d = r(document.querySelectorAll('#map .hotel-dot')[i]);
+                const x = d.left + d.width / 2, y = d.top + d.height / 2;
+                return t.left >= m.left && t.right <= m.right && t.top >= m.top && t.bottom <= m.bottom && y > m.top && y < m.bottom && (y < t.top || y > t.bottom || x < t.left || x > t.right);
+            }""", i)
+            if not fine:
+                bad.append(h["name"])
+        check(not bad and page.locator(".hotel[open]").count() == 0, f"{what} toccando un punto si apre il riquadro, dentro la mappa e senza coprire il punto" + (f" (no: {bad})" if bad else ""))
+        big = tip.locator("button").bounding_box()["height"] >= 43.5 and tip.locator("button").inner_text() == label
+        free = page.evaluate("""() => { const m = document.querySelector('#map').getBoundingClientRect(), out = [];
+            for (let x = 4; x < m.width - 4; x += 12) for (let y = 4; y < m.height - 4; y += 12)
+                if (!document.elementFromPoint(m.left + x, m.top + y)?.closest('.map-tip, button, .site-bar, .prova-bar')) out.push([x, y]);
+            return out[0]; }""")
+        page.locator("#map").tap(position={"x": free[0], "y": free[1]})
+        closed = tip.count() == 0
+        page.locator("#view-all").tap()
+        page.locator('#map button[aria-label="Hotel Due"]').tap()
+        tip.locator("button").tap()
+        page.wait_for_timeout(900)
+        y = page.locator("#hotel-due").bounding_box()["y"]
+        check(big and closed and tip.count() == 0 and page.locator("#hotel-due[open]").count() == 1 and 90 <= y < size[1] and not errors,
+              f"{what} «{label}» porta all'hotel; toccando altrove il riquadro si chiude" + (f": {errors[0]}" if errors else ""))
         context.close()
 
     # la mappa: zoom, trascinamento, inquadrature
@@ -671,14 +711,15 @@ def prova_checks(browser):
     page.wait_for_timeout(300)
     google.clear()  # da qui in poi siamo in prova: nessuna richiesta a Google
     sent.clear()
-    check(page.locator("#prova-bar").is_visible() and "niente viene inviato" in page.inner_text("#prova-bar"),
+    check(page.locator("#prova-bar").is_visible() and "non vengono salvate" in page.inner_text("#prova-bar"),
           "?prova=basilico → fascia gialla «Modalità di prova»")
     check(page.locator("#code-form").is_visible(), "in prova si vede la casella, non il codice vero ricordato")
     check(page.locator("#demo-codes button").count() == 6, "in prova ci sono i 6 codici finti")
     page.fill("#code", "ALICE-MAX")
     page.click("#code-btn")
     page.wait_for_selector("#code-error:not([hidden])")
-    check(True, "in prova un codice vero non funziona (solo quelli finti)")
+    check(True, "in prova un codice sconosciuto dà errore")
+    google.clear()  # con un codice finto, invece, nessuna richiesta a Google
     page.click("#demo-codes button >> text=LIMONE-4K7")
     page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7"))
     page.wait_for_selector("#rsvp-form:not([hidden])")
@@ -688,7 +729,7 @@ def prova_checks(browser):
     stored = page.evaluate("[localStorage.getItem('guestCode'), localStorage.getItem('guestCodeProva')]")
     check(json.loads(stored[0]) == real and "LIMONE-4K7" in (stored[1] or ""),
           "il codice vero ricordato non cambia (la prova ne usa uno suo)")
-    check(not google and not sent, "in prova non parte nessuna richiesta verso Google" +
+    check(not google and not sent, "in prova, con un codice finto, non parte nessuna richiesta verso Google" +
           (f" ({google[0][:80]})" if google else ""))
     page.click("#prova-exit")
     page.wait_for_url(re.compile(r"benvenuto\.html$"))
@@ -696,6 +737,33 @@ def prova_checks(browser):
     check(page.locator("#prova-bar").count() == 0 and "Alice e Max" in page.inner_text("#back-title"),
           "«Esci dalla prova» → sito normale, con il codice vero ricordato")
     check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    context.close()
+
+    # con un codice vero: si legge dal foglio (hotel veri), ma non si scrive mai; anche a sito chiuso
+    sent, google = [], []
+    old = {"updatedAt": "2027-01-01T10:00:00.000Z", "people": [{"name": n, "sunday": True, "monday": True, "aperitif": True, "boat": True, "diet": "vegan", "allergies": "Segreto"} for n in ("Alice", "Max")]}
+    context, page, errors = open_page(browser, "benvenuto.html", "it", query="&prova=basilico", site_open=False, sent=sent, guest=invite("ALICE-MAX", ("Alice", "Max")), previous=old)
+    context.on("request", lambda r: "script.google.com" in r.url and google.append(r.method + " " + r.url.split("?")[-1]))
+    page.fill("#code", "ALICE-MAX")
+    page.click("#code-btn")
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code=ALICE-MAX"))
+    page.wait_for_selector("#rsvp-form:not([hidden])")
+    check("Alice" in page.inner_text("#part1") and "Segreto" not in page.content(), "in prova un codice vero apre l'invito, senza le risposte già date")
+    for button, names in [("#next-1", ["sun"]), ("#send-2", ["mon", "ape"])]:
+        for name in names:
+            for who in (0, 1):
+                page.locator(f'input[name="{name}-{who}"][value="no"]').check(force=True)
+        page.click(button)
+    page.wait_for_selector("#thanks:not([hidden])")
+    seen = len(google)
+    page.goto((ROOT / "dove-dormire.html").as_uri() + "?code=ALICE-MAX")
+    page.wait_for_selector("#hotel-due")
+    page.evaluate("sessionStorage.removeItem('hotels')")
+    page.reload()
+    page.wait_for_selector("#hotel-due")
+    check(page.locator(".hotel").count() == 3 and page.locator("#prova-bar").is_visible(), "in prova un codice vero mostra gli hotel del foglio")
+    check(seen and len(google) > seen and not sent and all(g.startswith("GET ") for g in google), "con un codice vero la prova legge soltanto: nessun invio")
+    check(not errors, "codice vero in prova: nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
     context.close()
 
 
@@ -886,6 +954,8 @@ def rsvp_checks(browser):
     check(page.evaluate("window.scrollY") == 0, "entrando con il codice si resta in cima (prima le informazioni)")
     check("Conferma" in page.inner_text("#cta"), "chi non ha ancora risposto: «Conferma la presenza»")
     check("30 aprile 2027" in page.inner_text("#rsvp-form"), "la data limite si vede nel modulo")
+    check(page.evaluate("""() => [...document.querySelectorAll('#rsvp-form .event')].every(e => e.querySelector('h3') && e.querySelectorAll('p').length === 1 && !e.querySelector('dl, a'))""")
+          and page.locator("#rsvp-form .event").count() == 4, "accanto alle immagini dell'RSVP ci sono solo titolo e data")
     page.click("#next-1")
     check(visible("#err-1") and visible("#part1"), "senza risposte non si va avanti")
     pick(page, "sun-0", "yes")

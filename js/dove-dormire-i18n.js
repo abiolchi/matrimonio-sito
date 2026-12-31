@@ -15,7 +15,7 @@ window.STAY_TRANSLATIONS = {
     mapLabel: "Mappa del Golfo dei Poeti con Villa Marigola e gli hotel",
     viewAll: "Tutto il golfo", viewLerici: "Solo Lerici", zoomIn: "Ingrandisci", zoomOut: "Riduci",
     legendVilla: "Villa Marigola", legendHotel: "Punti verdi: hotel con tariffa agevolata per i nostri ospiti", legendOther: "Punti bianchi: altri hotel vicini, senza tariffa agevolata",
-    tipRate: "Tariffa agevolata per i nostri ospiti", tipNoRate: "Senza tariffa agevolata", tipMore: "Cliccate per i dettagli",
+    tipRate: "Tariffa agevolata per i nostri ospiti", tipNoRate: "Senza tariffa agevolata", tipMore: "Cliccate per i dettagli", tipOpen: "Cliccate qui per maggiori dettagli",
     groupOffer: "Hotel convenzionati", legendInfo: "Hotel non convenzionati", infoNote: "A titolo informativo: sono vicini alla villa e a Lerici, ma non abbiamo tariffe agevolate. La fascia di prezzo è indicativa: prezzi pubblici per il 18–20 settembre 2027, visti a dicembre 2026.",
     askHotel: "da chiedere all'hotel", stars: "{n} stelle",
     hotelsTitle: "Hotel convenzionati e non", listHint: "Toccate un hotel per vedere camere e prezzi.",
@@ -30,7 +30,7 @@ window.STAY_TRANSLATIONS = {
     foot: "«A notte/pp» è il prezzo a persona, in due nella doppia meno cara; aprendo un hotel trovate i prezzi a camera. Fasce, per la doppia meno cara a camera: € fino a 100 €, €€ fino a 150 €, €€€ fino a 200 €, €€€€ oltre. I tempi sono stime, senza traffico.",
     coast: "Costa: geoBoundaries",
     footer: "Con amore, Alice & Max",
-    provaBanner: "Modalità di prova: niente viene inviato a Google.", provaExit: "Esci dalla prova"
+    provaBanner: "Modalità di prova: le risposte non vengono salvate nel foglio.", provaExit: "Esci dalla prova"
   },
   fr: {
     loading: "Un instant, nous chargeons les hôtels…",
@@ -47,7 +47,7 @@ window.STAY_TRANSLATIONS = {
     mapLabel: "Carte du golfe des Poètes avec Villa Marigola et les hôtels",
     viewAll: "Tout le golfe", viewLerici: "Lerici seulement", zoomIn: "Agrandir", zoomOut: "Réduire",
     legendVilla: "Villa Marigola", legendHotel: "Points verts : hôtels à tarif préférentiel pour nos invités", legendOther: "Points blancs : autres hôtels proches, sans tarif préférentiel",
-    tipRate: "Tarif préférentiel pour nos invités", tipNoRate: "Sans tarif préférentiel", tipMore: "Cliquez pour les détails",
+    tipRate: "Tarif préférentiel pour nos invités", tipNoRate: "Sans tarif préférentiel", tipMore: "Cliquez pour les détails", tipOpen: "Cliquez ici pour plus de détails",
     groupOffer: "Avec tarif préférentiel", legendInfo: "Sans tarif préférentiel", infoNote: "À titre d'information : ils sont proches de la villa et de Lerici, mais nous n'y avons pas de tarif préférentiel. La catégorie de prix est indicative : prix publics pour les 18–20 septembre 2027, relevés en décembre 2026.",
     askHotel: "à demander à l'hôtel", stars: "{n} étoiles",
     hotelsTitle: "Hôtels, avec ou sans tarif préférentiel", listHint: "Touchez un hôtel pour voir les chambres et les prix.",
@@ -62,7 +62,7 @@ window.STAY_TRANSLATIONS = {
     foot: "« La nuit/pers. » : prix par personne, à deux dans la double la moins chère ; ouvrez un hôtel pour voir les prix par chambre. Catégories, selon le prix par chambre de la double la moins chère : € jusqu'à 100 €, €€ jusqu'à 150 €, €€€ jusqu'à 200 €, €€€€ au-delà. Les temps de trajet sont estimés, hors circulation.",
     coast: "Côte : geoBoundaries",
     footer: "Avec amour, Alice & Max",
-    provaBanner: "Mode test : rien n'est envoyé à Google.", provaExit: "Quitter le mode test"
+    provaBanner: "Mode test : les réponses ne sont pas enregistrées.", provaExit: "Quitter le mode test"
   },
   en: {
     loading: "One moment, we're loading the hotels…",
@@ -79,7 +79,7 @@ window.STAY_TRANSLATIONS = {
     mapLabel: "Map of the Gulf of Poets with Villa Marigola and the hotels",
     viewAll: "The whole gulf", viewLerici: "Lerici only", zoomIn: "Zoom in", zoomOut: "Zoom out",
     legendVilla: "Villa Marigola", legendHotel: "Green dots: hotels with a special rate for our guests", legendOther: "White dots: other hotels nearby, no special rate",
-    tipRate: "Special rate for our guests", tipNoRate: "No special rate", tipMore: "Click for details",
+    tipRate: "Special rate for our guests", tipNoRate: "No special rate", tipMore: "Click for details", tipOpen: "Tap here for more details",
     groupOffer: "With a special rate", legendInfo: "Without a special rate", infoNote: "For information only: they're close to the villa and to Lerici, but we have no special rates there. The price range is only a guide: public prices for 18–20 September 2027, checked in December 2026.",
     askHotel: "ask the hotel", stars: "{n} stars",
     hotelsTitle: "Hotels, with or without a special rate", listHint: "Tap a hotel to see rooms and prices.",
@@ -94,6 +94,6 @@ window.STAY_TRANSLATIONS = {
     foot: "“A night/pp” is the price per person, for two people sharing the cheapest double; open a hotel to see prices per room. Ranges, by room price of the cheapest double: € up to €100, €€ up to €150, €€€ up to €200, €€€€ above. Travel times are estimates without traffic.",
     coast: "Coastline: geoBoundaries",
     footer: "With love, Alice & Max",
-    provaBanner: "Test mode: nothing is sent to Google.", provaExit: "Leave test mode"
+    provaBanner: "Test mode: answers are not saved.", provaExit: "Leave test mode"
   }
 };

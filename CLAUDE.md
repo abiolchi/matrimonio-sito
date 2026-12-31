@@ -25,7 +25,7 @@ Leggi anche README.md e apps-script/GUIDA.md.
 - **Area personale** = `sito-completo.html`, solo con il codice (`?code=…` o quello ricordato; senza codice → `benvenuto.html`).
   Entrando si resta in cima (prima le informazioni); «Non sei tu?» dimentica il codice e torna al benvenuto.
   Banda fissa `.site-bar` (A & M, lingue, menu che scorre di lato sul telefono). Sezioni in quest'ordine (`AREA_SECTIONS` nei controlli):
-  `#day` Il matrimonio (domenica) · `#saturday` Il giorno prima (civile, orario da definire, tarda mattinata; niente cenno al rinfresco; sotto, apericena di benvenuto offerta, da definire; il giro in barca **non** sta qui, solo nell'RSVP, perché non lo offrono Alice e Max) · `#rsvp` · `#travel` Come arrivare (aereo, treno, auto, parcheggi, Villa Marigola) · `#stay` Dove dormire (mappa hotel) · `#around` Cosa fare in zona.
+  `#day` Il matrimonio (domenica) · `#saturday` Il giorno prima (civile, orario da definire, tarda mattinata; niente cenno al rinfresco; sotto, apericena di benvenuto offerta, da definire; il giro in barca **non** sta qui, solo nell'RSVP, perché non lo offrono Alice e Max) · `#rsvp` · `#travel` Come arrivare (tre riquadri: aereo, treno, auto; i parcheggi di Lerici e di Villa Marigola sono dentro «In auto») · `#stay` Dove dormire (mappa hotel) · `#around` Cosa fare in zona.
   È uno **scheletro**: «presto qui» / «In preparazione» da riempire; ogni evento ha la riga Dress code (domenica `dressFormal`, civile e apericena `dressSummer`; la barca non ce l'ha). Lista di cosa scrivere in `DA-COMPLETARE.md`.
 
 ## La vecchia save the date (`save-the-date.html`, senza link)
@@ -57,8 +57,9 @@ Leggi anche README.md e apps-script/GUIDA.md.
 - RSVP personalizzato, senza Tally:
   - codice personale per invito (`LIMONE-4K7`), anche via link `?code=…`;
   - dati in Google Sheet + Apps Script (`apps-script/Code.gs`), con le schede Invitati, Risposte (una riga per persona, sostituite a ogni modifica), Storico e Riepilogo;
-  - Modalità di prova (`js/prova.js`, caricato subito dopo `js/config.js`): `?prova=basilico` sul sito vero (sessionStorage, fascia gialla, «Esci dalla prova») oppure `endpoint` vuoto in locale. Invitati finti in `window.PROVA.guests` (gli stessi di TEST_GUESTS in Code.gs); nessuna richiesta a Google; in prova il benvenuto ricorda il codice in `guestCodeProva`, non in `guestCode`.
+  - Modalità di prova (`js/prova.js`, caricato subito dopo `js/config.js`): `?prova=basilico` sul sito vero (sessionStorage, fascia gialla, «Esci dalla prova») oppure `endpoint` vuoto in locale. Invitati finti in `window.PROVA.guests` (gli stessi di TEST_GUESTS in Code.gs); con quei codici nessuna richiesta a Google. Con un codice vero `PROVA.lookup` legge dal foglio nomi e hotel (senza le risposte già date); non si scrive mai (niente POST). In prova il benvenuto ricorda il codice in `guestCodeProva`, non in `guestCode`.
   - Flusso (`EVENTS` in `js/main.js`), una riga per persona, **tutti gli inviti a tutti gli eventi**:
+    Accanto all'immagine di ogni evento solo titolo e data (`.event-date`): orari, luoghi e dress code stanno già nelle sezioni sopra. Sotto, una frase solo per apericena e barca.
     1. Parte 1 domenica: sì/no (riquadro giallo sunYes / sunNo) + dieta (none/vegetarian/vegan) e allergie di chi viene.
     2. Parte 2 sabato: civile + apericena; messaggio (msgBoth / msgSundayOnly / msgMondayOnly / msgNone) dopo entrambe; cibo solo per chi non viene domenica. Se non viene nessuno si invia da qui.
     3. Parte 3: interesse per la barca (solo a chi viene) + email facoltativa se `needsEmail`.
@@ -94,10 +95,10 @@ Leggi anche README.md e apps-script/GUIDA.md.
   - `tier` degli hotel informativi: dalla doppia meno cara con cancellazione gratuita, prezzo pubblico per il 18–20/9/2027 (stesse soglie degli altri); la data in cui li abbiamo visti è in `infoNote`: aggiornarla se si ricontrollano.
   - `was` = prezzo pieno («anziché …»). Lo sconto è uno solo se è uguale per tutte le camere, altrimenti è scritto camera per camera (mai la media); senza `was` si legge «già incluso nei prezzi indicati».
   - Nell'elenco il prezzo «da … a notte/pp» è a persona: la doppia meno cara divisa per due (mai la singola né l'uso singola). Dentro l'hotel i prezzi sono a camera, e anche le fasce €.
-  - Passando il mouse su un punto (o con Tab) compare un riquadro con le informazioni essenziali (`tip` in `js/dove-dormire.js`); con il dito no, il tocco apre subito l'hotel. La spiegazione dei punti verdi e bianchi sta sopra la mappa (`.map-key`).
+  - Passando il mouse su un punto (o con Tab) compare un riquadro con le informazioni essenziali (`tip` in `js/dove-dormire.js`); con il dito compare toccando il punto, con il pulsante «Cliccate qui per maggiori dettagli» (`tipOpen`) che porta all'hotel nell'elenco; toccando altrove si chiude. La spiegazione dei punti verdi e bianchi sta sopra la mappa (`.map-key`).
 - Pagina `dove-dormire.html` (`css/dove-dormire.css`, `js/dove-dormire-i18n.js` = `window.STAY_TRANSLATIONS`, `js/dove-dormire.js`): mappa ed elenco. Chiusa come il resto (`siteOpen`), senza codice → benvenuto.
   `js/mappa.js` (`window.hotelMap`) disegna la mappa su `js/costa.js`, senza servizi esterni; la usa anche l'anteprima `#stay-map-link` dell'area personale (compare solo se arrivano hotel).
-  `js/main.js` tiene gli hotel in `sessionStorage` `hotels`, così la pagina si apre subito. In prova si vedono due hotel inventati (`window.PROVA.hotels`).
+  `js/main.js` tiene gli hotel in `sessionStorage` `hotels`, così la pagina si apre subito. In prova, con i codici finti, si vedono hotel inventati (`window.PROVA.hotels`); con un codice vero quelli del foglio.
 
 ## Regole
 - Ogni Pull Request verso main deve passare **«Controllo del sito»** (`.github/workflows/controllo-sito.yml` → `tests/controlla_sito.py`, Python + Playwright, rete Google finta). Se cambi comportamento (testi, prefissi, campi, ID degli elementi, regole di «Controlla i contatti»), aggiorna anche i controlli e lanciali in locale prima del push.
