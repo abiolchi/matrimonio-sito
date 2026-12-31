@@ -59,6 +59,7 @@ Leggi anche README.md e apps-script/GUIDA.md.
   - dati in Google Sheet + Apps Script (`apps-script/Code.gs`), con le schede Invitati, Risposte (una riga per persona, sostituite a ogni modifica), Storico e Riepilogo;
   - Modalità di prova (`js/prova.js`, caricato subito dopo `js/config.js`): `?prova=basilico` sul sito vero (sessionStorage, fascia gialla, «Esci dalla prova») oppure `endpoint` vuoto in locale. Invitati finti in `window.PROVA.guests` (gli stessi di TEST_GUESTS in Code.gs); con quei codici nessuna richiesta a Google. Con un codice vero `PROVA.lookup` legge dal foglio nomi e hotel (senza le risposte già date); non si scrive mai (niente POST). In prova il benvenuto ricorda il codice in `guestCodeProva`, non in `guestCode`.
   - Flusso (`EVENTS` in `js/main.js`), una riga per persona, **tutti gli inviti a tutti gli eventi**:
+    Accanto all'immagine di ogni evento solo titolo e data (`.event-date`): orari, luoghi e dress code stanno già nelle sezioni sopra. Sotto, una frase solo per apericena e barca.
     1. Parte 1 domenica: sì/no (riquadro giallo sunYes / sunNo) + dieta (none/vegetarian/vegan) e allergie di chi viene.
     2. Parte 2 sabato: civile + apericena; messaggio (msgBoth / msgSundayOnly / msgMondayOnly / msgNone) dopo entrambe; cibo solo per chi non viene domenica. Se non viene nessuno si invia da qui.
     3. Parte 3: interesse per la barca (solo a chi viene) + email facoltativa se `needsEmail`.

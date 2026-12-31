@@ -247,7 +247,7 @@ main section[id] { scroll-margin-top: 112px; }
 }
 .event img { width: 140px; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
 .event h3 { font-style: italic; font-size: 30px; line-height: 1.15; margin-bottom: 4px; }
-.event .facts { font-size: 15px; }
+.event-date { margin: 6px 0 0; }
 .part-label { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; color: var(--navy-soft); }
 
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }

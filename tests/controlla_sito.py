@@ -954,6 +954,8 @@ def rsvp_checks(browser):
     check(page.evaluate("window.scrollY") == 0, "entrando con il codice si resta in cima (prima le informazioni)")
     check("Conferma" in page.inner_text("#cta"), "chi non ha ancora risposto: «Conferma la presenza»")
     check("30 aprile 2027" in page.inner_text("#rsvp-form"), "la data limite si vede nel modulo")
+    check(page.evaluate("""() => [...document.querySelectorAll('#rsvp-form .event')].every(e => e.querySelector('h3') && e.querySelectorAll('p').length === 1 && !e.querySelector('dl, a'))""")
+          and page.locator("#rsvp-form .event").count() == 4, "accanto alle immagini dell'RSVP ci sono solo titolo e data")
     page.click("#next-1")
     check(visible("#err-1") and visible("#part1"), "senza risposte non si va avanti")
     pick(page, "sun-0", "yes")
