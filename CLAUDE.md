@@ -91,6 +91,7 @@ Leggi anche README.md e apps-script/GUIDA.md.
   - Due gruppi: con tariffa per gli ospiti (punto verde) e `info: true` = «Altri hotel vicini», a titolo informativo (punto bianco e blu): solo dati pubblici (stelle, parcheggio, sito, tempi), mai preventivi né a che punto siamo con loro.
   - Campi: come in REGOLE.md; `null` = «da definire»; `same: true` = stesse camere della riga prima; email solo generiche (info@…), mai quelle con il nome di un referente.
   - Nell'elenco il prezzo «da … a notte/pp» è a persona: la doppia meno cara divisa per due (mai la singola né l'uso singola). Dentro l'hotel i prezzi sono a camera, e anche le fasce €.
+  - Passando il mouse su un punto (o con Tab) compare un riquadro con le informazioni essenziali (`tip` in `js/dove-dormire.js`); con il dito no, il tocco apre subito l'hotel. La spiegazione dei punti verdi e bianchi sta sopra la mappa (`.map-key`).
 - Pagina `dove-dormire.html` (`css/dove-dormire.css`, `js/dove-dormire-i18n.js` = `window.STAY_TRANSLATIONS`, `js/dove-dormire.js`): mappa ed elenco. Chiusa come il resto (`siteOpen`), senza codice → benvenuto.
   `js/mappa.js` (`window.hotelMap`) disegna la mappa su `js/costa.js`, senza servizi esterni; la usa anche l'anteprima `#stay-map-link` dell'area personale (compare solo se arrivano hotel).
   `js/main.js` tiene gli hotel in `sessionStorage` `hotels`, così la pagina si apre subito. In prova si vedono due hotel inventati (`window.PROVA.hotels`).

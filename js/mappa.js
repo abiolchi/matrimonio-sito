@@ -3,8 +3,9 @@
    Nessun servizio esterno. La usano dove-dormire.html (si sposta e si ingrandisce)
    e l'anteprima in sito-completo.html (ferma).
 
-   window.hotelMap(elemento, { live: true, onPick: function (id) {} })
+   window.hotelMap(elemento, { live: true, onPick: function (id) {}, tip: function (hotel) {} })
      → { setHotels(lista), placeLabels(municipio, nota), fit("all" | "lerici"), zoom(fattore), select(id) }
+   tip: l'elemento con le informazioni essenziali, mostrato passando il mouse su un punto (o arrivandoci con Tab).
    ========================================================= */
 
 (function () {
@@ -98,15 +99,43 @@
       el.className = "hotel-dot" + (h.info ? " info" : "");
       if (live) {
         el.type = "button";
-        el.title = h.name;
         el.setAttribute("aria-label", h.name);
-        el.addEventListener("click", function () { opts.onPick(h.id); });
+        el.addEventListener("click", function () { hideTip(); opts.onPick(h.id); });
+        // con il dito niente riquadro: il tocco apre subito l'hotel nell'elenco
+        el.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") showTip(h, el); });
+        el.addEventListener("pointerleave", hideTip);
+        el.addEventListener("focus", function () { if (el.matches(":focus-visible")) showTip(h, el); });
+        el.addEventListener("blur", hideTip);
       }
       dots[h.id] = pin(h, el);
       pins[pins.length - 1].hotel = true;
     }
 
+    var tip = null;
+    function hideTip() {
+      if (!tip) return;
+      tip.dot.removeAttribute("aria-describedby");
+      tip.el.remove();
+      tip = null;
+    }
+    function showTip(h, dot) {
+      hideTip();
+      var el = document.createElement("div");
+      el.className = "map-tip";
+      el.id = "map-tip";
+      el.setAttribute("role", "tooltip");
+      el.appendChild(opts.tip(h));
+      box.appendChild(el);
+      dot.setAttribute("aria-describedby", "map-tip");
+      tip = { el: el, dot: dot };
+      // sopra il punto; se non c'è posto, sotto. Sempre dentro la mappa
+      var x = parseFloat(dot.style.left), y = parseFloat(dot.style.top), w = el.offsetWidth, t = el.offsetHeight;
+      el.style.left = clamp(x - w / 2, 6, Math.max(6, box.clientWidth - w - 6)) + "px";
+      el.style.top = (y - 20 - t >= 6 ? y - 20 - t : y + 20) + "px";
+    }
+
     function draw() {
+      hideTip();
       var w = box.clientWidth, h = box.clientHeight;
       if (!w || !h) return;
       sea.setAttribute("viewBox", [view.x - w / 2 / view.s, view.y - h / 2 / view.s, w / view.s, h / view.s].join(" "));
@@ -206,6 +235,7 @@
         zoomAt(Math.exp(-clamp(e.deltaY, -60, 60) / 200), p.x, p.y);
       }, { passive: false });
       box.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") hideTip();
         if (e.target !== box) return;
         var step = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
         if (step) move(step[0], step[1]);

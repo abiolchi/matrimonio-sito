@@ -62,7 +62,7 @@
 
   var hotels = [], status = "loading"; // "loading" | "ok" | "empty" | "error"
   var open = null; // hotel aperto nell'elenco
-  var map = window.hotelMap($("map"), { live: true, onPick: function (id) {
+  var map = window.hotelMap($("map"), { live: true, tip: tip, onPick: function (id) {
     show(id);
     var row = $("hotel-" + id);
     row.querySelector("summary").focus({ preventScroll: true });
@@ -75,6 +75,33 @@
     map.select(id);
   }
 
+  function price(h) { // a persona, in due nella doppia meno cara
+    return doubles(h).length ? t("from", { p: euro(cheapest(doubles(h)) / 2) }) : "";
+  }
+  function place(h) { // zona e stelle; se le stelle non le sappiamo, non si scrive niente
+    var area = el("span", "hotel-area", h.area);
+    if (h.stars) {
+      var stars = el("span", "stars", "★".repeat(h.stars));
+      stars.setAttribute("role", "img");
+      stars.setAttribute("aria-label", t("stars", { n: h.stars }));
+      area.appendChild(stars);
+    }
+    return area;
+  }
+  // Il riquadro che compare sulla mappa passando sopra un punto
+  function tip(h) {
+    var box = el("div");
+    box.appendChild(el("strong", "", h.name));
+    box.appendChild(place(h));
+    box.appendChild(el("span", h.info ? "tip-rate" : "tip-rate green", t(h.info ? "tipNoRate" : "tipRate")));
+    if (!h.info && price(h)) box.appendChild(el("b", "", price(h)));
+    if (!h.info && h.until) box.appendChild(el("span", "", t("until", { d: h.until[lang] })));
+    box.appendChild(el("span", "", t("car") + ": " + t("minutes", { n: h.car })));
+    if (h.walk) box.appendChild(el("span", "", t("walk") + ": " + t("minutes", { n: h.walk })));
+    box.appendChild(el("small", "", t("tipMore")));
+    return box;
+  }
+
   function card(h) {
     var d = el("details", "hotel");
     d.id = "hotel-" + h.id;
@@ -82,14 +109,7 @@
 
     var sum = el("summary"), left = el("span", "hotel-main"), right = el("span", "hotel-price");
     left.appendChild(el("span", "hotel-name", h.name));
-    var area = el("span", "hotel-area", h.area);
-    if (h.stars) { // se non le sappiamo, non si scrive niente
-      var stars = el("span", "stars", "★".repeat(h.stars));
-      stars.setAttribute("role", "img");
-      stars.setAttribute("aria-label", t("stars", { n: h.stars }));
-      area.appendChild(stars);
-    }
-    left.appendChild(area);
+    left.appendChild(place(h));
     if (!h.info) left.appendChild(el("span", "hotel-until", h.until ? t("until", { d: h.until[lang] }) : t("untilTbd")));
     if (!h.info) {
       var n = tier(h), range = el("span", "tier");
@@ -98,8 +118,7 @@
       range.appendChild(document.createTextNode("€".repeat(n)));
       range.appendChild(el("i", "", "€".repeat(4 - n)));
       right.appendChild(range);
-      // a persona, in due nella doppia meno cara
-      if (doubles(h).length) right.appendChild(el("span", "hotel-from", t("from", { p: euro(cheapest(doubles(h)) / 2) })));
+      if (price(h)) right.appendChild(el("span", "hotel-from", price(h)));
     }
     sum.appendChild(left); sum.appendChild(right);
     d.appendChild(sum);
@@ -172,7 +191,10 @@
     [["groupOffer", null, function (h) { return !h.info; }], ["legendInfo", "infoNote", function (h) { return h.info; }]].forEach(function (g) {
       var list = hotels.filter(g[2]);
       if (!list.length) return;
-      box.appendChild(el("h3", "", t(g[0])));
+      var title = el("h3", "", t(g[0])), dot = el("i", g[1] ? "dot info" : "dot"); // lo stesso punto della mappa
+      dot.setAttribute("aria-hidden", "true");
+      title.prepend(dot);
+      box.appendChild(title);
       if (g[1]) box.appendChild(el("p", "", t(g[1])));
       var group = el("div", "hotel-group");
       list.forEach(function (h) { group.appendChild(card(h)); });

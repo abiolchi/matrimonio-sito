@@ -519,6 +519,19 @@ def stay_checks(browser):
         check(page.locator(".hotel-name").first.inner_text() == "Hotel <b>Uno</b>", f"[{size_name}] i nomi sono scritti come testo")
         check("49,75" in page.locator("#hotel-due .hotel-from").inner_text() and "/pers." in page.locator("#hotel-due .hotel-from").inner_text(),
               f"[{size_name}] nell'elenco il prezzo è a persona: metà della doppia meno cara")
+        if size_name == "desktop":  # con il dito non esiste
+            tip = page.locator("#map .map-tip")
+            page.hover('#map button[aria-label="Hotel Due"]')
+            due = tip.inner_text()
+            page.hover('#map button[aria-label="Hotel Tre"]')
+            tre = tip.inner_text()
+            inside = page.evaluate("() => { const m = document.querySelector('#map').getBoundingClientRect(), t = document.querySelector('.map-tip').getBoundingClientRect(); return t.left >= m.left && t.right <= m.right && t.top >= m.top && t.bottom <= m.bottom; }")
+            page.hover("h1")
+            check("49,75" in due and "Tarif préférentiel" in due and "★★★★" in due and "15 min" in due
+                  and "Sans tarif" in tre and "€" not in tre and inside and tip.count() == 0,
+                  "passando sopra un punto si vedono le informazioni essenziali, dentro la mappa")
+        check(page.locator(".map-key").inner_text().startswith("Points verts : hôtels à tarif préférentiel"),
+              f"[{size_name}] sopra la mappa è scritto che i punti verdi hanno la tariffa agevolata")
         page.click('#map button[aria-label="Hotel Due"]')
         body = page.locator("#hotel-due")
         page.wait_for_timeout(700)
