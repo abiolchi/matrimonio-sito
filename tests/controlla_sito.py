@@ -451,9 +451,18 @@ def area_checks(browser):
         menu = page.evaluate("() => ['it', 'fr', 'en'].flatMap(l => [...document.querySelectorAll('.site-nav a')].map(a => TRANSLATIONS[l][a.dataset.i18n]))")
         check(len(menu) == 3 * len(AREA_MENU) and all(len(m.split()) <= 2 for m in menu), f"[{size_name}] voci del menu di una o due parole, nelle tre lingue")
         wide = page.evaluate("""() => { const now = document.querySelector('[data-lang][aria-pressed=true]').dataset.lang, n = document.querySelector('.site-nav');
+            n.style.fontFamily = "Arial, 'Liberation Sans'"; if (innerWidth < 600) n.style.fontSize = '12.4px'; // qui Jost non si scarica: così le parole sono larghe uguale
             const out = ['it', 'fr', 'en'].filter(l => { document.querySelector(`[data-lang=${l}]`).click(); return n.scrollWidth > n.clientWidth; });
-            document.querySelector(`[data-lang=${now}]`).click(); return out; }""")
+            document.querySelector(`[data-lang=${now}]`).click(); n.style.fontFamily = n.style.fontSize = ''; return out; }""")
         check(not wide, f"[{size_name}] il menu ci sta tutto senza scorrere, nelle tre lingue" + (f" (non ci sta: {wide})" if wide else ""))
+        lit = page.evaluate("""async () => { const out = [], root = document.documentElement; root.style.scrollBehavior = 'auto';
+            for (const id of [null, 'day', 'saturday', 'rsvp', 'travel', 'stay', 'around', 'faq', 'contact', null]) {
+                if (id) document.getElementById(id).scrollIntoView(); else window.scrollTo(0, 0);
+                await new Promise(r => setTimeout(r, 120));
+                out.push([...document.querySelectorAll('.site-nav a[aria-current]')].map(a => a.getAttribute('href').slice(1)).join());
+            }
+            root.style.scrollBehavior = ''; return out; }""")
+        check(lit == ["", "day", "day", "rsvp", "travel", "stay", "around", "faq", "faq", ""], f"[{size_name}] nel menu si evidenzia la sezione che si guarda" + ("" if lit[1:3] == ["day", "day"] and lit[-1] == "" else f" ({lit})"))
         page.click('.site-nav a[href="#travel"]')
         page.wait_for_timeout(900)
         ok = page.evaluate("""() => {
@@ -485,7 +494,7 @@ def area_checks(browser):
     check(tell == [["#contact", "italic", True, True]] * 2, "«Diteci dove alloggiate»: in evidenza con la casetta, in «Dove dormire» e nelle FAQ" + ("" if len(tell) == 2 else f" ({tell})"))
     page.click('#faq [data-i18n="tellUs"]')
     check(page.locator("#faq details").count() == 6 and page.url.endswith("#contact"), "FAQ: sei domande; quella sulla navetta porta al modulo sotto")
-    page.wait_for_timeout(900)
+    page.wait_for_function("() => { const y = scrollY, same = window.lastY === y; window.lastY = y; return same; }", polling=300)
     under = page.evaluate("document.querySelector('#contact h3').getBoundingClientRect().top - document.querySelector('.site-bar').getBoundingClientRect().bottom")
     check(0 <= under < 200, "contatti: arrivando dal link, il titolo del modulo si vede sotto la banda" + ("" if 0 <= under < 200 else f" ({under})"))
     page.click("#message-send")

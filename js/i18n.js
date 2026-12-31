@@ -14,7 +14,7 @@ window.TRANSLATIONS = {
   it: {
     /* Area personale: sezioni (scheletro, da completare: vedi DA-COMPLETARE.md) */
     navProgramme: "Programma",
-    navTravel: "Viaggio",
+    navTravel: "Come arrivare",
     navStay: "Alloggio",
     navAround: "Dintorni",
     navFaq: "Domande",
@@ -129,7 +129,7 @@ window.TRANSLATIONS = {
     arBeach3Body: "Sull'isola Palmaria: sassi levigati e acqua turchese. Ci si arriva a piedi o in barca.",
     photoCredits: "Foto di Tellaro e della Palmaria (ridimensionate):",
     faqTitle: "Domande frequenti",
-    faq1: "Ci sarà una navetta?",
+    faq1: "Ci sarà una navetta domenica?",
     faq1Body: "Non lo sappiamo ancora. Quando avete prenotato, fateci sapere dove alloggiate: in base a questo vedremo se possiamo organizzare una navetta per chi viene senza auto.",
     faq1Body_one: "Non lo sappiamo ancora. Quando hai prenotato, facci sapere dove alloggi: in base a questo vedremo se possiamo organizzare una navetta per chi viene senza auto.",
     faq2: "Si può venire senza auto?",
@@ -314,7 +314,7 @@ window.TRANSLATIONS = {
   fr: {
     /* Area personale: sezioni (scheletro, da completare: vedi DA-COMPLETARE.md) */
     navProgramme: "Programme",
-    navTravel: "Trajet",
+    navTravel: "Accès",
     navStay: "Logement",
     navAround: "Alentours",
     navFaq: "Questions",
@@ -415,7 +415,7 @@ window.TRANSLATIONS = {
     arBeach3Body: "Sur l'île de Palmaria : galets polis et eau turquoise. On y arrive à pied ou en bateau.",
     photoCredits: "Photos de Tellaro et de Palmaria (redimensionnées) :",
     faqTitle: "Questions fréquentes",
-    faq1: "Y aura-t-il une navette ?",
+    faq1: "Y aura-t-il une navette dimanche ?",
     faq1Body: "Nous ne le savons pas encore. Quand vous aurez réservé, dites-nous où vous logez : nous verrons alors si nous pouvons organiser une navette pour ceux qui viennent sans voiture.",
     faq2: "Peut-on venir sans voiture ?",
     faq2Body: "Oui : on arrive en train à La Spezia Centrale ou à Sarzana, puis on rejoint Lerici en bus ou en taxi. La voiture reste toutefois plus pratique, surtout le soir. Sans voiture, nous vous conseillons un logement à Lerici ou à San Terenzo.",
@@ -555,7 +555,7 @@ window.TRANSLATIONS = {
   en: {
     /* Area personale: sezioni (scheletro, da completare: vedi DA-COMPLETARE.md) */
     navProgramme: "Programme",
-    navTravel: "Travel",
+    navTravel: "Getting here",
     navStay: "Stay",
     navAround: "Nearby",
     navFaq: "Questions",
@@ -656,7 +656,7 @@ window.TRANSLATIONS = {
     arBeach3Body: "On Palmaria island: smooth pebbles and turquoise water. You can get there on foot or by boat.",
     photoCredits: "Photos of Tellaro and Palmaria (resized):",
     faqTitle: "Frequently asked questions",
-    faq1: "Will there be a shuttle?",
+    faq1: "Will there be a shuttle on Sunday?",
     faq1Body: "We don't know yet. Once you've booked, let us know where you're staying: we'll then see whether we can organise a shuttle for those coming without a car.",
     faq2: "Can I come without a car?",
     faq2Body: "Yes: take the train to La Spezia Centrale or Sarzana, then a bus or taxi to Lerici. A car is more convenient though, especially in the evening. Without one, we recommend staying in Lerici or San Terenzo.",

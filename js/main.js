@@ -817,6 +817,42 @@
   $("message-text").addEventListener("input", function () { $("message-error").hidden = true; $("message-done").hidden = true; });
 
   /* =========================================================
+     Menu: la voce della sezione che si sta guardando
+     ========================================================= */
+
+  var menu = document.querySelector(".site-nav");
+  var bar = document.querySelector(".site-bar");
+  var menuLinks = [].slice.call(menu.querySelectorAll("a"));
+  var menuWaiting = false;
+
+  function markMenu() {
+    menuWaiting = false;
+    // la sezione che passa a un terzo dello schermo; in fondo alla pagina, sempre l'ultima
+    var line = bar.offsetHeight + (window.innerHeight - bar.offsetHeight) / 3;
+    var end = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    var now = null;
+    menuLinks.forEach(function (a) {
+      var top = document.querySelector(a.getAttribute("href")).getBoundingClientRect().top;
+      if (top <= line || end) now = a; // «Programma» vale anche per il giorno prima, che sta fra #day e #rsvp
+    });
+    menuLinks.forEach(function (a) {
+      if (a !== now) a.removeAttribute("aria-current");
+      else if (!a.hasAttribute("aria-current")) {
+        a.setAttribute("aria-current", "true");
+        // sugli schermi stretti il menu scorre di lato: la voce attiva resta in vista
+        menu.scrollLeft = a.offsetLeft - menu.offsetLeft - (menu.clientWidth - a.offsetWidth) / 2;
+      }
+    });
+  }
+  function menuSoon() {
+    if (menuWaiting) return;
+    menuWaiting = true;
+    requestAnimationFrame(markMenu);
+  }
+  window.addEventListener("scroll", menuSoon, { passive: true });
+  window.addEventListener("resize", menuSoon);
+
+  /* =========================================================
      Avvio
      ========================================================= */
 

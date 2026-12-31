@@ -77,6 +77,8 @@ nav a { text-decoration: none; }
 .site-nav::-webkit-scrollbar { display: none; }
 .site-nav a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .site-nav a:hover { text-decoration: underline; }
+/* la sezione che si sta guardando (markMenu in js/main.js): una riga, così le voci non si spostano */
+.site-nav a[aria-current] { color: var(--navy); text-decoration: none; box-shadow: inset 0 -3px 0 var(--lemon); }
 /* le sezioni si fermano sotto la banda quando si clicca il menu */
 main section[id] { scroll-margin-top: 112px; }
 
@@ -221,7 +223,7 @@ main section[id] { scroll-margin-top: 112px; }
 }
 .panel-cover { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
 .panel-inner { padding: 40px 40px 48px; }
-#contact { width: 100%; margin-top: 56px; scroll-margin-top: 112px; } /* sotto la banda fissa */
+#contact { width: 100%; margin-top: 56px; }
 #contact h3 { margin: 0; font-style: italic; font-size: 28px; }
 .panel-head { text-align: center; margin-bottom: 24px; }
 .panel-head p { margin: 4px 0 0; color: var(--navy-soft); }
@@ -400,7 +402,7 @@ footer p { margin: 0; }
   .card-icon, .card-wide .card-icon { aspect-ratio: 3 / 1; }
   .card-icon svg { width: 72px; height: 72px; }
   .site-bar .wrap { padding-left: 14px; padding-right: 14px; }
-  .site-nav { gap: 4px 8px; font-size: 13px; } /* tutte e sei le voci senza scorrere, su uno schermo da 390px */
+  .site-nav { gap: 4px 7px; font-size: 13px; } /* tutte e sei le voci senza scorrere, su uno schermo da 390px */
   .saturday, .info-section { padding-top: 64px; padding-bottom: 56px; }
   h2 { font-size: 42px; }
   nav { gap: 16px; }
