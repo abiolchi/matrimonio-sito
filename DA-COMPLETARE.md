@@ -67,7 +67,7 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 
 ## 7. Proposte ancora da decidere
 - [x] Contatti: modulo in fondo al sito, il messaggio arriva per mail ad Alice e a Max
-- [x] Domande frequenti (navetta, senza auto, programma, alloggio, RSVP, bambini)
+- [x] Domande frequenti (navetta, senza auto, programma, alloggio, RSVP, bambini, dati)
 - [ ] Bambini: nell'RSVP ci sono; menu bambini, seggioloni o animazione?
 - [ ] Lista nozze / regalo: punto aperto (coordinate solo dallo script, mai nel sito pubblico)
 - [ ] Meteo e cosa portare (sera fresca vicino al mare, scarpe comode per giardino e scalini)

@@ -493,7 +493,7 @@ def area_checks(browser):
     tell = page.evaluate("() => [...document.querySelectorAll('.tell-us')].map(a => [a.getAttribute('href'), getComputedStyle(a).fontStyle, getComputedStyle(a, '::before').content.includes('🏠'), a.offsetHeight >= 44])")
     check(tell == [["#contact", "italic", True, True]] * 2, "«Diteci dove alloggiate»: in evidenza con la casetta, in «Dove dormire» e nelle FAQ" + ("" if len(tell) == 2 else f" ({tell})"))
     page.click('#faq [data-i18n="tellUs"]')
-    check(page.locator("#faq details").count() == 6 and page.url.endswith("#contact"), "FAQ: sei domande; quella sulla navetta porta al modulo sotto")
+    check(page.locator("#faq details").count() == 7 and page.url.endswith("#contact"), "FAQ: sette domande; quella sulla navetta porta al modulo sotto")
     page.wait_for_function("() => { const y = scrollY, same = window.lastY === y; window.lastY = y; return same; }", polling=300)
     under = page.evaluate("document.querySelector('#contact h3').getBoundingClientRect().top - document.querySelector('.site-bar').getBoundingClientRect().bottom")
     check(0 <= under < 200, "contatti: arrivando dal link, il titolo del modulo si vede sotto la banda" + ("" if 0 <= under < 200 else f" ({under})"))
