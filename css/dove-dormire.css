@@ -118,6 +118,7 @@ button.hotel-dot { cursor: pointer; }
 .hotel-facts dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .hotel-facts .tbd { font-style: italic; color: var(--navy-soft); }
 .hotel-notes { margin: 16px 0 0; padding: 12px 16px 12px 34px; background: var(--lemon-soft); border-radius: 4px; font-size: 15px; line-height: 1.5; }
+.hotel-notes strong { font-weight: 600; }
 .hotel-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
 @media (max-width: 860px) {

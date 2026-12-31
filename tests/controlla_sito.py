@@ -188,7 +188,7 @@ TEST_HOTELS = [
      "minNights": None, "treatment": _t("colazione"), "tax": None, "cancel": None, "parking": _t("gratuito"), "notes": [], "email": None, "link": None},
     {"id": "due", "name": "Hotel Due", "stars": 4, "area": "La Spezia", "lat": 44.108, "lng": 9.835, "car": 15, "walk": None, "until": _t("31/5"),
      "rooms": [{"t": _t("Doppia"), "p": 99.5, "was": 140, "n": 5}, {"t": _t("Doppia uso singola"), "p": 70, "was": 100, "same": True}],
-     "minNights": _t("2"), "treatment": None, "tax": None, "cancel": None, "parking": None, "notes": [_t("nota")],
+     "minNights": _t("2"), "treatment": None, "tax": None, "cancel": None, "parking": None, "notes": [_t("nota **solo <i>12</i>** cifre")],
      "email": [{"name": "Nome <i>Finto</i>", "email": "nome@example.com"}, "info@example.com"], "phone": "+39 0187 000000", "link": "https://example.com/"},
     # a titolo informativo, a pochi metri dal primo: sulla mappa non si devono coprire
     {"id": "tre", "name": "Hotel Tre", "area": "Lerici", "info": True, "stars": 4, "lat": 44.0753, "lng": 9.9086, "car": 5, "walk": 15,
@@ -542,6 +542,8 @@ def stay_checks(browser):
               f"[{size_name}] un clic sul punto apre l'hotel: prezzi, contatto e «da definire»")
         check("Nome <i>Finto</i>" in text and page.locator('#hotel-due a[href^="mailto:"]').evaluate_all("l => l.map(a => a.getAttribute('href'))")
               == ["mailto:nome@example.com", "mailto:info@example.com"], f"[{size_name}] più email per prenotare, con il nome scritto come testo")
+        check(page.locator("#hotel-due .hotel-notes strong").inner_text() == "solo <i>12</i>" and "**" not in text,
+              f"[{size_name}] nelle note il testo fra ** è in grassetto, e resta testo")
         check("environ 29%" in text and ": 30%" in text, f"[{size_name}] se lo sconto cambia da una camera all'altra, è scritto per ognuna")
         page.click("#hotel-uno summary")
         uno = page.locator("#hotel-uno").inner_text()

@@ -39,6 +39,11 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  // testo con parti in grassetto fra **asterischi** (nelle note); sempre come testo, mai HTML
+  function bold(e, text) {
+    text.split("**").forEach(function (part, i) { e.appendChild(i % 2 ? el("strong", "", part) : document.createTextNode(part)); });
+    return e;
+  }
   function euro(v) {
     return new Intl.NumberFormat({ it: "it-IT", fr: "fr-FR", en: "en-GB" }[lang],
       { style: "currency", currency: "EUR", minimumFractionDigits: v % 1 ? 2 : 0 }).format(v);
@@ -169,7 +174,7 @@
 
     if (h.notes.length) {
       var notes = el("ul", "hotel-notes");
-      h.notes.forEach(function (x) { notes.appendChild(el("li", "", x[lang])); });
+      h.notes.forEach(function (x) { notes.appendChild(bold(el("li"), x[lang])); });
       body.appendChild(notes);
     }
     var links = el("div", "hotel-links");
