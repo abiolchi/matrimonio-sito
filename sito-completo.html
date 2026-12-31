@@ -531,12 +531,16 @@
           <!-- se manca l'email (facoltativa quando c'è già un cellulare) -->
           <div id="message-email-box" class="field" hidden>
             <label for="message-email" data-i18n="messageEmailLabel">La vostra email, per rispondervi (facoltativa)</label>
-            <input id="message-email" type="email" maxlength="200" autocomplete="email" inputmode="email" aria-describedby="message-error">
+            <input id="message-email" type="email" maxlength="200" autocomplete="email" inputmode="email" aria-describedby="message-email-error message-error">
+            <div id="message-email-error" class="error" role="alert" hidden></div>
           </div>
           <div id="message-phone-box" class="field" hidden>
             <label for="message-phone" data-i18n="messagePhoneLabel">Il vostro cellulare (WhatsApp)</label>
-            <input id="message-phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" aria-describedby="message-phone-help message-error">
-            <small id="message-phone-help" data-i18n="messagePhoneHelp">Con il prefisso, per esempio +39 333 123 4567</small>
+            <div class="phone">
+              <select id="message-cc" class="cc" data-i18n-aria="ccLabel" aria-label="Prefisso del paese"></select>
+              <input id="message-phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" aria-describedby="message-phone-error message-error">
+            </div>
+            <div id="message-phone-error" class="error" role="alert" hidden></div>
           </div>
           <div id="message-error" class="error" role="alert" hidden></div>
           <button type="submit" id="message-send" class="btn btn-wide" data-i18n="messageSend">Invia il messaggio</button>
@@ -573,6 +577,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/costa.js"></script>
 <script src="js/mappa.js"></script>
+<script src="js/contatti.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

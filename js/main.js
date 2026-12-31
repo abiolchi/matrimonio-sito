@@ -209,7 +209,8 @@
     { id: "ape", field: "aperitif", step: 2, question: "q3", recap: "recapApe" },
     { id: "boat", field: "boat", step: 3, question: "q4", recap: "recapBoat", yes: "boatYes", no: "boatNo" }
   ];
-  var EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/;
+  var CHECK = window.contactCheck; // js/contatti.js: gli stessi controlli della save the date
+  var EMAIL = CHECK.EMAIL;
   var DIETS = [["none", "dietNone"], ["vegetarian", "dietVegetarian"], ["vegan", "dietVegan"]];
 
   var state = {
@@ -797,23 +798,48 @@
     $("message-phone-box").hidden = !none;
     $("message-email-box").hidden = !state.guest.needsEmail;
     $("message-email-box").querySelector("label").textContent = t(none ? "messageMailLabel" : "messageEmailLabel");
+    // il prefisso segue la lingua, finché l'ospite non lo sceglie o non scrive il numero
+    if (!ccTouched && !$("message-phone").value.trim()) $("message-cc").value = CHECK.startCountry(current);
   }
 
-  // "+39 333 123-4567", "0039…", "+44 (0)7700…" → "+39333…"
-  function cleanPhone(s) { return s.replace(/\(0\)/g, "").replace(/[\s().\/-]/g, "").replace(/^00/, "+"); }
+  var ccTouched = false;
+  CHECK.fillPrefixes($("message-cc"));
+
+  function fieldError(id, key) {
+    if (key) { showError($(id + "-error"), key); $(id).setAttribute("aria-invalid", "true"); }
+    else { $(id + "-error").hidden = true; $(id).removeAttribute("aria-invalid"); }
+    return !key;
+  }
+
+  // vuoto va bene: se serve almeno un contatto lo si dice all'invio
+  function checkMessageEmail() {
+    var v = $("message-email").value.trim();
+    return fieldError("message-email", !v || EMAIL.test(v) ? null : "errEmail");
+  }
+  // restituisce il numero "+39333…", "" se è vuoto, null se è sbagliato
+  function checkMessagePhone() {
+    var r = CHECK.parsePhone($("message-phone").value, $("message-cc").value);
+    if (r.country) { $("message-cc").value = r.country; ccTouched = true; }
+    fieldError("message-phone", r.error || null);
+    return r.error ? null : r.value || "";
+  }
+  $("message-email").addEventListener("blur", checkMessageEmail);
+  $("message-phone").addEventListener("blur", checkMessagePhone);
+  $("message-cc").addEventListener("change", function () { ccTouched = true; checkMessagePhone(); });
 
   $("message-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var text = $("message-text").value.trim();
     var email = state.guest && state.guest.needsEmail ? $("message-email").value.trim() : "";
     var none = !!(state.guest && state.guest.needsContact);
-    var phone = none ? cleanPhone($("message-phone").value) : "";
     if (!state.guest || $("message-send").disabled) return;
+    var emailOk = !email || checkMessageEmail();
+    var phone = none ? checkMessagePhone() : "";
     $("message-error").hidden = true;
     $("message-done").hidden = true;
     if (!text) { showError($("message-error"), "errMessage"); $("message-text").focus(); return; }
-    if (email && !EMAIL.test(email)) { showError($("message-error"), "errEmail"); $("message-email").focus(); return; }
-    if (phone && !/^\+\d{8,15}$/.test(phone)) { showError($("message-error"), "errPhone"); $("message-phone").focus(); return; }
+    if (!emailOk) { $("message-email").focus(); return; }
+    if (phone === null) { $("message-phone").focus(); return; }
     if (none && !email && !phone) { showError($("message-error"), "errContact"); $("message-email").focus(); return; }
 
     setBusy($("message-send"), true, "sending");
@@ -836,7 +862,11 @@
       .then(function () { hideWait(); setBusy($("message-send"), false, "messageSend"); });
   });
   ["message-text", "message-email", "message-phone"].forEach(function (id) {
-    $(id).addEventListener("input", function () { $("message-error").hidden = true; $("message-done").hidden = true; });
+    $(id).addEventListener("input", function () {
+      $("message-error").hidden = true;
+      $("message-done").hidden = true;
+      if (id !== "message-text") fieldError(id, null);
+    });
   });
 
   /* =========================================================

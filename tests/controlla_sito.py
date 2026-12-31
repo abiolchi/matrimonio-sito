@@ -502,7 +502,7 @@ def area_checks(browser):
     page.fill("#message-text", "Alloggiamo a <b>Lerici</b>")
     page.fill("#message-email", "sbagliata")
     page.click("#message-send")
-    check("email" in page.inner_text("#message-error") and not sent, "contatti: l'email sbagliata si corregge prima di inviare")
+    check(page.is_visible("#message-email-error") and not sent, "contatti: l'email sbagliata si corregge prima di inviare")
     page.fill("#message-email", "c@x.fr")
     page.click("#message-send")
     page.wait_for_selector("#message-error:not([hidden])")
@@ -525,10 +525,25 @@ def area_checks(browser):
     page.fill("#message-text", "Ciao")
     page.click("#message-send")
     none = page.inner_text("#message-error")
-    page.fill("#message-phone", "333 1234567")
-    page.click("#message-send")
-    check("almeno" in none and "prefisso" in page.inner_text("#message-error") and not sent, "contatti mancanti: senza nessuno dei due, o senza prefisso, non parte")
-    page.fill("#message-phone", "0039 333 123-4567")
+    check("almeno" in none and not sent, "contatti mancanti: senza nessuno dei due non parte")
+    def phone_error(number):
+        page.fill("#message-phone", number)
+        page.click("#message-send")
+        return page.is_visible("#message-phone-error") and page.inner_text("#message-phone-error")
+    check(page.input_value("#message-cc") == "IT" and "non sembra valido" in (phone_error("333 12") or "") and "Non conosciamo" in (phone_error("+49 151 1234567") or "") and not sent,
+          "contatti mancanti: il numero si controlla secondo il paese, come nella save the date")
+    page.fill("#message-phone", "+32 0470 12 34 56")
+    page.dispatch_event("#message-phone", "blur")
+    check(page.input_value("#message-cc") == "BE" and not page.is_visible("#message-phone-error"), "contatti mancanti: il menu segue il prefisso scritto nel numero")
+    bad = []
+    for mail in ("claire", "claire@", "claire@x", "claire@x..it", "a@x.it, b@x.it", "claire @x.it"):
+        page.fill("#message-email", mail)
+        page.click("#message-send")
+        bad.append(page.is_visible("#message-email-error"))
+    check(all(bad) and not sent, f"contatti mancanti: un'email scritta male non parte ({bad})")
+    page.fill("#message-email", "")
+    page.fill("#message-phone", "333 123-4567")
+    page.select_option("#message-cc", "IT")
     page.click("#message-send")
     page.wait_for_selector("#message-done:not([hidden])")
     check(sent[-1]["phone"] == "+393331234567" and sent[-1]["email"] == "" and not page.is_visible("#message-missing") and not page.is_visible("#message-phone"),
