@@ -478,13 +478,14 @@ def area_checks(browser):
           "si apre anche da tastiera; la tabella degli aeroporti sta nello schermo")
     context.close()
 
-    # «Cosa fare in zona»: cinque luoghi con foto; per ogni foto autore e licenza (obbligatori con Creative Commons)
+    # «Cosa fare in zona»: cinque luoghi con foto; per quelle non nostre autore e licenza (obbligatori con Creative Commons)
     context, page, errors = open_page(browser, "sito-completo.html", "fr", SIZES["telefono"])
     page.wait_for_selector("#part1:not([hidden])")
     photos = page.evaluate("""async () => Promise.all([...document.querySelectorAll('#around .places img')].map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth > 0 && !!i.alt; }))""")
     credits = page.evaluate("() => ['commons.wikimedia.org/wiki/File:', 'creativecommons.org/licenses/'].map(u => document.querySelectorAll(`.photo-credits a[href*='${u}']`).length)")
     page.click('#around summary:has([data-i18n="arBeachTitle"])')
-    check(photos == [True] * 5 and credits == [5, 5], "«Cosa fare in zona»: cinque foto, ognuna con autore e licenza")
+    others = page.locator("#around .places img[src*='/zona-']").count()
+    check(photos == [True] * 5 and credits == [others, others], "«Cosa fare in zona»: cinque foto; quelle non nostre con autore e licenza")
     check(page.locator('[data-i18n="arBeach3Body"]').is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0] and not errors,
           "«Cosa fare in zona» sul telefono: i riquadri si aprono, niente scroll orizzontale")
     context.close()
@@ -501,23 +502,36 @@ def area_checks(browser):
     ours = page.evaluate("""async () => Promise.all([...document.querySelectorAll('.photo-grid figure')].map(async f => {
       const i = f.querySelector('img'); i.loading = 'eager'; await i.decode();
       return i.naturalWidth > 0 && !!i.alt && !!f.querySelector('figcaption').textContent.trim(); }))""")
-    check(ours == [True] * 16, "pagina delle foto: sedici foto insieme, ognuna con la didascalia")
+    groups = page.evaluate("() => [...document.querySelectorAll('.photos-page h2')].map(h => [h.textContent, h.nextElementSibling.querySelectorAll('figure').length])")
+    check(ours == [True] * 14 and groups == [["Lerici e dintorni", 5], ["Portovenere", 5], ["Le Cinque Terre", 4]],
+          "pagina delle foto: quattordici foto, divise per località, ognuna con la didascalia")
     big = "performance.getEntriesByType('resource').filter(r => /nostra-.*\\.webp$/.test(r.name) && !r.name.includes('-anteprima')).length"
     check(page.evaluate(big) == 0, "pagina delle foto: quelle grandi non si caricano finché non se ne apre una")
     count = lambda: page.inner_text("#gallery-count")
-    page.click("#photo-manarola-noi button")
-    check(count() == "14 / 16" and page.locator(".gallery-strip figure").nth(13).locator("figcaption").inner_text() == page.inner_text("#photo-manarola-noi figcaption"),
+    page.click("#photo-corniglia-mare button")
+    check(count() == "12 / 14" and page.locator(".gallery-strip figure").nth(11).locator("figcaption").inner_text() == page.inner_text("#photo-corniglia-mare figcaption"),
           "cliccando una foto si vede in grande proprio quella, con la sua didascalia")
     page.click("#gallery-next")
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(150)  # la foto sta ancora scorrendo: la freccia successiva deve contare lo stesso
     page.keyboard.press("ArrowRight")
-    page.wait_for_timeout(700)
+    try:
+        page.wait_for_function("Math.abs(document.querySelector('.gallery-strip figure:last-child').getBoundingClientRect().left) < 2")
+    except Exception:
+        pass  # lo dice il controllo qui sotto
     shift = page.evaluate("Math.abs(document.querySelector('.gallery-strip figure:last-child').getBoundingClientRect().left)")
-    check(count() == "16 / 16" and shift < 2 and page.is_disabled("#gallery-next"), "in grande: frecce sullo schermo e sulla tastiera, fino all'ultima foto")
+    check(count() == "14 / 14" and shift < 2 and page.is_disabled("#gallery-next"), "in grande: frecce sullo schermo e sulla tastiera, fino all'ultima foto")
+    page.wait_for_timeout(200)
+    page.hover(".gallery-strip")
+    page.mouse.wheel(-1280, 0)  # come con il dito: il numero segue la foto
+    try:
+        page.wait_for_function("document.getElementById('gallery-count').textContent === '13 / 14'")
+    except Exception:
+        pass
+    check(count() == "13 / 14", "in grande: scorrendo a mano il numero segue la foto")
     page.keyboard.press("Escape")
     check(not page.is_visible("#gallery"), "in grande: Esc chiude")
     page.click("#photo-lerici-sera button")
-    check(count() == "1 / 16", "in grande: si riparte dalla foto cliccata")
+    check(count() == "1 / 14", "in grande: si riparte dalla foto cliccata")
     page.click("#gallery-close")
     page.wait_for_timeout(200)  # l'evento «close» arriva un attimo dopo
     check(not page.is_visible("#gallery") and page.evaluate("getComputedStyle(document.documentElement).overflowY") != "hidden", "in grande: la X chiude e la pagina torna a scorrere")

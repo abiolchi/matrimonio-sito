@@ -63,6 +63,7 @@
   var next = document.getElementById("gallery-next");
   var count = document.getElementById("gallery-count");
   var current = 0;
+  var moving = false; // si sta scorrendo verso «current» con le frecce: le posizioni intermedie non contano
 
   function show(n) {
     current = n;
@@ -79,6 +80,7 @@
     if (n < 0 || n >= slides.length) return;
     var calm = instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     show(n);
+    moving = true;
     strip.scrollTo({ left: n * strip.clientWidth, behavior: calm ? "instant" : "smooth" });
   }
 
@@ -94,8 +96,14 @@
   strip.addEventListener("scroll", function () {
     clearTimeout(timer);
     timer = setTimeout(function () {
-      if (dialog.open) show(Math.round(strip.scrollLeft / strip.clientWidth));
+      if (!dialog.open) return;
+      if (!moving) show(Math.round(strip.scrollLeft / strip.clientWidth));
+      else if (Math.abs(strip.scrollLeft - current * strip.clientWidth) < 2) moving = false;
     }, 80);
+  });
+  // appena si scorre con il dito o con la rotella, decide la posizione
+  ["touchstart", "wheel"].forEach(function (name) {
+    strip.addEventListener(name, function () { moving = false; }, { passive: true });
   });
   window.addEventListener("resize", function () { if (dialog.open) goTo(current, true); });
   prev.addEventListener("click", function () { goTo(current - 1); });

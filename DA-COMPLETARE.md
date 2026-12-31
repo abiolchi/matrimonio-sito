@@ -61,7 +61,7 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 
 ## 6. Cosa fare in zona (più avanti)
 - [x] Lerici e San Terenzo, Tellaro, Portovenere, Palmaria, Cinque Terre, camminate, spiagge
-- [ ] Foto: per ora da Wikimedia Commons, da sostituire con quelle di Alice e Max se ne trovano (togliere anche la riga in `.photo-credits`)
+- [ ] Foto di Tellaro e della Palmaria: per ora da Wikimedia Commons, da sostituire con quelle di Alice e Max se ne trovano (togliere anche la riga in `.photo-credits`)
 - [ ] Ristoranti preferiti
 - [ ] Prima di aprire il sito: controllare battelli di settembre 2027 e stato dei sentieri. Punta Corvo (Montemarcello) non c'è apposta: spiaggia e scalinata risultavano chiuse per frane
 

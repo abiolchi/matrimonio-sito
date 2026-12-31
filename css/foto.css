@@ -2,14 +2,15 @@
 .photos-page { padding-top: 40px; padding-bottom: 56px; text-align: center; }
 .photos-page h1 { font-size: 52px; line-height: 1.1; }
 .photos-page > p { margin: 12px 0 0; }
-/* tre per riga; Riomaggiore, l'unica orizzontale, prende tutta la riga */
-.photo-grid { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 32px 24px; }
-.photo-grid figure { margin: 0; }
+.photos-page h2 { margin: 56px 0 24px; font-size: 38px; line-height: 1.15; }
+/* tre per riga, l'ultima riga al centro; Riomaggiore, l'unica orizzontale, prende tutta la riga */
+.photo-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 24px; }
+.photo-grid figure { box-sizing: border-box; width: calc((100% - 48px) / 3); margin: 0; }
 .photo-grid button { display: block; width: 100%; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--sand); cursor: zoom-in; }
 .photo-grid img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
 .photo-grid button:hover img { opacity: .9; }
 .photo-grid figcaption { margin-top: 10px; font-size: 16px; line-height: 1.4; color: var(--navy-soft); }
-#photo-riomaggiore { grid-column: 1 / -1; }
+#photo-riomaggiore { width: 100%; }
 #photo-riomaggiore img { aspect-ratio: 2 / 1; object-position: center 60%; }
 
 /* ---------- Una foto in grande ---------- */
@@ -33,10 +34,11 @@
 
 @media (max-width: 560px) {
   .photos-page h1 { font-size: 38px; }
-  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .photos-page h2 { margin: 44px 0 20px; font-size: 32px; }
+  .photo-grid { gap: 24px 12px; }
+  .photo-grid figure { width: calc((100% - 12px) / 2); }
   .photo-grid figcaption { font-size: 15px; }
   #photo-riomaggiore img { aspect-ratio: 4 / 3; }
-  .photo-grid figure:last-child { grid-column: 1 / -1; }
   .gallery-strip figure { padding: 0 0 84px; }
   .gallery-strip figcaption { padding: 12px 16px 0; }
   #gallery-prev, #gallery-next { top: auto; bottom: 20px; }
