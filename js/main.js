@@ -30,8 +30,10 @@
      Lingua
      ========================================================= */
 
-  // t("q1", 1) usa "q1_one" se esiste (versione per una sola persona)
+  // t("q1", 1) usa "q1_one" se esiste (versione per una sola persona).
+  // Senza numero contano le persone dell'invito: «voi» per due o più, «tu» per una sola.
   function t(key, count) {
+    if (count === undefined) count = state.guest ? state.people.length : savedNames().length;
     var dict = T[current] || {};
     var base = T[DEFAULT_LANG];
     if (count === 1 && (dict[key + "_one"] || (!dict[key] && base[key + "_one"]))) key = key + "_one";
@@ -138,7 +140,8 @@
         // niente header Content-Type: così il browser non fa la richiesta "preflight",
         // che Google Apps Script non supporta
         return fetch(url, { method: "POST", body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
-      }
+      },
+      message: function (payload) { return this.save(payload); }
     };
   }
 
@@ -171,7 +174,8 @@
         all[g.code] = { updatedAt: now, people: payload.people };
         store(all);
         return later({ ok: true, updatedAt: now, mail: g.needsEmail && !payload.email ? "none" : "sent" });
-      }
+      },
+      message: function () { return later({ ok: true }); } // in prova non parte niente
     };
   }
 
@@ -181,11 +185,15 @@
   function savedCode() {
     try { var s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); return (s && s.code) || ""; } catch (e) { return ""; }
   }
+  // i nomi ricordati, per dare subito del tu o del voi mentre arriva l'invito
+  function savedNames() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null").names || []; } catch (e) { return []; }
+  }
   var api = isDemo ? demoApi() : remoteApi(CFG.endpoint);
   if (api.warm) {
     api.warm();
     // mentre l'invitato compila (anche a lungo), lo script resta sveglio
-    ["code-form", "rsvp-form"].forEach(function (id) {
+    ["code-form", "rsvp-form", "message-form"].forEach(function (id) {
       ["focusin", "click"].forEach(function (ev) { $(id).addEventListener(ev, api.warm); });
     });
   }
@@ -201,6 +209,7 @@
     { id: "ape", field: "aperitif", step: 2, question: "q3", recap: "recapApe" },
     { id: "boat", field: "boat", step: 3, question: "q4", recap: "recapBoat", yes: "boatYes", no: "boatNo" }
   ];
+  var EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/;
   var DIETS = [["none", "dietNone"], ["vegetarian", "dietVegetarian"], ["vegan", "dietVegan"]];
 
   var state = {
@@ -340,8 +349,8 @@
     buildForm();
     hideErrors();
 
-    // Lingua dell'invito, se l'ospite non ne ha scelta una
-    if (!langChosenByUser() && guest.lang && guest.lang !== current) setLang(guest.lang);
+    // Lingua dell'invito, se l'ospite non ne ha scelta una; in ogni caso si riscrivono i testi, con il tu o il voi giusto
+    setLang(!langChosenByUser() && guest.lang ? guest.lang : current);
 
     // il dispositivo si ricorda il codice (come il benvenuto)
     try { localStorage.setItem(STORE_KEY, JSON.stringify({ code: guest.code, names: allNames() })); } catch (e) {}
@@ -656,7 +665,7 @@
     if (!stepOk(3)) return;
 
     var email = !$("email-box").hidden && anyoneComes() ? $("email").value.trim() : "";
-    if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(email)) {
+    if (email && !EMAIL.test(email)) {
       $("err-email").hidden = false;
       $("email").focus();
       return;
@@ -729,7 +738,7 @@
     $("next-2").hidden = !somebody;
     $("send-2").hidden = somebody;
     $("email-box").hidden = !state.guest.needsEmail;
-    $("email-box").querySelector("label").textContent = t("emailLabel", n);
+    $("message-email-box").hidden = !state.guest.needsEmail;
 
     renderThanks(n);
   }
@@ -775,6 +784,37 @@
       recap.appendChild(card);
     });
   }
+
+  /* =========================================================
+     Contatti: un messaggio che arriva per mail ad Alice e Max
+     ========================================================= */
+
+  $("message-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = $("message-text").value.trim();
+    var email = state.guest && state.guest.needsEmail ? $("message-email").value.trim() : "";
+    if (!state.guest || $("message-send").disabled) return;
+    $("message-error").hidden = true;
+    $("message-done").hidden = true;
+    if (!text) { showError($("message-error"), "errMessage"); $("message-text").focus(); return; }
+    if (email && !EMAIL.test(email)) { showError($("message-error"), "errEmail"); $("message-email").focus(); return; }
+
+    setBusy($("message-send"), true, "sending");
+    var hideWait = slowNote($("message-wait"));
+    api.message({ action: "message", code: state.guest.code, lang: current, website: $("message-website").value, email: email, message: text })
+      .then(function (res) {
+        if (res && res.ok) {
+          $("message-text").value = "";
+          showError($("message-done"), isDemo ? "messageProva" : "messageSent");
+          return;
+        }
+        // il testo resta nella casella, così non va perso
+        showError($("message-error"), res && res.error === "limit" ? "errMessageLimit" : "errMessageSend");
+      })
+      .catch(function () { showError($("message-error"), "errNetwork"); })
+      .then(function () { hideWait(); setBusy($("message-send"), false, "messageSend"); });
+  });
+  $("message-text").addEventListener("input", function () { $("message-error").hidden = true; $("message-done").hidden = true; });
 
   /* =========================================================
      Avvio

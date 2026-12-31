@@ -67,6 +67,9 @@ var ANSWER_MAIL_COLUMN = 13; // M, solo sulla prima riga dell'invito: ✓ e gli 
 var DIETS_IT = { none: 'Nessuna', vegetarian: 'Vegetariano', vegan: 'Vegano' };
 // Al massimo tante mail RSVP per invito ogni 6 ore (chi modifica molte volte di seguito): oltre restano ⏳
 var MAX_RSVP_MAILS_PER_INVITE = 5;
+// Messaggi dalla sezione "Contatti" del sito: lunghezza massima e quanti per invito ogni 6 ore
+var MAX_MESSAGE_LENGTH = 2000;
+var MAX_MESSAGES_PER_INVITE = 10;
 // Gli hotel per gli ospiti: stanno solo qui nel foglio (il repository del sito è pubblico) e partono
 // solo insieme alla risposta a un codice giusto. Una riga per hotel; «no» in B = non si vede sul sito.
 var SHEET_HOTELS = 'Hotel sito';
@@ -224,6 +227,7 @@ function doPost(e) {
   if (data && data.website) return json_({ ok: true }); // campo trappola compilato: è un bot
   if (data && data.action === 'contact') return json_(saveContact_(data)); // pagina "save the date"
   if (data && data.action === 'heart') return json_(addHearts_(data.count)); // cuori della pagina principale
+  if (data && data.action === 'message') return json_(message_(data)); // sezione "Contatti" del sito
   return json_(save_(data || {}));
 }
 
@@ -689,18 +693,80 @@ function confirmMessage_(to, cc, contact) {
   return message;
 }
 
+/* ---------- Messaggi dalla sezione "Contatti" ---------- */
+
+// Un messaggio scritto da un ospite: arriva per mail a chi ha pubblicato lo script (Alice) e a Max.
+// Vale solo con un codice giusto. Resta anche nello Storico; se la mail non parte, il sito lo dice all'ospite.
+function message_(data) {
+  if (isBlocked_()) return { ok: false, error: 'busy' };
+  var guest = findGuest_(data.code);
+  if (!guest) {
+    registerFailure_();
+    return { ok: false, error: 'not_found' };
+  }
+  var text = String(data.message || '').trim();
+  var email = String(data.email || '').trim().slice(0, 200);
+  if (!text || text.length > MAX_MESSAGE_LENGTH) return { ok: false, error: 'invalid' };
+  if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(email)) return { ok: false, error: 'invalid' };
+
+  var cache = CacheService.getScriptCache();
+  var key = 'messages_' + normalizeCode_(guest.code);
+  var count = Number(cache.get(key) || 0);
+  if (count >= MAX_MESSAGES_PER_INVITE) return { ok: false, error: 'limit' };
+  cache.put(key, String(count + 1), 21600);
+
+  var ss = SpreadsheetApp.getActive();
+  var problem = '';
+  try {
+    var emails = contactForCode_(ss, guest.code).emails;
+    if (email && emails.indexOf(email) === -1) emails = [email].concat(emails);
+    var message = guestMessage_(guest, text, emails);
+    if (MailApp.getRemainingDailyQuota() < message.to.split(',').length) problem = 'limite giornaliero di Gmail';
+    else MailApp.sendEmail(message);
+  } catch (err) {
+    problem = String(err);
+  }
+  var log = ss.getSheetByName(SHEET_LOG) || getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS);
+  log.appendRow([new Date(), guest.code, problem ? 'Messaggio: mail non partita' : 'Messaggio',
+    safeText_(text + (email ? '\n(' + email + ')' : '') + (problem ? '\n– ' + problem : ''))]);
+  return problem ? { ok: false, error: 'mail' } : { ok: true };
+}
+
+// La mail per Alice e Max (il testo dell'ospite sempre "escaped"). «Rispondi» scrive direttamente all'ospite.
+function guestMessage_(guest, text, emails) {
+  var to = [Session.getEffectiveUser().getEmail(), CONFIRM_CC].filter(function (e, i, all) {
+    return e && all.map(function (x) { return x.toLowerCase(); }).indexOf(e.toLowerCase()) === i;
+  });
+  var names = guest.names.join(', ');
+  var from = names + ' (' + guest.code + ')';
+  var answer = emails.length ? 'Per rispondere: ' + emails.join(', ')
+    : 'Non abbiamo una loro email: rispondete per telefono o WhatsApp.';
+  var message = {
+    to: to.join(','), name: CONFIRM_SENDER_NAME, subject: 'Messaggio dal sito: ' + names,
+    body: [from, '', text, '', answer].join('\n'),
+    htmlBody: '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1f3a5f;max-width:560px">' +
+      '<p><strong>' + escapeHtml_(from) + '</strong></p><p style="white-space:pre-wrap">' + escapeHtml_(text).replace(/\n/g, '<br>') + '</p>' +
+      '<p style="color:#5b6b80">' + escapeHtml_(answer) + '</p></div>'
+  };
+  if (emails.length) message.replyTo = emails[0];
+  return message;
+}
+
 /* ---------- RSVP: mail di conferma con le risposte ---------- */
 
 var RSVP_TEXTS = {
   it: {
-    subject: 'Alice & Max · Le vostre risposte', hello: 'Ciao {names},',
+    // le chiavi con _one valgono quando l'invito è per una persona sola
+    subject: 'Alice & Max · Le vostre risposte', subject_one: 'Alice & Max · Le tue risposte', hello: 'Ciao {names},',
     intro: 'grazie per averci risposto! Ecco le risposte che abbiamo registrato:',
     sunday: 'Domenica 19 settembre – Villa Marigola', monday: 'Sabato 18 settembre – cerimonia civile',
     aperitif: 'Sabato 18 settembre – apericena', boat: 'Sabato 18 settembre – giro in barca',
     yes: 'Sì', no: 'No', boatYes: 'Mi interessa', boatNo: 'No, grazie',
     diet: 'Esigenze alimentari', none: 'Nessuna', vegetarian: 'Vegetariano', vegan: 'Vegano', allergies: 'Allergie', plusOne: '+1',
     change: 'Potete rivedere o cambiare le risposte fino al 30 aprile 2027 da qui:',
-    later: 'Dopo quella data, per qualsiasi cambiamento contattateci personalmente.', bye: 'A presto!'
+    change_one: 'Puoi rivedere o cambiare le risposte fino al 30 aprile 2027 da qui:',
+    later: 'Dopo quella data, per qualsiasi cambiamento contattateci personalmente.',
+    later_one: 'Dopo quella data, per qualsiasi cambiamento contattaci personalmente.', bye: 'A presto!'
   },
   fr: {
     subject: 'Alice & Max · Vos réponses', hello: 'Bonjour {names},',
@@ -757,6 +823,7 @@ function confirmRsvp_(sheet, row, answer, emails, log, limited) {
 function rsvpMessage_(to, cc, answer) {
   var T = RSVP_TEXTS[answer.lang] || RSVP_TEXTS.it;
   var hosts = answer.people.filter(function (p) { return !p.plusOne; }).map(function (p) { return p.name; });
+  var say = function (key) { return (hosts.length === 1 && T[key + '_one']) || T[key]; };
   var hello = T.hello.replace('{names}', function () { return hosts.join(', '); });
   var link = SITE_URL + '/sito-completo.html?code=' + encodeURIComponent(answer.code) + '#rsvp';
   var blocks = answer.people.map(function (p) {
@@ -771,7 +838,7 @@ function rsvpMessage_(to, cc, answer) {
 
   var body = [hello, '', T.intro, ''].concat(blocks.map(function (b) {
     return [b.name].concat(b.lines.map(function (l) { return '  ' + l[0] + ': ' + l[1]; })).join('\n') + '\n';
-  })).concat([T.change, link, '', T.later, '', T.bye, 'Alice & Max']).join('\n');
+  })).concat([say('change'), link, '', say('later'), '', T.bye, 'Alice & Max']).join('\n');
 
   var p = function (s) { return '<p style="margin:0 0 14px">' + s + '</p>'; };
   var html = '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1f3a5f;max-width:560px">' +
@@ -782,10 +849,10 @@ function rsvpMessage_(to, cc, answer) {
           return '<tr><td style="padding:2px 16px 2px 0;color:#5b6b80">' + escapeHtml_(l[0]) + '</td><td style="color:#1f3a5f">' + escapeHtml_(l[1]) + '</td></tr>';
         }).join('') + '</table>';
     }).join('') +
-    p(escapeHtml_(T.change) + ' <a href="' + escapeHtml_(link) + '">' + SITE_URL.replace('https://', '') + '</a>') +
-    p(escapeHtml_(T.later)) + p(escapeHtml_(T.bye) + '<br>Alice &amp; Max') + '</div>';
+    p(escapeHtml_(say('change')) + ' <a href="' + escapeHtml_(link) + '">' + SITE_URL.replace('https://', '') + '</a>') +
+    p(escapeHtml_(say('later'))) + p(escapeHtml_(T.bye) + '<br>Alice &amp; Max') + '</div>';
 
-  var message = { to: to.join(','), name: CONFIRM_SENDER_NAME, subject: T.subject, body: body, htmlBody: html };
+  var message = { to: to.join(','), name: CONFIRM_SENDER_NAME, subject: say('subject'), body: body, htmlBody: html };
   if (cc) message.cc = cc;
   return message;
 }

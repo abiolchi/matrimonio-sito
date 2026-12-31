@@ -4,6 +4,7 @@ window.PHOTO_TRANSLATIONS = {
     back: "Torna al sito",
     title: "Foto fatte da noi durante le nostre visite",
     intro: "Cliccate su una foto per vederla in grande.",
+    intro_one: "Clicca su una foto per vederla in grande.",
     groupLerici: "Lerici e dintorni",
     groupPortovenere: "Portovenere",
     groupCinque: "Le Cinque Terre",

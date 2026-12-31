@@ -188,6 +188,8 @@ main section[id] { scroll-margin-top: 112px; }
 .our-photo:hover img { opacity: .9; }
 .our-open { margin-top: 24px; }
 /* link in evidenza, a forma di pulsante chiaro */
+/* un rimando dentro la pagina */
+.text-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
 .go-btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; margin-top: 4px; padding: 8px 20px; border: 1.5px solid var(--navy); border-radius: 999px; font-size: 16px; font-weight: 500; line-height: 1.3; color: var(--navy); text-decoration: none; }
 .go-btn::after { content: "\2197"; }
 .go-btn:hover { background: var(--navy); color: #fff; }
@@ -392,7 +394,7 @@ footer p { margin: 0; }
   .our-photo:first-child { grid-column: 1 / -1; }
   .card-icon, .card-wide .card-icon { aspect-ratio: 3 / 1; }
   .card-icon svg { width: 72px; height: 72px; }
-  .site-nav { gap: 4px 10px; font-size: 13px; } /* tutte e sei le voci senza scorrere, su uno schermo da 390px */
+  .site-nav { gap: 4px 10px; font-size: 13px; } /* più voci di quante ne stiano su un telefono: il menu scorre di lato */
   .saturday, .info-section { padding-top: 64px; padding-bottom: 56px; }
   h2 { font-size: 42px; }
   nav { gap: 16px; }

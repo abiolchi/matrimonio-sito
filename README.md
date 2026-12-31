@@ -4,7 +4,7 @@ Sito del matrimonio, con le informazioni per gli ospiti e un RSVP personalizzato
 Lo stile è "Limoni": crema, blu mare, accento giallo limone, font Cormorant Garamond e Jost, acquerelli di Lerici.
 
 - **Sabato 18/9:** matrimonio civile a Lerici / Tellaro (mattina) e aperitivo di benvenuto (sera)
-- **Domenica 19/9:** cerimonia simbolica e ricevimento, Villa Marigola, dal pomeriggio fino a tarda notte
+- **Domenica 19/9:** cerimonia simbolica e ricevimento, Villa Marigola, nel pomeriggio, dopo le 14:00, fino a tarda notte
 
 
 ## Pagina principale per ora: l'avviso «sito in preparazione»
@@ -41,7 +41,7 @@ benvenuto.html             benvenuto: data + codice personale (per ora senza lin
 css/benvenuto.css          stile in più (si carica dopo css/style.css)
 js/benvenuto-i18n.js       testi del benvenuto nelle tre lingue
 js/benvenuto.js            cambio lingua + controllo del codice + memoria sul dispositivo
-sito-completo.html         l'area personale (solo con il codice): matrimonio, giorno prima, RSVP, come arrivare, dormire, in zona
+sito-completo.html         l'area personale (solo con il codice): matrimonio, giorno prima, RSVP, come arrivare, dormire, in zona, FAQ, contatti
 dove-dormire.html          mappa ed elenco degli hotel (solo con il codice; gli hotel arrivano dal foglio, scheda «Hotel sito»)
 foto.html                 tutte le foto di Alice e Max, con le didascalie (solo con il codice)
 DA-COMPLETARE.md           la lista di informazioni da scrivere nell'area personale

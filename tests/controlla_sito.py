@@ -203,7 +203,7 @@ TEST_HOTELS = [
 ]
 
 
-def fake_google(context, guest=None, sent=None, previous=None, closed=False, mail="sent", hotels=None):
+def fake_google(context, guest=None, sent=None, previous=None, closed=False, mail="sent", hotels=None, message=None):
     """La rete esterna è finta: Google Fonts vuoto, script Google che risponde sempre ok."""
 
     def handle(route):
@@ -217,6 +217,8 @@ def fake_google(context, guest=None, sent=None, previous=None, closed=False, mai
                 if sent is not None:
                     sent.append(data)
                 body = {"ok": True, "updatedAt": "2027-01-01T10:00:00.000Z", "mail": mail}
+                if data.get("action") == "message" and message:
+                    body = message
                 if data.get("action") == "heart":
                     body = {"ok": True, "hearts": 41 + int(data.get("count") or 0)}
             elif "action=hearts" in url:
@@ -427,7 +429,7 @@ def welcome_checks(browser):
 # 2b-bis. Area personale (sito-completo.html): solo con il codice
 # =========================================================
 
-AREA_SECTIONS = ["day", "saturday", "rsvp", "travel", "stay", "around"]
+AREA_SECTIONS = ["day", "saturday", "rsvp", "travel", "stay", "around", "faq", "contact"]
 
 
 def area_checks(browser):
@@ -468,6 +470,55 @@ def area_checks(browser):
           and "Grandi Giardini Italiani" in page.inner_text('[data-i18n="aboutVillaBody"]'), "«Il matrimonio»: descrizione della villa e link a Google Earth")
     check(page.inner_text('[data-i18n="aboutVillaPoets"] strong') == "Golfe des Poètes" and "**" not in page.inner_text("body"), "testi fra **asterischi** in grassetto, senza asterischi in vista")
     context.close()
+
+    # FAQ e contatti: il messaggio parte con il codice dell'invito; se non parte, il testo resta nella casella
+    sent, answer = [], {"ok": False, "error": "mail"}
+    context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"], sent=sent, message=answer, guest=invite("SOLA-1", ("Claire",), needs_email=True))
+    page.wait_for_selector("#part1:not([hidden])")
+    page.click('#faq summary:has([data-i18n="faq1"])')
+    page.click('#faq [data-i18n="tellUs"]')
+    check(page.locator("#faq details").count() == 6 and page.url.endswith("#contact"), "FAQ: sei domande; quella sulla navetta porta ai contatti")
+    page.click("#message-send")
+    check(page.is_visible("#message-error") and not sent, "contatti: un messaggio vuoto non parte")
+    page.fill("#message-text", "Alloggiamo a <b>Lerici</b>")
+    page.fill("#message-email", "sbagliata")
+    page.click("#message-send")
+    check("email" in page.inner_text("#message-error") and not sent, "contatti: l'email sbagliata si corregge prima di inviare")
+    page.fill("#message-email", "c@x.fr")
+    page.click("#message-send")
+    page.wait_for_selector("#message-error:not([hidden])")
+    check("non è partito" in page.inner_text("#message-error") and page.input_value("#message-text") != "" and not page.is_visible("#message-done"),
+          "contatti: se la mail non parte lo si dice, e il testo resta")
+    answer.update(ok=True)
+    page.click("#message-send")
+    page.wait_for_selector("#message-done:not([hidden])")
+    check({k: sent[-1].get(k) for k in ("action", "code", "email", "message", "website")} == {"action": "message", "code": "SOLA-1", "email": "c@x.fr", "message": "Alloggiamo a <b>Lerici</b>", "website": ""}
+          and page.input_value("#message-text") == "" and "Ti risponderemo" in page.inner_text("#message-done"), "contatti: il messaggio parte con il codice, e lo si conferma")
+    check(page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0] and not [e for e in errors if "Failed to load" not in e], "FAQ e contatti sul telefono: niente scroll orizzontale né errori")
+    context.close()
+
+    # in italiano: «tu» a una persona sola, «voi» a due o più (bambini compresi)
+    voi = r"\b(vi|voi|vostr\w|venite|cercate|cliccate|controllate(?! da telecamere)|portate|arrivate|guardate|troverete|potrete|fateci|scriveteci|inserite|contattate|toccate|dite|trovate)\b"
+    tu = r"\b(ti|tuo|tua|tue|tuoi|vieni|cerca|clicca|controlla|porta|guarda|troverai|potrai|facci|scrivici|inserisci|contatta|tocca|trovi)\b"
+    for names, kids, wrong, label in [(("Claire",), (), voi, "una persona: sempre «tu»"), (("Giulia", "Marco"), (), tu, "una coppia: sempre «voi»"), (("Anna",), ("Leo",), tu, "un adulto con un bambino: «voi»")]:
+        context, page, errors = open_page(browser, "sito-completo.html", "it", guest=invite("TUVOI-1", names, kids, needs_email=True))
+        page.wait_for_selector("#part1:not([hidden])")
+        page.wait_for_selector("#stay-map-link:not([hidden])")
+        found = []
+        read = """() => [...document.querySelectorAll('[data-i18n], #hello-sub, legend')].filter(e => !['heartsThanks', 'demoNote', 'codeIntro'].includes(e.dataset.i18n) && !e.id.startsWith('hearts')).map(e => e.textContent)"""
+        for html in ("sito-completo.html", "dove-dormire.html", "foto.html"):
+            if html != "sito-completo.html":
+                page.goto((ROOT / html).as_uri() + "?code=TUVOI-1&lang=it")
+                page.wait_for_load_state("load")
+                if html == "dove-dormire.html":
+                    page.wait_for_selector("#hotel-due")
+                    read = "() => [document.querySelector('main').textContent]"
+                else:
+                    read = "() => [...document.querySelectorAll('[data-i18n]')].map(e => e.textContent)"
+            for text in page.evaluate(read):
+                found += [f"{html}: {m.group(0)} in «{text.strip()[:60]}»" for m in re.finditer(wrong, text, re.I)]
+        check(not found, label + (f" ({'; '.join(found[:4])})" if found else ""))
+        context.close()
 
     # in cima, il grazie per i cuori con il totale vero (41 nella rete finta), che cambia lingua con il resto
     context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"])
@@ -826,6 +877,10 @@ def prova_checks(browser):
     stored = page.evaluate("[localStorage.getItem('guestCode'), localStorage.getItem('guestCodeProva')]")
     check(json.loads(stored[0]) == real and "LIMONE-4K7" in (stored[1] or ""),
           "il codice vero ricordato non cambia (la prova ne usa uno suo)")
+    page.fill("#message-text", "Prova")
+    page.click("#message-send")
+    page.wait_for_selector("#message-done:not([hidden])")
+    check("non è stato inviato davvero" in page.inner_text("#message-done"), "in prova il messaggio dei contatti non parte, e lo si dice")
     google[:] = [u for u in google if not u.endswith("?action=hearts")]  # solo il totale dei cuori, in lettura
     check(not google and not sent, "in prova, con un codice finto, verso Google parte solo la lettura dei cuori" +
           (f" ({google[0][:80]})" if google else ""))
@@ -1505,7 +1560,24 @@ def rsvp_script_checks(browser):
         sendMissingConfirmations();
         out.recovered = [mails.length - before, A.data[A.getLastRow() - 1][ANSWER_MAIL_COLUMN - 1], lastAlert];
 
+        // messaggi dalla sezione Contatti: ad Alice (chi ha pubblicato lo script) e a Max, con «Rispondi» all'ospite
+        const write = d => post(Object.assign({ action: 'message', code: 'COPPIA-1', message: 'Siamo a <b>Lerici</b>\\nciao' }, d));
+        const rowsBefore = A.getLastRow(), n0 = mails.length;
+        out.message = write({});
+        out.messageMail = mails[mails.length - 1];
+        out.messageLog = ss.sheets.Storico.data[ss.sheets.Storico.getLastRow() - 1].slice(1);
+        out.messageBad = [write({ message: '  ' }), write({ message: 'x'.repeat(2001) }), write({ email: 'no' }), write({ code: 'INVENTATO' })].map(x => x.error);
+        out.messageBot = [write({ website: 'x' }).ok, mails.length - n0, A.getLastRow() - rowsBefore];
+        mailQuota = 1;
+        out.messageNoQuota = [write({}).error, ss.sheets.Storico.data[ss.sheets.Storico.getLastRow() - 1][2]];
+        mailQuota = 100;
+        for (let i = 0; i < 12; i++) out.messageMany = write({}).error;
+
         for (let i = 0; i < 8; i++) out.many = post({ code: 'COPPIA-1', lang: 'fr', people: couple });
+
+        const mailTo = names => rsvpMessage_(['a@x.it'], '', { code: 'X', lang: 'it', people: names.map(n => P(n)) });
+        const one = mailTo(['Anna']), two = mailTo(['Anna', 'Leo']);
+        out.tu = [one.subject, one.body.includes('Puoi rivedere') && one.body.includes('contattaci '), two.subject, two.body.includes('Potete rivedere')];
 
         RSVP_DEADLINE = '2020-01-01';
         out.closedLook = lookup('COPPIA-1');
@@ -1538,6 +1610,13 @@ def rsvp_script_checks(browser):
     check(r["emailKept"] == ["c@x.fr", "c@x.fr", 3], "un'email già presente non si può cambiare dall'RSVP")
     check(r["noQuota"].get("ok") and r["noQuota"].get("mail") == "pending" and "⏳" in r["pendingCell"], "limite di Gmail finito: risposte salvate, mail ⏳")
     check(r["recovered"][0] == 1 and r["recovered"][1] == "✓ c@x.fr" and "RSVP: mandate 1" in r["recovered"][2], "il menu manda le mail RSVP rimaste (e solo quelle)")
+    m = r["messageMail"]
+    check(r["message"] == {"ok": True} and m["to"] == "alice@example.com,maxence.draguet@gmail.com" and m["replyTo"] == "g@x.it" and "Giulia, Marco" in m["subject"],
+          "messaggio dai contatti: arriva ad Alice e a Max, e «Rispondi» scrive all'ospite")
+    check("&lt;b&gt;Lerici" in m["htmlBody"] and "<b>Lerici" not in m["htmlBody"] and r["messageLog"][:2] == ["COPPIA-1", "Messaggio"], "messaggio: il testo non diventa HTML, e resta nello Storico")
+    check(r["messageBad"] == ["invalid", "invalid", "invalid", "not_found"] and r["messageBot"] == [True, 1, 0], "messaggio vuoto, troppo lungo, con email o codice sbagliati, o di un bot: niente mail")
+    check(r["messageNoQuota"] == ["mail", "Messaggio: mail non partita"] and r["messageMany"] == "limit", "messaggio: limite di Gmail finito o troppi messaggi → lo si dice")
+    check("Your answers" in r["mailAlone"]["subject"] and r["tu"] == ["Alice & Max · Le tue risposte", True, "Alice & Max · Le vostre risposte", True], "mail RSVP in italiano: «tu» a una persona, «voi» a due o più")
     check(r["many"].get("ok") and r["many"].get("mail") == "pending", "molte modifiche di seguito: salvate, ma le mail si fermano")
     check(r["closedLook"]["closed"] and len(r["closedLook"]["previous"]["people"]) == 3 and r["closedSave"].get("error") == "closed",
           "dopo la data limite: si leggono le risposte ma non si salvano")
