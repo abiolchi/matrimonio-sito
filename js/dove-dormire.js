@@ -98,8 +98,8 @@
     }
     return area;
   }
-  // Il riquadro che compare sulla mappa passando sopra un punto
-  function tip(h) {
+  // Il riquadro che compare sulla mappa passando sopra un punto, o toccandolo (allora c'è open: apre l'hotel nell'elenco)
+  function tip(h, open) {
     var box = el("div");
     box.appendChild(el("strong", "", h.name));
     box.appendChild(place(h));
@@ -108,7 +108,12 @@
     if (!h.info && h.until) box.appendChild(el("span", "", t("until", { d: h.until[lang] })));
     box.appendChild(el("span", "", t("car") + ": " + t("minutes", { n: h.car })));
     if (h.walk) box.appendChild(el("span", "", t("walk") + ": " + t("minutes", { n: h.walk })));
-    box.appendChild(el("small", "", t("tipMore")));
+    if (open) {
+      var more = el("button", "tip-open", t("tipOpen"));
+      more.type = "button";
+      more.addEventListener("click", open);
+      box.appendChild(more);
+    } else box.appendChild(el("small", "", t("tipMore")));
     return box;
   }
 

@@ -235,12 +235,12 @@ OPEN_SITE_JS = """(() => { let cfg; Object.defineProperty(window, 'RSVP_CONFIG',
     get: () => cfg, set: v => { cfg = Object.assign({}, v, { siteOpen: %s }); } }); })()"""
 
 
-def open_page(browser, html, lang, size=(1280, 900), query="", site_open=True, **fake):
+def open_page(browser, html, lang, size=(1280, 900), query="", site_open=True, touch=False, **fake):
     # l'area personale (sito-completo.html) si apre solo con un codice: senza, torna al benvenuto (benvenuto.html)
     if html in ("sito-completo.html", "dove-dormire.html") and "code=" not in query:
         query += "&code=" + (fake.get("guest") or {}).get("code", "LIMONE-4K7")
         fake.setdefault("guest", invite("LIMONE-4K7", lang=lang))
-    context = browser.new_context(viewport={"width": size[0], "height": size[1]})
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=touch)
     context.set_default_timeout(10000)
     fake_google(context, **fake)
     context.add_init_script(OPEN_SITE_JS % json.dumps(site_open))
@@ -520,7 +520,7 @@ def stay_checks(browser):
         check(page.locator(".hotel-name").first.inner_text() == "Hotel <b>Uno</b>", f"[{size_name}] i nomi sono scritti come testo")
         check("49,75" in page.locator("#hotel-due .hotel-from").inner_text() and "/pers." in page.locator("#hotel-due .hotel-from").inner_text(),
               f"[{size_name}] nell'elenco il prezzo è a persona: metà della doppia meno cara")
-        if size_name == "desktop":  # con il dito non esiste
+        if size_name == "desktop":  # con il dito: più sotto
             tip = page.locator("#map .map-tip")
             page.hover('#map button[aria-label="Hotel Due"]')
             due = tip.inner_text()
@@ -591,6 +591,28 @@ def stay_checks(browser):
             return out.concat(over);
         }""")
         check(not bad and not errors, f"[{lang}] telefono, solo Lerici: scritte intere e «Villa Marigola» libera" + (f": {bad}" if bad else ""))
+        context.close()
+
+    # con il dito: il tocco mostra il riquadro, il suo pulsante porta all'hotel nell'elenco
+    for lang, label in [("it", "Cliccate qui per maggiori dettagli"), ("fr", "Cliquez ici pour plus de détails"), ("en", "Tap here for more details")]:
+        context, page, errors = open_page(browser, "dove-dormire.html", lang, SIZES["telefono"], touch=True)
+        page.wait_for_selector(".hotel")
+        tip = page.locator("#map .map-tip")
+        inside = []
+        for name in ("Hotel <b>Uno</b>", "Hotel Tre", "Hotel Due"):
+            page.locator("#map .hotel-dot").nth([h["name"] for h in TEST_HOTELS].index(name)).tap()
+            page.wait_for_timeout(100)
+            inside.append(tip.count() == 1 and name in tip.inner_text() and page.evaluate("() => { const m = document.querySelector('#map').getBoundingClientRect(), t = document.querySelector('.map-tip').getBoundingClientRect(); return t.left >= m.left && t.right <= m.right && t.top >= m.top && t.bottom <= m.bottom; }"))
+        check(all(inside) and page.locator(".hotel[open]").count() == 0, f"[{lang}] telefono: toccando un punto si apre il riquadro, dentro la mappa, e non ancora l'hotel")
+        big = tip.locator("button").bounding_box()["height"] >= 43.5 and tip.locator("button").inner_text() == label
+        page.locator("#map").tap(position={"x": 12, "y": 12})
+        closed = tip.count() == 0
+        page.locator('#map button[aria-label="Hotel Due"]').tap()
+        tip.locator("button").tap()
+        page.wait_for_timeout(900)
+        y = page.locator("#hotel-due").bounding_box()["y"]
+        check(big and closed and tip.count() == 0 and page.locator("#hotel-due[open]").count() == 1 and 90 <= y < SIZES["telefono"][1] and not errors,
+              f"[{lang}] telefono: «{label}» porta all'hotel; toccando altrove il riquadro si chiude" + (f": {errors[0]}" if errors else ""))
         context.close()
 
     # la mappa: zoom, trascinamento, inquadrature
