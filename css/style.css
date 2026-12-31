@@ -221,6 +221,8 @@ main section[id] { scroll-margin-top: 112px; }
 }
 .panel-cover { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
 .panel-inner { padding: 40px 40px 48px; }
+#contact { width: 100%; margin-top: 56px; scroll-margin-top: 112px; } /* sotto la banda fissa */
+#contact h3 { margin: 0; font-style: italic; font-size: 28px; }
 .panel-head { text-align: center; margin-bottom: 24px; }
 .panel-head p { margin: 4px 0 0; color: var(--navy-soft); }
 
@@ -397,7 +399,8 @@ footer p { margin: 0; }
   .our-photo:first-child { grid-column: 1 / -1; }
   .card-icon, .card-wide .card-icon { aspect-ratio: 3 / 1; }
   .card-icon svg { width: 72px; height: 72px; }
-  .site-nav { gap: 4px 10px; font-size: 13px; } /* più voci di quante ne stiano su un telefono: il menu scorre di lato */
+  .site-bar .wrap { padding-left: 14px; padding-right: 14px; }
+  .site-nav { gap: 4px 8px; font-size: 13px; } /* tutte e sei le voci senza scorrere, su uno schermo da 390px */
   .saturday, .info-section { padding-top: 64px; padding-bottom: 56px; }
   h2 { font-size: 42px; }
   nav { gap: 16px; }

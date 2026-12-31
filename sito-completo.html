@@ -30,14 +30,12 @@
     </div>
   </header>
   <nav class="wrap site-nav" aria-label="Menu">
-    <a href="#day" data-i18n="navWedding">Matrimonio</a>
-    <a href="#saturday" data-i18n="navSaturday">Giorno prima</a>
+    <a href="#day" data-i18n="navProgramme">Programma</a>
     <a href="#rsvp" data-i18n="navRsvp">RSVP</a>
     <a href="#travel" data-i18n="navTravel">Viaggio</a>
     <a href="#stay" data-i18n="navStay">Alloggio</a>
     <a href="#around" data-i18n="navAround">Dintorni</a>
-    <a href="#faq" data-i18n="navFaq">FAQ</a>
-    <a href="#contact" data-i18n="navContact">Contatti</a>
+    <a href="#faq" data-i18n="navFaq">Domande</a>
   </nav>
 </div>
 
@@ -496,48 +494,39 @@
           </div>
         </details>
         <details class="toggle">
-          <summary><h3 data-i18n="faq6">Dove si scrivono allergie ed esigenze alimentari?</h3></summary>
+          <summary><h3 data-i18n="faq6">Si possono portare i bambini?</h3></summary>
           <div class="toggle-body">
-            <p data-i18n="faq6Body">Nell'RSVP: dopo aver risposto «Ci sarò» compaiono le domande su allergie ed esigenze alimentari.</p>
-          </div>
-        </details>
-        <details class="toggle">
-          <summary><h3 data-i18n="faq7">Si possono portare i bambini?</h3></summary>
-          <div class="toggle-body">
-            <p data-i18n="faq7Body">I bambini sono benvenuti! La festa però è pensata per gli adulti, e andrà avanti fino a tarda notte.</p>
+            <p data-i18n="faq6Body">I bambini sono benvenuti! La festa però è pensata per gli adulti, e andrà avanti fino a tarda notte.</p>
           </div>
         </details>
       </div>
-    </div>
-  </section>
-
-  <!-- ======================= CONTATTI: il messaggio arriva per mail ad Alice e Max (message_ in Code.gs) ======================= -->
-  <section id="contact" class="rsvp">
-    <div class="panel">
-      <form id="message-form" class="panel-inner stack" novalidate>
-        <div class="panel-head">
-          <h2 data-i18n="contactTitle">Contatti</h2>
-          <p data-i18n="contactIntro">Avete una domanda, o volete dirci dove alloggiate? Scriveteci qui: il messaggio arriva per email a tutti e due.</p>
-        </div>
-        <!-- trappola per i bot: invisibile alle persone -->
-        <div class="hp" aria-hidden="true">
-          <label for="message-website">Website</label>
-          <input id="message-website" type="text" tabindex="-1" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="message-text" data-i18n="messageLabel">Il vostro messaggio</label>
-          <textarea id="message-text" rows="6" maxlength="2000" aria-describedby="message-error"></textarea>
-        </div>
-        <!-- solo se nei contatti dell'invito non c'è nessuna email -->
-        <div id="message-email-box" class="field" hidden>
-          <label for="message-email" data-i18n="messageEmailLabel">La vostra email, per rispondervi (facoltativa)</label>
-          <input id="message-email" type="email" maxlength="200" autocomplete="email" inputmode="email" aria-describedby="message-error">
-        </div>
-        <div id="message-error" class="error" role="alert" hidden></div>
-        <button type="submit" id="message-send" class="btn btn-wide" data-i18n="messageSend">Invia il messaggio</button>
-        <p id="message-wait" class="wait" role="status" data-i18n="slowWait" hidden>Un attimo, ci vuole qualche secondo…</p>
-        <p id="message-done" class="note" role="status" tabindex="-1" hidden></p>
-      </form>
+      <!-- il messaggio arriva per mail ad Alice e Max (message_ in Code.gs) -->
+      <div id="contact" class="panel">
+        <form id="message-form" class="panel-inner stack" novalidate>
+          <div class="panel-head">
+            <h3 class="title" data-i18n="contactTitle">Non trovate la risposta? Scriveteci</h3>
+            <p data-i18n="contactIntro">Potete anche dirci dove alloggiate: il messaggio arriva per email a tutti e due.</p>
+          </div>
+          <!-- trappola per i bot: invisibile alle persone -->
+          <div class="hp" aria-hidden="true">
+            <label for="message-website">Website</label>
+            <input id="message-website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="message-text" data-i18n="messageLabel">Il vostro messaggio</label>
+            <textarea id="message-text" rows="6" maxlength="2000" aria-describedby="message-error"></textarea>
+          </div>
+          <!-- solo se nei contatti dell'invito non c'è nessuna email -->
+          <div id="message-email-box" class="field" hidden>
+            <label for="message-email" data-i18n="messageEmailLabel">La vostra email, per rispondervi (facoltativa)</label>
+            <input id="message-email" type="email" maxlength="200" autocomplete="email" inputmode="email" aria-describedby="message-error">
+          </div>
+          <div id="message-error" class="error" role="alert" hidden></div>
+          <button type="submit" id="message-send" class="btn btn-wide" data-i18n="messageSend">Invia il messaggio</button>
+          <p id="message-wait" class="wait" role="status" data-i18n="slowWait" hidden>Un attimo, ci vuole qualche secondo…</p>
+          <p id="message-done" class="note" role="status" tabindex="-1" hidden></p>
+        </form>
+      </div>
     </div>
   </section>
 

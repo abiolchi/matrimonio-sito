@@ -41,7 +41,7 @@ benvenuto.html             benvenuto: data + codice personale (per ora senza lin
 css/benvenuto.css          stile in più (si carica dopo css/style.css)
 js/benvenuto-i18n.js       testi del benvenuto nelle tre lingue
 js/benvenuto.js            cambio lingua + controllo del codice + memoria sul dispositivo
-sito-completo.html         l'area personale (solo con il codice): matrimonio, giorno prima, RSVP, come arrivare, dormire, in zona, FAQ, contatti
+sito-completo.html         l'area personale (solo con il codice): matrimonio, giorno prima, RSVP, come arrivare, dormire, in zona, domande (FAQ e modulo per scriverci)
 dove-dormire.html          mappa ed elenco degli hotel (solo con il codice; gli hotel arrivano dal foglio, scheda «Hotel sito»)
 foto.html                 tutte le foto di Alice e Max, con le didascalie (solo con il codice)
 DA-COMPLETARE.md           la lista di informazioni da scrivere nell'area personale

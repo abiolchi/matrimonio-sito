@@ -429,7 +429,8 @@ def welcome_checks(browser):
 # 2b-bis. Area personale (sito-completo.html): solo con il codice
 # =========================================================
 
-AREA_SECTIONS = ["day", "saturday", "rsvp", "travel", "stay", "around", "faq", "contact"]
+AREA_SECTIONS = ["day", "saturday", "rsvp", "travel", "stay", "around", "faq"]
+AREA_MENU = [s for s in AREA_SECTIONS if s != "saturday"]  # «Programma» porta alla domenica, il giorno prima sta subito sotto
 
 
 def area_checks(browser):
@@ -445,10 +446,14 @@ def area_checks(browser):
         page.wait_for_selector("#part1:not([hidden])")
         found = page.evaluate("ids => ids.filter(id => document.getElementById(id))", AREA_SECTIONS)
         links = page.evaluate("() => [...document.querySelectorAll('.site-nav a')].map(a => a.getAttribute('href').slice(1))")
-        check(found == AREA_SECTIONS and links == AREA_SECTIONS,
-              f"[{size_name}] sezioni nell'ordine giusto, ognuna nel menu" + ("" if found == links == AREA_SECTIONS else f" ({found} / {links})"))
+        check(found == AREA_SECTIONS and links == AREA_MENU,
+              f"[{size_name}] sezioni nell'ordine giusto, sei voci nel menu" + ("" if found == AREA_SECTIONS and links == AREA_MENU else f" ({found} / {links})"))
         menu = page.evaluate("() => ['it', 'fr', 'en'].flatMap(l => [...document.querySelectorAll('.site-nav a')].map(a => TRANSLATIONS[l][a.dataset.i18n]))")
-        check(len(menu) == 3 * len(AREA_SECTIONS) and all(len(m.split()) <= 2 for m in menu), f"[{size_name}] voci del menu di una o due parole, nelle tre lingue")
+        check(len(menu) == 3 * len(AREA_MENU) and all(len(m.split()) <= 2 for m in menu), f"[{size_name}] voci del menu di una o due parole, nelle tre lingue")
+        wide = page.evaluate("""() => { const now = document.querySelector('[data-lang][aria-pressed=true]').dataset.lang, n = document.querySelector('.site-nav');
+            const out = ['it', 'fr', 'en'].filter(l => { document.querySelector(`[data-lang=${l}]`).click(); return n.scrollWidth > n.clientWidth; });
+            document.querySelector(`[data-lang=${now}]`).click(); return out; }""")
+        check(not wide, f"[{size_name}] il menu ci sta tutto senza scorrere, nelle tre lingue" + (f" (non ci sta: {wide})" if wide else ""))
         page.click('.site-nav a[href="#travel"]')
         page.wait_for_timeout(900)
         ok = page.evaluate("""() => {
@@ -479,7 +484,10 @@ def area_checks(browser):
     tell = page.evaluate("() => [...document.querySelectorAll('.tell-us')].map(a => [a.getAttribute('href'), getComputedStyle(a).fontStyle, getComputedStyle(a, '::before').content.includes('🏠'), a.offsetHeight >= 44])")
     check(tell == [["#contact", "italic", True, True]] * 2, "«Diteci dove alloggiate»: in evidenza con la casetta, in «Dove dormire» e nelle FAQ" + ("" if len(tell) == 2 else f" ({tell})"))
     page.click('#faq [data-i18n="tellUs"]')
-    check(page.locator("#faq details").count() == 7 and page.url.endswith("#contact"), "FAQ: sette domande; quella sulla navetta porta ai contatti")
+    check(page.locator("#faq details").count() == 6 and page.url.endswith("#contact"), "FAQ: sei domande; quella sulla navetta porta al modulo sotto")
+    page.wait_for_timeout(900)
+    under = page.evaluate("document.querySelector('#contact h3').getBoundingClientRect().top - document.querySelector('.site-bar').getBoundingClientRect().bottom")
+    check(0 <= under < 200, "contatti: arrivando dal link, il titolo del modulo si vede sotto la banda" + ("" if 0 <= under < 200 else f" ({under})"))
     page.click("#message-send")
     check(page.is_visible("#message-error") and not sent, "contatti: un messaggio vuoto non parte")
     page.fill("#message-text", "Alloggiamo a <b>Lerici</b>")

@@ -186,7 +186,7 @@ I nomi e i prezzi degli hotel non sono nei file del sito, che sono pubblici: sta
 3. Colonna B: **sì** = l'hotel si vede sul sito, **no** = nascosto. La modifica vale subito, senza ripubblicare lo script.
 4. La colonna C è il testo che legge il sito: per cambiare un prezzo o una condizione è più sicuro farlo preparare di nuovo a Claude. Se è scritta male, quell'hotel non compare.
 
-## Messaggi dalla sezione «Contatti»
+## Messaggi dalla sezione «Domande»
 
 - Chi entra con il codice può scrivervi dal fondo del sito: il messaggio arriva per mail a chi ha pubblicato lo script (Alice) e a Max.
 - **Rispondi** scrive direttamente all'ospite, se nella scheda **Contatti** c'è la sua email o se l'ha lasciata nel modulo.
