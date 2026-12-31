@@ -64,7 +64,7 @@
       var x = (1 - r.p / r.was) * 100, n = Math.round(x) + "%";
       return { x: x, n: Math.abs(x - Math.round(x)) < 0.05 ? n : t("about", { n: n }), room: r.t[lang] };
     });
-    if (!d.length) return null;
+    if (!d.length) return t("discountIn"); // prezzo pieno non noto: le tariffe sono già quelle agevolate
     if (d.every(function (o) { return Math.abs(o.x - d[0].x) < 0.5; })) return d[0].n;
     return d.map(function (o) { return o.room + ": " + o.n; }).join("\n");
   }

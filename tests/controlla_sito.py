@@ -563,6 +563,14 @@ def stay_checks(browser):
         check(not errors, f"[{size_name}] nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
         context.close()
 
+    # senza prezzo pieno: lo sconto è già nelle tariffe, non «da definire»
+    full = [dict(h, rooms=[{k: v for k, v in r.items() if k != "was"} for r in h["rooms"]]) for h in TEST_HOTELS]
+    context, page, errors = open_page(browser, "dove-dormire.html", "it", hotels=full)
+    page.wait_for_selector(".hotel")
+    check(page.locator("#hotel-uno .hotel-facts dd").first.text_content() == "già incluso nei prezzi indicati",
+          "se non si conosce il prezzo pieno, lo sconto è «già incluso nei prezzi indicati»")
+    context.close()
+
     # la mappa: zoom, trascinamento, inquadrature
     context, page, errors = open_page(browser, "dove-dormire.html", "it")
     page.wait_for_selector(".hotel")
