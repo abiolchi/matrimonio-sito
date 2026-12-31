@@ -41,7 +41,8 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 - [ ] In Invitati: colonna J «+1» e colonna K «Bambini»
 
 ## 4. Come arrivare a Lerici e a Villa Marigola
-- [x] Aeroporti con distanza e tempo in auto; stazioni di La Spezia Centrale e Sarzana, poi autobus o taxi
+- [ ] Nell'estate 2027 ricontrollare su Trenitalia i tempi in treno dagli aeroporti (oggi sono stime)
+- [x] Aeroporti con distanza, tempo in auto e in treno; stazioni di La Spezia Centrale e Sarzana, poi autobus o taxi
 - [x] Auto consigliata, meglio in gruppo; alloggio con posto macchina; ZTL
 - [ ] Nelle tre mappe: posti di Tellaro (82: 30 in Via Fiascherino, 52 al cimitero) e colonnine elettriche (San Terenzo, Venere Azzurra, Tellaro); in quella italiana correggere «Via Matteotti.on five levels»
 - [x] Mappa dei parcheggi, una per lingua (Google My Maps, link `parkingMapUrl` in `js/i18n.js`; posti e tariffe confrontati con https://www.stlerici.it/parcheggi-a-lerici/ a dicembre 2026)

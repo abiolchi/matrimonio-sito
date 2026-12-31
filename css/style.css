@@ -203,7 +203,10 @@ main section[id] { scroll-margin-top: 112px; }
 .airports th, .airports td { padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
 .airports thead th { font-size: 14px; font-weight: 500; color: var(--navy-soft); }
 .airports tbody th { font-weight: 500; }
+.airports th, .airports td { vertical-align: top; }
 .airports td { white-space: nowrap; }
+.airports small { display: block; font-size: 14px; color: var(--navy-soft); }
+@media (max-width: 560px) { .airports th, .airports td { padding-right: 6px; font-size: 15px; } .airports thead th, .airports small { font-size: 13px; } }
 .soon { margin: 0; font-size: 15px; font-style: italic; color: var(--navy-soft); }
 .stay { background: var(--sand); }
 

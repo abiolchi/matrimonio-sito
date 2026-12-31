@@ -559,6 +559,8 @@ def area_checks(browser):
     check(page.locator('[data-i18n="travelParking"]').is_visible() and page.locator('[data-i18n="travelVilla"]').is_visible(), "i parcheggi di Lerici e della villa stanno sotto «In auto»")
     page.focus('#travel summary:has([data-i18n="travelPlane"])')
     page.keyboard.press("Enter")
+    trains = page.evaluate("() => [...document.querySelectorAll('.airports tbody tr')].map(r => [r.cells.length, /\\d h( \\d\\d)? [12] cambi/.test(r.cells[3].textContent)])")
+    check(trains == [[4, True]] * 7, "aeroporti: per ognuno anche il tempo in treno e i cambi" + ("" if trains == [[4, True]] * 7 else f" ({trains})"))
     check(page.locator(".airports").is_visible() and page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0],
           "si apre anche da tastiera; la tabella degli aeroporti sta nello schermo")
     context.close()
