@@ -5,8 +5,10 @@
        alicemaxlerici.it/?prova=basilico
    - resta attiva passando da una pagina all'altra, finché si chiude la scheda
      (sessionStorage) o si preme «Esci dalla prova»;
-   - non parte nessuna richiesta verso Google: si usano gli invitati finti qui sotto
-     e le risposte restano solo in questo browser;
+   - con i codici finti qui sotto non parte nessuna richiesta verso Google;
+   - con un codice vero si LEGGE dal foglio (nomi e hotel veri), per controllare che sia
+     tutto a posto; le risposte già date non si mostrano;
+   - in ogni caso le risposte nuove restano solo in questo browser: non si scrive mai nel foglio;
    - il codice ricordato sul dispositivo per la prova è separato da quello vero.
    È attiva anche quando js/config.js ha endpoint vuoto (prove in locale).
    Una parola sbagliata (?prova=1, ?prova=limone…) non fa niente.
@@ -73,6 +75,7 @@
         rooms: [], tier: 3, parking: null, notes: [], link: "https://example.com/",
         spa: { it: "sauna (di prova)", fr: "sauna (test)", en: "sauna (test)" }, beach: { it: "convenzionata (di prova)", fr: "conventionnée (test)", en: "partner beach (test)" } }
     ],
+    lookup: lookup,
     exit: function () {
       try { sessionStorage.removeItem(KEY); } catch (e) {}
       location.href = CFG.siteOpen === true ? "benvenuto.html" : "index.html";
@@ -85,6 +88,27 @@
     location.replace("index.html");
   }
 
+  // La risposta a un codice, come quella dello script: finta per i codici di prova, letta dal foglio per quelli veri
+  function lookup(code) {
+    var plain = function (s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+    var g = window.PROVA.guests.filter(function (x) { return plain(x.code) === plain(code); })[0];
+    if (!g && !noEndpoint) {
+      return fetch(CFG.endpoint + "?action=lookup&code=" + encodeURIComponent(code))
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res.ok && !res.guest) return { ok: false, error: "not_found" };
+          res.previous = null; // le risposte vere non servono alla prova
+          return res;
+        });
+    }
+    return new Promise(function (done) {
+      setTimeout(function () {
+        done(g ? { ok: true, closed: !!g.closed, guest: g, previous: g.previous || null, hotels: window.PROVA.hotels }
+          : { ok: false, error: "not_found" });
+      }, 300);
+    });
+  }
+
   // fascia gialla fissa in basso: impossibile dimenticarsi di essere in prova
   // (la chiama la pagina prima di tradurre i testi, come tutti gli altri data-i18n)
   function showBar() {
@@ -94,7 +118,7 @@
     bar.id = "prova-bar";
     var text = document.createElement("span");
     text.dataset.i18n = "provaBanner";
-    text.textContent = "Modalità di prova: niente viene inviato a Google.";
+    text.textContent = "Modalità di prova: le risposte non vengono salvate nel foglio.";
     bar.appendChild(text);
     if (byLink) {
       var btn = document.createElement("button");

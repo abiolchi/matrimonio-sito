@@ -30,7 +30,7 @@ window.STAY_TRANSLATIONS = {
     foot: "«A notte/pp» è il prezzo a persona, in due nella doppia meno cara; aprendo un hotel trovate i prezzi a camera. Fasce, per la doppia meno cara a camera: € fino a 100 €, €€ fino a 150 €, €€€ fino a 200 €, €€€€ oltre. I tempi sono stime, senza traffico.",
     coast: "Costa: geoBoundaries",
     footer: "Con amore, Alice & Max",
-    provaBanner: "Modalità di prova: niente viene inviato a Google.", provaExit: "Esci dalla prova"
+    provaBanner: "Modalità di prova: le risposte non vengono salvate nel foglio.", provaExit: "Esci dalla prova"
   },
   fr: {
     loading: "Un instant, nous chargeons les hôtels…",
@@ -62,7 +62,7 @@ window.STAY_TRANSLATIONS = {
     foot: "« La nuit/pers. » : prix par personne, à deux dans la double la moins chère ; ouvrez un hôtel pour voir les prix par chambre. Catégories, selon le prix par chambre de la double la moins chère : € jusqu'à 100 €, €€ jusqu'à 150 €, €€€ jusqu'à 200 €, €€€€ au-delà. Les temps de trajet sont estimés, hors circulation.",
     coast: "Côte : geoBoundaries",
     footer: "Avec amour, Alice & Max",
-    provaBanner: "Mode test : rien n'est envoyé à Google.", provaExit: "Quitter le mode test"
+    provaBanner: "Mode test : les réponses ne sont pas enregistrées.", provaExit: "Quitter le mode test"
   },
   en: {
     loading: "One moment, we're loading the hotels…",
@@ -94,6 +94,6 @@ window.STAY_TRANSLATIONS = {
     foot: "“A night/pp” is the price per person, for two people sharing the cheapest double; open a hotel to see prices per room. Ranges, by room price of the cheapest double: € up to €100, €€ up to €150, €€€ up to €200, €€€€ above. Travel times are estimates without traffic.",
     coast: "Coastline: geoBoundaries",
     footer: "With love, Alice & Max",
-    provaBanner: "Test mode: nothing is sent to Google.", provaExit: "Leave test mode"
+    provaBanner: "Test mode: answers are not saved.", provaExit: "Leave test mode"
   }
 };

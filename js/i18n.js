@@ -106,7 +106,7 @@ window.TRANSLATIONS = {
     errClosed: "Le risposte sono chiuse dal 30 aprile 2027. Per un cambiamento dell'ultimo momento, contattateci personalmente.",
     errNetwork: "Problema di connessione. Riprova tra poco.",
     demoNote: "Modalità di prova: le risposte restano solo in questo browser. Codici di prova:",
-    provaBanner: "Modalità di prova: niente viene inviato a Google.",
+    provaBanner: "Modalità di prova: le risposte non vengono salvate nel foglio.",
     provaExit: "Esci dalla prova",
 
     /* RSVP – modulo */
@@ -292,7 +292,7 @@ window.TRANSLATIONS = {
     errClosed: "Les réponses sont closes depuis le 30 avril 2027. Pour un changement de dernière minute, contactez-nous personnellement.",
     errNetwork: "Problème de connexion. Réessayez dans un instant.",
     demoNote: "Mode test : les réponses restent uniquement dans ce navigateur. Codes de test :",
-    provaBanner: "Mode test : rien n'est envoyé à Google.",
+    provaBanner: "Mode test : les réponses ne sont pas enregistrées.",
     provaExit: "Quitter le mode test",
 
     hello: "Bonjour {names} !",
@@ -465,7 +465,7 @@ window.TRANSLATIONS = {
     errClosed: "Replies closed on 30 April 2027. For last-minute changes, please contact us personally.",
     errNetwork: "Connection problem. Please try again shortly.",
     demoNote: "Test mode: answers stay in this browser only. Test codes:",
-    provaBanner: "Test mode: nothing is sent to Google.",
+    provaBanner: "Test mode: answers are not saved.",
     provaExit: "Leave test mode",
 
     hello: "Hi {names}!",

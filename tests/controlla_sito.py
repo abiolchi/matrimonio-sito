@@ -671,14 +671,15 @@ def prova_checks(browser):
     page.wait_for_timeout(300)
     google.clear()  # da qui in poi siamo in prova: nessuna richiesta a Google
     sent.clear()
-    check(page.locator("#prova-bar").is_visible() and "niente viene inviato" in page.inner_text("#prova-bar"),
+    check(page.locator("#prova-bar").is_visible() and "non vengono salvate" in page.inner_text("#prova-bar"),
           "?prova=basilico → fascia gialla «Modalità di prova»")
     check(page.locator("#code-form").is_visible(), "in prova si vede la casella, non il codice vero ricordato")
     check(page.locator("#demo-codes button").count() == 6, "in prova ci sono i 6 codici finti")
     page.fill("#code", "ALICE-MAX")
     page.click("#code-btn")
     page.wait_for_selector("#code-error:not([hidden])")
-    check(True, "in prova un codice vero non funziona (solo quelli finti)")
+    check(True, "in prova un codice sconosciuto dà errore")
+    google.clear()  # con un codice finto, invece, nessuna richiesta a Google
     page.click("#demo-codes button >> text=LIMONE-4K7")
     page.wait_for_url(re.compile(r"sito-completo\.html\?code=LIMONE-4K7"))
     page.wait_for_selector("#rsvp-form:not([hidden])")
@@ -688,7 +689,7 @@ def prova_checks(browser):
     stored = page.evaluate("[localStorage.getItem('guestCode'), localStorage.getItem('guestCodeProva')]")
     check(json.loads(stored[0]) == real and "LIMONE-4K7" in (stored[1] or ""),
           "il codice vero ricordato non cambia (la prova ne usa uno suo)")
-    check(not google and not sent, "in prova non parte nessuna richiesta verso Google" +
+    check(not google and not sent, "in prova, con un codice finto, non parte nessuna richiesta verso Google" +
           (f" ({google[0][:80]})" if google else ""))
     page.click("#prova-exit")
     page.wait_for_url(re.compile(r"benvenuto\.html$"))
@@ -696,6 +697,33 @@ def prova_checks(browser):
     check(page.locator("#prova-bar").count() == 0 and "Alice e Max" in page.inner_text("#back-title"),
           "«Esci dalla prova» → sito normale, con il codice vero ricordato")
     check(not errors, "nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
+    context.close()
+
+    # con un codice vero: si legge dal foglio (hotel veri), ma non si scrive mai; anche a sito chiuso
+    sent, google = [], []
+    old = {"updatedAt": "2027-01-01T10:00:00.000Z", "people": [{"name": n, "sunday": True, "monday": True, "aperitif": True, "boat": True, "diet": "vegan", "allergies": "Segreto"} for n in ("Alice", "Max")]}
+    context, page, errors = open_page(browser, "benvenuto.html", "it", query="&prova=basilico", site_open=False, sent=sent, guest=invite("ALICE-MAX", ("Alice", "Max")), previous=old)
+    context.on("request", lambda r: "script.google.com" in r.url and google.append(r.method + " " + r.url.split("?")[-1]))
+    page.fill("#code", "ALICE-MAX")
+    page.click("#code-btn")
+    page.wait_for_url(re.compile(r"sito-completo\.html\?code=ALICE-MAX"))
+    page.wait_for_selector("#rsvp-form:not([hidden])")
+    check("Alice" in page.inner_text("#part1") and "Segreto" not in page.content(), "in prova un codice vero apre l'invito, senza le risposte già date")
+    for button, names in [("#next-1", ["sun"]), ("#send-2", ["mon", "ape"])]:
+        for name in names:
+            for who in (0, 1):
+                page.locator(f'input[name="{name}-{who}"][value="no"]').check(force=True)
+        page.click(button)
+    page.wait_for_selector("#thanks:not([hidden])")
+    seen = len(google)
+    page.goto((ROOT / "dove-dormire.html").as_uri() + "?code=ALICE-MAX")
+    page.wait_for_selector("#hotel-due")
+    page.evaluate("sessionStorage.removeItem('hotels')")
+    page.reload()
+    page.wait_for_selector("#hotel-due")
+    check(page.locator(".hotel").count() == 3 and page.locator("#prova-bar").is_visible(), "in prova un codice vero mostra gli hotel del foglio")
+    check(seen and len(google) > seen and not sent and all(g.startswith("GET ") for g in google), "con un codice vero la prova legge soltanto: nessun invio")
+    check(not errors, "codice vero in prova: nessun errore JavaScript" + (f": {errors[0]}" if errors else ""))
     context.close()
 
 

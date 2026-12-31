@@ -115,8 +115,7 @@
     };
   }
 
-  // invitati finti e interruttore della modalità di prova: js/prova.js (?prova=basilico)
-  var DEMO_GUESTS = window.PROVA.guests;
+  // modalità di prova (js/prova.js): si legge soltanto, le risposte restano in questo browser
 
   function demoApi() {
     var memory = {};
@@ -127,20 +126,19 @@
       memory = all;
       try { localStorage.setItem("demoAnswers", JSON.stringify(all)); } catch (e) {}
     }
-    function find(code) {
-      var n = normalizeCode(code);
-      return DEMO_GUESTS.filter(function (g) { return normalizeCode(g.code) === n; })[0];
-    }
+    var guest = null; // l'ultimo invito aperto, finto o vero
     function later(value) { return new Promise(function (res) { setTimeout(function () { res(value); }, 350); }); }
     return {
       lookup: function (code) {
-        var g = find(code);
-        if (!g) return later({ ok: false, error: "not_found" });
-        return later({ ok: true, closed: !!g.closed, guest: g, previous: load()[g.code] || g.previous || null, hotels: window.PROVA.hotels });
+        return window.PROVA.lookup(code).then(function (res) {
+          if (!res.ok) return res;
+          guest = res.guest;
+          res.previous = load()[guest.code] || res.previous;
+          return res;
+        });
       },
       save: function (payload) {
-        var g = find(payload.code);
-        if (!g) return later({ ok: false, error: "not_found" });
+        var g = guest;
         var all = load();
         var now = new Date().toISOString();
         all[g.code] = { updatedAt: now, people: payload.people };
@@ -756,7 +754,7 @@
 
   if (isDemo) {
     var box = $("demo-codes");
-    DEMO_GUESTS.forEach(function (g) {
+    window.PROVA.guests.forEach(function (g) {
       var b = document.createElement("button");
       b.type = "button";
       b.textContent = g.code;

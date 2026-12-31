@@ -80,21 +80,8 @@
     };
   }
 
-  // modalità di prova (js/prova.js): gli invitati finti, nessuna richiesta a Google
-  function normalizeCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
-  function demoApi() {
-    return {
-      lookup: function (code) {
-        var g = PROVA.guests.filter(function (x) { return normalizeCode(x.code) === normalizeCode(code); })[0];
-        return new Promise(function (res) {
-          setTimeout(function () { res(g ? { ok: true, guest: g } : { ok: false, error: "not_found" }); }, 300);
-        });
-      }
-    };
-  }
-
   var isDemo = PROVA.active;
-  var api = isDemo ? demoApi() : remoteApi(CFG.endpoint);
+  var api = isDemo ? { lookup: PROVA.lookup } : remoteApi(CFG.endpoint);
 
   /* ---------- Memoria su questo dispositivo ---------- */
 

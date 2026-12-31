@@ -243,10 +243,7 @@
   }
   function plain(c) { return String(c).toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function lookup() {
-    if (window.PROVA.active) {
-      var known = window.PROVA.guests.some(function (g) { return plain(g.code) === plain(code); });
-      return Promise.resolve(known ? { ok: true, hotels: window.PROVA.hotels } : { ok: false, error: "not_found" });
-    }
+    if (window.PROVA.active) return window.PROVA.lookup(code);
     return fetch(window.RSVP_CONFIG.endpoint + "?action=lookup&code=" + encodeURIComponent(code)).then(function (r) { return r.json(); });
   }
 
