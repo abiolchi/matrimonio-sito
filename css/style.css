@@ -367,7 +367,7 @@ footer p { margin: 0; }
   .card-wide img { aspect-ratio: 4 / 3; }
   .card-icon, .card-wide .card-icon { aspect-ratio: 3 / 1; }
   .card-icon svg { width: 72px; height: 72px; }
-  .site-nav { gap: 4px 18px; font-size: 14px; }
+  .site-nav { gap: 4px 10px; font-size: 13px; } /* tutte e sei le voci senza scorrere, su uno schermo da 390px */
   .saturday, .info-section { padding-top: 64px; padding-bottom: 56px; }
   h2 { font-size: 42px; }
   nav { gap: 16px; }

@@ -24,7 +24,7 @@ Leggi anche README.md e apps-script/GUIDA.md.
 - Il repository è pubblico: ciò che sta in HTML/JS non è segreto. Info riservate solo dallo script, dopo il codice.
 - **Area personale** = `sito-completo.html`, solo con il codice (`?code=…` o quello ricordato; senza codice → `benvenuto.html`).
   Entrando si resta in cima (prima le informazioni); «Non sei tu?» dimentica il codice e torna al benvenuto.
-  Banda fissa `.site-bar` (A & M, lingue, menu che scorre di lato sul telefono). Sezioni in quest'ordine (`AREA_SECTIONS` nei controlli):
+  Banda fissa `.site-bar` (A & M, lingue, menu che scorre di lato sul telefono). Voci del menu di una parola, massimo due (`nav…` in `js/i18n.js`). Sezioni in quest'ordine (`AREA_SECTIONS` nei controlli):
   `#day` Il matrimonio (domenica) · `#saturday` Il giorno prima (civile, orario da definire, tarda mattinata; niente cenno al rinfresco; sotto, apericena di benvenuto offerta, da definire; il giro in barca **non** sta qui, solo nell'RSVP, perché non lo offrono Alice e Max) · `#rsvp` · `#travel` Come arrivare (tre riquadri: aereo, treno, auto; i parcheggi di Lerici e di Villa Marigola sono dentro «In auto») · `#stay` Dove dormire (mappa hotel) · `#around` Cosa fare in zona.
   È uno **scheletro**: «presto qui» / «In preparazione» da riempire; ogni evento ha la riga Dress code (domenica `dressFormal`, civile e apericena `dressSummer`; la barca non ce l'ha). Lista di cosa scrivere in `DA-COMPLETARE.md`.
 

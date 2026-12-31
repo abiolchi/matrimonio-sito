@@ -438,6 +438,8 @@ def area_checks(browser):
         links = page.evaluate("() => [...document.querySelectorAll('.site-nav a')].map(a => a.getAttribute('href').slice(1))")
         check(found == AREA_SECTIONS and links == AREA_SECTIONS,
               f"[{size_name}] sezioni nell'ordine giusto, ognuna nel menu" + ("" if found == links == AREA_SECTIONS else f" ({found} / {links})"))
+        menu = page.evaluate("() => ['it', 'fr', 'en'].flatMap(l => [...document.querySelectorAll('.site-nav a')].map(a => TRANSLATIONS[l][a.dataset.i18n]))")
+        check(len(menu) == 3 * len(AREA_SECTIONS) and all(len(m.split()) <= 2 for m in menu), f"[{size_name}] voci del menu di una o due parole, nelle tre lingue")
         page.click('.site-nav a[href="#travel"]')
         page.wait_for_timeout(900)
         ok = page.evaluate("""() => {

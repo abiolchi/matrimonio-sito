@@ -12,11 +12,11 @@
 window.TRANSLATIONS = {
   it: {
     /* Area personale: sezioni (scheletro, da completare: vedi DA-COMPLETARE.md) */
-    navWedding: "Il matrimonio",
-    navSaturday: "Il giorno prima",
-    navTravel: "Come arrivare",
-    navStay: "Dove dormire",
-    navAround: "In zona",
+    navWedding: "Matrimonio",
+    navSaturday: "Sabato",
+    navTravel: "Viaggio",
+    navStay: "Alloggio",
+    navAround: "Dintorni",
     weddingTitle: "Il matrimonio",
     ev1Time: "dal pomeriggio fino a tarda notte",
     labelDress: "Dress code",
@@ -61,7 +61,7 @@ window.TRANSLATIONS = {
     staySoon: "Presto qui la mappa degli hotel vicini.",
     stayMap: "Vedi la mappa degli hotel",
     stayGreen: "Punti verdi: hotel con tariffa agevolata per i nostri ospiti",
-    stayElectric: "Se venite con un'auto elettrica, vi consigliamo un alloggio con ricarica, per esempio l'Europa Grand Hotel o il Doria Park Hotel. Al momento di prenotare, chiedete conferma per il vostro modello.",
+    stayElectric: "Se venite con un'auto elettrica, vi consigliamo un alloggio con ricarica, per esempio l'Europa Grand Hotel o il Doria Park Hotel. A Lerici le colonnine di ricarica pubbliche non sono tante.",
     aroundTitle: "Cosa fare in zona",
     aroundBody: "Per chi resta qualche giorno in più: presto qui le nostre idee tra Lerici, Portovenere e le Cinque Terre.",
 
@@ -197,11 +197,11 @@ window.TRANSLATIONS = {
 
   fr: {
     /* Area personale: sezioni (scheletro, da completare: vedi DA-COMPLETARE.md) */
-    navWedding: "Le mariage",
-    navSaturday: "La veille",
-    navTravel: "Venir",
-    navStay: "Où dormir",
-    navAround: "Aux alentours",
+    navWedding: "Mariage",
+    navSaturday: "Samedi",
+    navTravel: "Trajet",
+    navStay: "Logement",
+    navAround: "Alentours",
     weddingTitle: "Le mariage",
     ev1Time: "de l'après-midi jusque tard dans la nuit",
     labelDress: "Dress code",
@@ -246,7 +246,7 @@ window.TRANSLATIONS = {
     staySoon: "Bientôt ici la carte des hôtels proches.",
     stayMap: "Voir la carte des hôtels",
     stayGreen: "Points verts : hôtels à tarif préférentiel pour nos invités",
-    stayElectric: "Si vous venez en voiture électrique, nous vous conseillons un logement avec borne de recharge, par exemple l'Europa Grand Hotel ou le Doria Park Hotel. Au moment de réserver, vérifiez qu'elle convient à votre modèle.",
+    stayElectric: "Si vous venez en voiture électrique, nous vous conseillons un logement avec borne de recharge, par exemple l'Europa Grand Hotel ou le Doria Park Hotel. À Lerici, les bornes de recharge publiques ne sont pas nombreuses.",
     aroundTitle: "Que faire dans la région",
     aroundBody: "Pour ceux qui restent quelques jours de plus : bientôt ici nos idées entre Lerici, Portovenere et les Cinque Terre.",
 
@@ -364,11 +364,11 @@ window.TRANSLATIONS = {
 
   en: {
     /* Area personale: sezioni (scheletro, da completare: vedi DA-COMPLETARE.md) */
-    navWedding: "The wedding",
-    navSaturday: "The day before",
-    navTravel: "Getting here",
-    navStay: "Where to stay",
-    navAround: "Around",
+    navWedding: "Wedding",
+    navSaturday: "Saturday",
+    navTravel: "Travel",
+    navStay: "Stay",
+    navAround: "Nearby",
     weddingTitle: "The wedding",
     ev1Time: "from the afternoon until late at night",
     labelDress: "Dress code",
@@ -413,7 +413,7 @@ window.TRANSLATIONS = {
     staySoon: "A map of nearby hotels is coming soon.",
     stayMap: "See the hotel map",
     stayGreen: "Green dots: hotels with a special rate for our guests",
-    stayElectric: "If you come by electric car, we recommend accommodation with charging, for example the Europa Grand Hotel or the Doria Park Hotel. When you book, please check that it works with your model.",
+    stayElectric: "If you come by electric car, we recommend accommodation with charging, for example the Europa Grand Hotel or the Doria Park Hotel. There aren't many public charging points in Lerici.",
     aroundTitle: "Things to do nearby",
     aroundBody: "For those staying a few extra days: our ideas for Lerici, Portovenere and the Cinque Terre, coming soon.",
 
