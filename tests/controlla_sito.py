@@ -234,9 +234,9 @@ def fake_google(context, guest=None, sent=None, previous=None, closed=False, mai
     context.route(re.compile(r"^https?://"), handle)
 
 
-def invite(code="PROVA-1", names=("Giulia", "Marco"), children=(), plus=False, needs_email=False, lang="it"):
+def invite(code="PROVA-1", names=("Giulia", "Marco"), children=(), plus=False, needs_email=False, lang="it", needs_contact=False):
     """Un invito come lo restituisce lookup_ in Code.gs."""
-    return {"code": code, "names": list(names), "children": list(children), "plusOne": plus, "needsEmail": needs_email, "lang": lang}
+    return {"code": code, "names": list(names), "children": list(children), "plusOne": plus, "needsEmail": needs_email or needs_contact, "needsContact": needs_contact, "lang": lang}
 
 
 # apre il sito nelle prove, qualunque sia siteOpen in js/config.js: così si controlla tutto anche mentre è chiuso
@@ -516,11 +516,31 @@ def area_checks(browser):
     check(page.evaluate("document.documentElement.scrollWidth") <= SIZES["telefono"][0] and not [e for e in errors if "Failed to load" not in e], "FAQ e contatti sul telefono: niente scroll orizzontale né errori")
     context.close()
 
+    # senza nessun contatto: avviso, e prima di inviare serve almeno un'email o un cellulare
+    sent = []
+    context, page, errors = open_page(browser, "sito-completo.html", "it", SIZES["telefono"], sent=sent, message={"ok": True}, guest=invite("SOLA-2", ("Claire",), needs_contact=True))
+    page.wait_for_selector("#part1:not([hidden])")
+    check(page.is_visible("#message-missing") and page.is_visible("#message-email") and page.is_visible("#message-phone") and "nessun tuo contatto" in page.inner_text("#message-missing"),
+          "contatti mancanti: avviso e caselle per email e cellulare")
+    page.fill("#message-text", "Ciao")
+    page.click("#message-send")
+    none = page.inner_text("#message-error")
+    page.fill("#message-phone", "333 1234567")
+    page.click("#message-send")
+    check("almeno" in none and "prefisso" in page.inner_text("#message-error") and not sent, "contatti mancanti: senza nessuno dei due, o senza prefisso, non parte")
+    page.fill("#message-phone", "0039 333 123-4567")
+    page.click("#message-send")
+    page.wait_for_selector("#message-done:not([hidden])")
+    check(sent[-1]["phone"] == "+393331234567" and sent[-1]["email"] == "" and not page.is_visible("#message-missing") and not page.is_visible("#message-phone"),
+          "contatti mancanti: basta il cellulare, e dopo l'invio non si chiede più")
+    check(page.is_visible("#message-email") and "facoltativa" in page.inner_text("#message-email-box"), "con il solo cellulare l'email resta facoltativa")
+    context.close()
+
     # in italiano: «tu» a una persona sola, «voi» a due o più (bambini compresi)
     voi = r"\b(vi|voi|vostr\w|venite|cercate|cliccate|controllate(?! da telecamere)|portate|arrivate|guardate|troverete|potrete|fateci|scriveteci|inserite|contattate|toccate|dite|trovate)\b"
     tu = r"\b(ti|tuo|tua|tue|tuoi|vieni|cerca|clicca|controlla|porta|guarda|troverai|potrai|facci|scrivici|inserisci|contatta|tocca|trovi)\b"
     for names, kids, wrong, label in [(("Claire",), (), voi, "una persona: sempre «tu»"), (("Giulia", "Marco"), (), tu, "una coppia: sempre «voi»"), (("Anna",), ("Leo",), tu, "un adulto con un bambino: «voi»")]:
-        context, page, errors = open_page(browser, "sito-completo.html", "it", guest=invite("TUVOI-1", names, kids, needs_email=True))
+        context, page, errors = open_page(browser, "sito-completo.html", "it", guest=invite("TUVOI-1", names, kids, needs_contact=True))
         page.wait_for_selector("#part1:not([hidden])")
         page.wait_for_selector("#stay-map-link:not([hidden])")
         found = []
@@ -1546,7 +1566,7 @@ def rsvp_script_checks(browser):
         const contact = (name, email, lang, code) => [new Date(), name, email, '', "'+39333", '', lang, code, '', '✓ ' + email];
         const ss = makeSpreadsheet({
             Contatti: [CONTACT_HEADERS, contact('Giulia e Marco', 'g@x.it', 'fr', 'COPPIA-1')],
-            Invitati: [GUEST_HEADERS.concat(['', '', '', '']).concat(GUEST_EXTRA_HEADERS), guest('COPPIA-1', 'Giulia; Marco', '', '', 'Leo'), guest('SOLA-1', 'Claire', 'en', 'sì', '')],
+            Invitati: [GUEST_HEADERS.concat(['', '', '', '']).concat(GUEST_EXTRA_HEADERS), guest('COPPIA-1', 'Giulia; Marco', '', '', 'Leo'), guest('SOLA-1', 'Claire', 'en', 'sì', ''), guest('VUOTA-1', 'Paola', 'it', '', '')],
             Risposte: [ANSWER_HEADERS.slice(0, 7)], Storico: [LOG_HEADERS]
         });
         const A = ss.sheets.Risposte, C = ss.sheets.Contatti, I = ss.sheets.Invitati;
@@ -1597,6 +1617,22 @@ def rsvp_script_checks(browser):
         mailQuota = 1;
         out.messageNoQuota = [write({}).error, ss.sheets.Storico.data[ss.sheets.Storico.getLastRow() - 1][2]];
         mailQuota = 100;
+        // un invito senza nessun contatto: ne serve almeno uno, e resta nella scheda Contatti
+        const empty = d => write(Object.assign({ code: 'VUOTA-1' }, d));
+        const C2 = ss.sheets.Contatti, last = () => C2.data[C2.getLastRow() - 1].slice(0, 10);
+        const contactRows = C2.getLastRow();
+        out.emptyFlag = lookup('VUOTA-1').guest.needsContact;
+        out.emptyBad = [empty({}).error, empty({ phone: '333' }).error, C2.getLastRow() - contactRows];
+        out.emptyOk = empty({ phone: '+393331234567' }).ok;
+        out.emptyRow = last();
+        out.emptyMail = mails[mails.length - 1];
+        const after = lookup('VUOTA-1').guest;
+        out.emptyAfter = [after.needsContact, after.needsEmail];
+        empty({ email: 'p@x.it', phone: '+390000000000' });
+        out.emptySecond = last();
+        out.emptyRows = C2.getLastRow() - contactRows;
+        write({ phone: '+390000000000', email: 'altro@x.it' }); // chi ha già i contatti non li cambia da qui
+        out.coupleKept = !JSON.stringify(C2.data).includes('altro@x.it');
         for (let i = 0; i < 12; i++) out.messageMany = write({}).error;
 
         for (let i = 0; i < 8; i++) out.many = post({ code: 'COPPIA-1', lang: 'fr', people: couple });
@@ -1642,6 +1678,12 @@ def rsvp_script_checks(browser):
     check("&lt;b&gt;Lerici" in m["htmlBody"] and "<b>Lerici" not in m["htmlBody"] and r["messageLog"][:2] == ["COPPIA-1", "Messaggio"], "messaggio: il testo non diventa HTML, e resta nello Storico")
     check(r["messageBad"] == ["invalid", "invalid", "invalid", "not_found"] and r["messageBot"] == [True, 1, 0], "messaggio vuoto, troppo lungo, con email o codice sbagliati, o di un bot: niente mail")
     check(r["messageNoQuota"] == ["mail", "Messaggio: mail non partita"] and r["messageMany"] == "limit", "messaggio: limite di Gmail finito o troppi messaggi → lo si dice")
+    check(r["emptyFlag"] is True and r["emptyBad"] == ["contact", "invalid", 0], "messaggio senza nessun contatto: ne serve almeno uno")
+    row = r["emptyRow"]
+    check(r["emptyOk"] and row[1] == "Paola" and row[2] == "" and row[4].lstrip("'") == "+393331234567" and row[7] == "VUOTA-1" and "+393331234567" in r["emptyMail"]["body"] and "replyTo" not in r["emptyMail"],
+          "messaggio: il cellulare va in Contatti e nella mail" + f" ({row})")
+    check(r["emptyAfter"] == [False, True] and r["emptySecond"][2] == "p@x.it" and r["emptySecond"][4].lstrip("'") == "+393331234567" and r["emptyRows"] == 1 and r["coupleKept"],
+          "messaggio: si aggiunge solo quello che manca, sulla stessa riga; i contatti che ci sono non cambiano")
     check("Your answers" in r["mailAlone"]["subject"] and r["tu"] == ["Alice & Max · Le tue risposte", True, "Alice & Max · Le vostre risposte", True], "mail RSVP in italiano: «tu» a una persona, «voi» a due o più")
     check(r["many"].get("ok") and r["many"].get("mail") == "pending", "molte modifiche di seguito: salvate, ma le mail si fermano")
     check(r["closedLook"]["closed"] and len(r["closedLook"]["previous"]["people"]) == 3 and r["closedSave"].get("error") == "closed",

@@ -250,7 +250,8 @@ function lookup_(rawCode) {
       // la lingua scritta in Invitati, altrimenti quella con cui hanno lasciato i contatti ('' = decide il browser)
       lang: guest.lang || contact.lang,
       // solo sì/no: l'indirizzo non esce mai dal foglio
-      needsEmail: !contact.emails.length
+      needsEmail: !contact.emails.length,
+      needsContact: !contact.emails.length && !contact.phones.length // né email né cellulare: per scrivere un messaggio ne serve uno
     },
     previous: readAnswers_(guest.code),
     hotels: hotelsForGuests_()
@@ -303,7 +304,7 @@ function save_(data) {
 
     // l'email si accetta solo se l'invito non ne ha ancora una
     if (email && !contact.emails.length) {
-      saveRsvpEmail_(ss, guest, email, lang, now);
+      saveMissingContact_(ss, guest, email, '', lang, now);
       contact.emails = [email];
       log.appendRow([now, guest.code, 'Email dall\'RSVP', safeText_(email)]);
     }
@@ -373,7 +374,7 @@ function getAnswersSheet_(ss) {
 
 // Email e lingua lasciate nei Contatti da questo invito (tramite "Codice invito")
 function contactForCode_(ss, code) {
-  var result = { emails: [], lang: '', row: 0 };
+  var result = { emails: [], phones: [], lang: '', row: 0 };
   var sheet = ss.getSheetByName(SHEET_CONTACTS);
   if (!sheet || sheet.getLastRow() < 2) return result;
   var wanted = normalizeCode_(code);
@@ -385,24 +386,30 @@ function contactForCode_(ss, code) {
       var email = String(v).replace(/^'/, '').trim();
       if (email.indexOf('@') > 0 && result.emails.indexOf(email) === -1) result.emails.push(email);
     });
+    [r[4], r[5]].forEach(function (v) {
+      var phone = String(v).replace(/^'/, '').trim();
+      if (phone && result.phones.indexOf(phone) === -1) result.phones.push(phone);
+    });
     var lang = String(r[6]).trim().toLowerCase();
     if (!result.lang && LANGS.indexOf(lang) > -1) result.lang = lang;
   });
   return result;
 }
 
-// L'email data nell'RSVP da un invito che non ne aveva: va nella sua riga di Contatti, o in una riga nuova.
-// La colonna "Mail di conferma" si segna come fatta: riceve già la conferma dell'RSVP, non quella dei contatti.
-function saveRsvpEmail_(ss, guest, email, lang, now) {
+// L'email (o il cellulare) che mancava e che l'ospite ha dato nell'RSVP o con un messaggio: va nella sua riga
+// di Contatti, o in una riga nuova. Con un'email la colonna "Mail di conferma" si segna come fatta:
+// quella conferma è per chi compila la save the date.
+function saveMissingContact_(ss, guest, email, phone, lang, now) {
   var sheet = getOrCreateContactsSheet_(ss);
   var row = contactForCode_(ss, guest.code).row;
   if (row) {
-    sheet.getRange(row, 3).setValue(safeText_(email));
+    if (email) sheet.getRange(row, 3).setValue(safeText_(email));
+    if (phone) sheet.getRange(row, 5).setValue(safeText_(phone));
   } else {
     row = sheet.getLastRow() + 1;
-    sheet.getRange(row, 1, 1, 8).setValues([[now, safeText_(guest.names.join(', ')), safeText_(email), '', '', '', lang, guest.code]]);
+    sheet.getRange(row, 1, 1, 8).setValues([[now, safeText_(guest.names.join(', ')), safeText_(email), '', safeText_(phone), '', lang, guest.code]]);
   }
-  sheet.getRange(row, CONFIRM_COLUMN).setValue('✓ ' + email);
+  if (email) sheet.getRange(row, CONFIRM_COLUMN).setValue('✓ ' + email);
 }
 
 
@@ -708,6 +715,13 @@ function message_(data) {
   var email = String(data.email || '').trim().slice(0, 200);
   if (!text || text.length > MAX_MESSAGE_LENGTH) return { ok: false, error: 'invalid' };
   if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(email)) return { ok: false, error: 'invalid' };
+  var phone = String(data.phone || '').trim();
+  if (phone && !/^\+\d{7,15}$/.test(phone)) return { ok: false, error: 'invalid' };
+
+  var ss = SpreadsheetApp.getActive();
+  // senza nessun contatto non sapremmo come rispondere: ne serve almeno uno
+  var contact = contactForCode_(ss, guest.code);
+  if (!contact.emails.length && !contact.phones.length && !email && !phone) return { ok: false, error: 'contact' };
 
   var cache = CacheService.getScriptCache();
   var key = 'messages_' + normalizeCode_(guest.code);
@@ -715,12 +729,26 @@ function message_(data) {
   if (count >= MAX_MESSAGES_PER_INVITE) return { ok: false, error: 'limit' };
   cache.put(key, String(count + 1), 21600);
 
-  var ss = SpreadsheetApp.getActive();
+  // si accettano solo i contatti che mancano: quelli già nel foglio dal sito non si cambiano
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    contact = contactForCode_(ss, guest.code);
+    email = contact.emails.length ? '' : email;
+    phone = contact.phones.length ? '' : phone;
+    if (email || phone) {
+      var lang = LANGS.indexOf(data.lang) > -1 ? data.lang : (guest.lang || contact.lang || 'it');
+      saveMissingContact_(ss, guest, email, phone, lang, new Date());
+      if (email) contact.emails = [email];
+      if (phone) contact.phones = [phone];
+    }
+  } finally {
+    lock.releaseLock();
+  }
+
   var problem = '';
   try {
-    var emails = contactForCode_(ss, guest.code).emails;
-    if (email && emails.indexOf(email) === -1) emails = [email].concat(emails);
-    var message = guestMessage_(guest, text, emails);
+    var message = guestMessage_(guest, text, contact.emails, contact.phones);
     if (MailApp.getRemainingDailyQuota() < message.to.split(',').length) problem = 'limite giornaliero di Gmail';
     else MailApp.sendEmail(message);
   } catch (err) {
@@ -728,19 +756,19 @@ function message_(data) {
   }
   var log = ss.getSheetByName(SHEET_LOG) || getOrCreateSheet_(ss, SHEET_LOG, LOG_HEADERS);
   log.appendRow([new Date(), guest.code, problem ? 'Messaggio: mail non partita' : 'Messaggio',
-    safeText_(text + (email ? '\n(' + email + ')' : '') + (problem ? '\n– ' + problem : ''))]);
+    safeText_(text + (email || phone ? '\n(' + [email, phone].filter(String).join(', ') + ')' : '') + (problem ? '\n– ' + problem : ''))]);
   return problem ? { ok: false, error: 'mail' } : { ok: true };
 }
 
 // La mail per Alice e Max (il testo dell'ospite sempre "escaped"). «Rispondi» scrive direttamente all'ospite.
-function guestMessage_(guest, text, emails) {
+function guestMessage_(guest, text, emails, phones) {
   var to = [Session.getEffectiveUser().getEmail(), CONFIRM_CC].filter(function (e, i, all) {
     return e && all.map(function (x) { return x.toLowerCase(); }).indexOf(e.toLowerCase()) === i;
   });
   var names = guest.names.join(', ');
   var from = names + ' (' + guest.code + ')';
-  var answer = emails.length ? 'Per rispondere: ' + emails.join(', ')
-    : 'Non abbiamo una loro email: rispondete per telefono o WhatsApp.';
+  var answer = (emails.length ? 'Per rispondere: ' + emails.join(', ') : 'Non abbiamo una loro email: rispondete per telefono o WhatsApp.') +
+    (phones.length ? ' – Cellulare: ' + phones.join(', ') : '');
   var message = {
     to: to.join(','), name: CONFIRM_SENDER_NAME, subject: 'Messaggio dal sito: ' + names,
     body: [from, '', text, '', answer].join('\n'),

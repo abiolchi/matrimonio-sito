@@ -190,5 +190,6 @@ I nomi e i prezzi degli hotel non sono nei file del sito, che sono pubblici: sta
 
 - Chi entra con il codice può scrivervi dal fondo del sito: il messaggio arriva per mail a chi ha pubblicato lo script (Alice) e a Max.
 - **Rispondi** scrive direttamente all'ospite, se nella scheda **Contatti** c'è la sua email o se l'ha lasciata nel modulo.
+- Se in **Contatti** non c'è né l'email né il cellulare di quell'invito, il sito lo dice e ne chiede almeno uno prima di inviare. Lo script lo scrive in **Contatti**; i contatti che ci sono già non si cambiano da qui.
 - Ogni messaggio resta anche nello **Storico** ("Messaggio"). Se Gmail ha finito le mail del giorno, il sito avvisa l'ospite e nello Storico si legge "Messaggio: mail non partita".
 - Al massimo 10 messaggi per invito ogni 6 ore (`MAX_MESSAGES_PER_INVITE`).

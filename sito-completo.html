@@ -295,7 +295,7 @@
         <div id="recap" class="recap" hidden></div>
         <figure id="thanks-figure">
           <img src="assets/img/matrimonio-villa.jpg" width="900" height="900" loading="lazy" alt="" data-i18n-alt="altWedding">
-          <figcaption data-i18n="imgCaption">Questa immagine non rispecchia affatto la realtà</figcaption>
+          <figcaption data-i18n="imgCaption">Villa Marigola in una realtà alternativa</figcaption>
         </figure>
         <div class="actions thanks-actions">
           <button type="button" id="edit-btn" class="btn btn-ghost" data-i18n="editAnswers">Modifica le risposte</button>
@@ -526,10 +526,17 @@
             <label for="message-text" data-i18n="messageLabel">Il vostro messaggio</label>
             <textarea id="message-text" rows="6" maxlength="2000" aria-describedby="message-error"></textarea>
           </div>
-          <!-- solo se nei contatti dell'invito non c'è nessuna email -->
+          <!-- solo se dell'invito non abbiamo né email né cellulare: ne serve almeno uno -->
+          <p id="message-missing" class="note" data-i18n="contactMissing" hidden>Non abbiamo ancora nessun vostro contatto. Per rispondervi ci serve almeno un'email o un cellulare.</p>
+          <!-- se manca l'email (facoltativa quando c'è già un cellulare) -->
           <div id="message-email-box" class="field" hidden>
             <label for="message-email" data-i18n="messageEmailLabel">La vostra email, per rispondervi (facoltativa)</label>
             <input id="message-email" type="email" maxlength="200" autocomplete="email" inputmode="email" aria-describedby="message-error">
+          </div>
+          <div id="message-phone-box" class="field" hidden>
+            <label for="message-phone" data-i18n="messagePhoneLabel">Il vostro cellulare (WhatsApp)</label>
+            <input id="message-phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" aria-describedby="message-phone-help message-error">
+            <small id="message-phone-help" data-i18n="messagePhoneHelp">Con il prefisso, per esempio +39 333 123 4567</small>
           </div>
           <div id="message-error" class="error" role="alert" hidden></div>
           <button type="submit" id="message-send" class="btn btn-wide" data-i18n="messageSend">Invia il messaggio</button>

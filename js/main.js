@@ -683,7 +683,7 @@
           state.fresh = true;
           state.answered = true;
           state.mail = res.mail || "";
-          if (email) state.guest.needsEmail = false;
+          if (email) state.guest.needsEmail = state.guest.needsContact = false;
           go("thanks", $("thanks-title"));
           return;
         }
@@ -738,7 +738,7 @@
     $("next-2").hidden = !somebody;
     $("send-2").hidden = somebody;
     $("email-box").hidden = !state.guest.needsEmail;
-    $("message-email-box").hidden = !state.guest.needsEmail;
+    messageBoxes();
 
     renderThanks(n);
   }
@@ -789,22 +789,43 @@
      Contatti: un messaggio che arriva per mail ad Alice e Max
      ========================================================= */
 
+  // Si chiede solo quello che manca: niente email né cellulare → avviso, e ne serve almeno uno;
+  // manca solo l'email → casella facoltativa.
+  function messageBoxes() {
+    var none = !!state.guest.needsContact;
+    $("message-missing").hidden = !none;
+    $("message-phone-box").hidden = !none;
+    $("message-email-box").hidden = !state.guest.needsEmail;
+    $("message-email-box").querySelector("label").textContent = t(none ? "messageMailLabel" : "messageEmailLabel");
+  }
+
+  // "+39 333 123-4567", "0039…", "+44 (0)7700…" → "+39333…"
+  function cleanPhone(s) { return s.replace(/\(0\)/g, "").replace(/[\s().\/-]/g, "").replace(/^00/, "+"); }
+
   $("message-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var text = $("message-text").value.trim();
     var email = state.guest && state.guest.needsEmail ? $("message-email").value.trim() : "";
+    var none = !!(state.guest && state.guest.needsContact);
+    var phone = none ? cleanPhone($("message-phone").value) : "";
     if (!state.guest || $("message-send").disabled) return;
     $("message-error").hidden = true;
     $("message-done").hidden = true;
     if (!text) { showError($("message-error"), "errMessage"); $("message-text").focus(); return; }
     if (email && !EMAIL.test(email)) { showError($("message-error"), "errEmail"); $("message-email").focus(); return; }
+    if (phone && !/^\+\d{8,15}$/.test(phone)) { showError($("message-error"), "errPhone"); $("message-phone").focus(); return; }
+    if (none && !email && !phone) { showError($("message-error"), "errContact"); $("message-email").focus(); return; }
 
     setBusy($("message-send"), true, "sending");
     var hideWait = slowNote($("message-wait"));
-    api.message({ action: "message", code: state.guest.code, lang: current, website: $("message-website").value, email: email, message: text })
+    api.message({ action: "message", code: state.guest.code, lang: current, website: $("message-website").value, email: email, phone: phone, message: text })
       .then(function (res) {
         if (res && res.ok) {
           $("message-text").value = "";
+          // il contatto ora è nel foglio: non si chiede più
+          if (email || phone) state.guest.needsContact = false;
+          if (email) state.guest.needsEmail = false;
+          render();
           showError($("message-done"), isDemo ? "messageProva" : "messageSent");
           return;
         }
@@ -814,7 +835,9 @@
       .catch(function () { showError($("message-error"), "errNetwork"); })
       .then(function () { hideWait(); setBusy($("message-send"), false, "messageSend"); });
   });
-  $("message-text").addEventListener("input", function () { $("message-error").hidden = true; $("message-done").hidden = true; });
+  ["message-text", "message-email", "message-phone"].forEach(function (id) {
+    $(id).addEventListener("input", function () { $("message-error").hidden = true; $("message-done").hidden = true; });
+  });
 
   /* =========================================================
      Menu: la voce della sezione che si sta guardando
