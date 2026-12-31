@@ -466,6 +466,7 @@ def area_checks(browser):
     check(earth.is_visible() and earth.get_attribute("href").startswith("https://earth.google.com/web/@44.08") and earth.get_attribute("target") == "_blank"
           and earth.bounding_box()["height"] >= 44 and page.locator("iframe").count() == 0
           and "Grandi Giardini Italiani" in page.inner_text('[data-i18n="aboutVillaBody"]'), "«Il matrimonio»: descrizione della villa e link a Google Earth")
+    check(page.inner_text('[data-i18n="aboutVillaPoets"] strong') == "Golfe des Poètes" and "**" not in page.inner_text("body"), "testi fra **asterischi** in grassetto, senza asterischi in vista")
     context.close()
 
     # in cima, il grazie per i cuori con il totale vero (41 nella rete finta), che cambia lingua con il resto

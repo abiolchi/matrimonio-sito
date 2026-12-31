@@ -47,7 +47,16 @@
     current = lang;
     document.documentElement.lang = lang;
 
-    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      // le parti fra **asterischi** in grassetto; sempre come testo, mai HTML
+      el.textContent = "";
+      t(el.dataset.i18n).split("**").forEach(function (part, i) {
+        if (!part) return;
+        var node = document.createTextNode(part);
+        if (i % 2) { var strong = document.createElement("strong"); strong.appendChild(node); node = strong; }
+        el.appendChild(node);
+      });
+    });
     document.querySelectorAll("[data-i18n-alt]").forEach(function (el) { el.alt = t(el.dataset.i18nAlt); });
     document.querySelectorAll("[data-i18n-href]").forEach(function (el) { el.href = t(el.dataset.i18nHref); });
     document.querySelectorAll(".langs button").forEach(function (b) {
