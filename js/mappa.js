@@ -129,7 +129,7 @@
       tip.el.remove();
       tip = null;
     }
-    function showTip(h, dot, touch) {
+    function showTip(h, dot, touch, moved) {
       hideTip();
       var el = document.createElement("div");
       el.className = "map-tip";
@@ -142,6 +142,13 @@
       tip = { el: el, dot: dot, touch: touch };
       // sopra il punto; se non c'è posto, sotto. Sempre dentro la mappa
       var x = parseFloat(dot.style.left), y = parseFloat(dot.style.top), w = el.offsetWidth, t = el.offsetHeight;
+      // con il dito il riquadro resta aperto: se coprirebbe il punto toccato, prima si sposta la mappa quanto basta
+      var up = t + 26 - y, down = y - (box.clientHeight - 26 - t); // quanto manca sopra e sotto
+      if (touch && !moved && up > 0 && down > 0) {
+        view.y += (up <= down ? -up : down) / view.s;
+        limit(); draw();
+        return showTip(h, dot, touch, true);
+      }
       el.style.left = clamp(x - w / 2, 6, Math.max(6, box.clientWidth - w - 6)) + "px";
       el.style.top = clamp(y - 20 - t >= 6 ? y - 20 - t : y + 20, 6, Math.max(6, box.clientHeight - t - 6)) + "px";
       if (touch) el.querySelector("button").focus({ preventScroll: true }); // chi usa un lettore di schermo arriva subito al pulsante

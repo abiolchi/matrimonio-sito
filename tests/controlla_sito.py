@@ -593,26 +593,43 @@ def stay_checks(browser):
         check(not bad and not errors, f"[{lang}] telefono, solo Lerici: scritte intere e «Villa Marigola» libera" + (f": {bad}" if bad else ""))
         context.close()
 
-    # con il dito: il tocco mostra il riquadro, il suo pulsante porta all'hotel nell'elenco
-    for lang, label in [("it", "Cliccate qui per maggiori dettagli"), ("fr", "Cliquez ici pour plus de détails"), ("en", "Tap here for more details")]:
-        context, page, errors = open_page(browser, "dove-dormire.html", lang, SIZES["telefono"], touch=True)
+    # con il dito: il tocco mostra il riquadro, il suo pulsante porta all'hotel nell'elenco.
+    # anche su un telefono piccolo e con un carattere più largo (se quelli del sito non si caricano)
+    wide = "* { font-family: 'Courier New', monospace !important }"
+    for lang, label, size, css in [("it", "Cliccate qui per maggiori dettagli", SIZES["telefono"], ""), ("fr", "Cliquez ici pour plus de détails", SIZES["telefono"], wide),
+                                   ("en", "Tap here for more details", (360, 740), ""), ("it", "Cliccate qui per maggiori dettagli", (360, 740), wide)]:
+        what = f"[{lang}, {size[0]}px{', carattere largo' if css else ''}]"
+        context, page, errors = open_page(browser, "dove-dormire.html", lang, size, touch=True)
         page.wait_for_selector(".hotel")
+        if css:
+            page.add_style_tag(content=css)
         tip = page.locator("#map .map-tip")
-        inside = []
-        for name in ("Hotel <b>Uno</b>", "Hotel Tre", "Hotel Due"):
-            page.locator("#map .hotel-dot").nth([h["name"] for h in TEST_HOTELS].index(name)).tap()
-            page.wait_for_timeout(100)
-            inside.append(tip.count() == 1 and name in tip.inner_text() and page.evaluate("() => { const m = document.querySelector('#map').getBoundingClientRect(), t = document.querySelector('.map-tip').getBoundingClientRect(); return t.left >= m.left && t.right <= m.right && t.top >= m.top && t.bottom <= m.bottom; }"))
-        check(all(inside) and page.locator(".hotel[open]").count() == 0, f"[{lang}] telefono: toccando un punto si apre il riquadro, dentro la mappa, e non ancora l'hotel")
+        bad = []
+        for i, h in enumerate(TEST_HOTELS):
+            page.locator("#view-all").tap()  # chiude il riquadro e rimette la mappa com'era
+            page.locator("#map .hotel-dot").nth(i).tap()
+            fine = tip.count() == 1 and h["name"] in tip.inner_text() and page.evaluate("""i => {
+                const r = e => e.getBoundingClientRect(), m = r(document.querySelector('#map')), t = r(document.querySelector('.map-tip')), d = r(document.querySelectorAll('#map .hotel-dot')[i]);
+                const x = d.left + d.width / 2, y = d.top + d.height / 2;
+                return t.left >= m.left && t.right <= m.right && t.top >= m.top && t.bottom <= m.bottom && y > m.top && y < m.bottom && (y < t.top || y > t.bottom || x < t.left || x > t.right);
+            }""", i)
+            if not fine:
+                bad.append(h["name"])
+        check(not bad and page.locator(".hotel[open]").count() == 0, f"{what} toccando un punto si apre il riquadro, dentro la mappa e senza coprire il punto" + (f" (no: {bad})" if bad else ""))
         big = tip.locator("button").bounding_box()["height"] >= 43.5 and tip.locator("button").inner_text() == label
-        page.locator("#map").tap(position={"x": 12, "y": 12})
+        free = page.evaluate("""() => { const m = document.querySelector('#map').getBoundingClientRect(), out = [];
+            for (let x = 4; x < m.width - 4; x += 12) for (let y = 4; y < m.height - 4; y += 12)
+                if (!document.elementFromPoint(m.left + x, m.top + y)?.closest('.map-tip, button, .site-bar, .prova-bar')) out.push([x, y]);
+            return out[0]; }""")
+        page.locator("#map").tap(position={"x": free[0], "y": free[1]})
         closed = tip.count() == 0
+        page.locator("#view-all").tap()
         page.locator('#map button[aria-label="Hotel Due"]').tap()
         tip.locator("button").tap()
         page.wait_for_timeout(900)
         y = page.locator("#hotel-due").bounding_box()["y"]
-        check(big and closed and tip.count() == 0 and page.locator("#hotel-due[open]").count() == 1 and 90 <= y < SIZES["telefono"][1] and not errors,
-              f"[{lang}] telefono: «{label}» porta all'hotel; toccando altrove il riquadro si chiude" + (f": {errors[0]}" if errors else ""))
+        check(big and closed and tip.count() == 0 and page.locator("#hotel-due[open]").count() == 1 and 90 <= y < size[1] and not errors,
+              f"{what} «{label}» porta all'hotel; toccando altrove il riquadro si chiude" + (f": {errors[0]}" if errors else ""))
         context.close()
 
     # la mappa: zoom, trascinamento, inquadrature
