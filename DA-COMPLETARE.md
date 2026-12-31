@@ -51,7 +51,6 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 
 ## 5. Dove dormire
 - [ ] Consiglio generale (prenotare presto: settembre è ancora alta stagione; zone: Lerici, San Terenzio, Tellaro, Fiascherino, La Spezia, Sarzana)
-- [x] Auto elettriche: alloggio con ricarica (Europa Grand Hotel, Doria Park Hotel)
 - [ ] Chiedere ai due hotel se la ricarica va bene per tutte le marche (al Doria la presa è Tesla)
 - [x] Pagina «Dove dormire» con mappa ed elenco, visibile solo dopo il codice
 - [ ] Foglio vero: pubblicare la nuova versione dello script, «Prepara il foglio», incollare gli hotel nella scheda «Hotel sito»
