@@ -89,7 +89,7 @@ Nella scheda **Invitati**, una riga per invito:
 ## Cosa chiede l'RSVP
 
 1. **Domenica, Villa Marigola:** sì/no per persona; per chi viene, esigenze alimentari (nessuna, vegetariano, vegano) e allergie.
-2. **Sabato:** matrimonio civile e apericena di benvenuto. Il cibo si chiede qui solo a chi non viene domenica.
+2. **Sabato:** cerimonia civile e apericena. Il cibo si chiede qui solo a chi non viene domenica.
 3. **Altro:** interesse per il giro in barca e, se nei Contatti non c'è un'email per quell'invito, la possibilità di lasciarla. Se non viene nessuno, questa parte non compare.
 
 - **+1:** l'invitato lo aggiunge, con il nome, nel primo evento a cui viene. Negli eventi successivi il +1 ha la sua riga sì/no, come tutti.

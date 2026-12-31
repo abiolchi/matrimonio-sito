@@ -695,8 +695,8 @@ var RSVP_TEXTS = {
   it: {
     subject: 'Alice & Max · Le vostre risposte', hello: 'Ciao {names},',
     intro: 'grazie per averci risposto! Ecco le risposte che abbiamo registrato:',
-    sunday: 'Domenica 19 settembre – Villa Marigola', monday: 'Sabato 18 settembre – matrimonio civile',
-    aperitif: 'Sabato 18 settembre – apericena di benvenuto', boat: 'Sabato 18 settembre – giro in barca',
+    sunday: 'Domenica 19 settembre – Villa Marigola', monday: 'Sabato 18 settembre – cerimonia civile',
+    aperitif: 'Sabato 18 settembre – apericena', boat: 'Sabato 18 settembre – giro in barca',
     yes: 'Sì', no: 'No', boatYes: 'Mi interessa', boatNo: 'No, grazie',
     diet: 'Esigenze alimentari', none: 'Nessuna', vegetarian: 'Vegetariano', vegan: 'Vegano', allergies: 'Allergie', plusOne: '+1',
     change: 'Potete rivedere o cambiare le risposte fino al 30 aprile 2027 da qui:',
@@ -705,8 +705,8 @@ var RSVP_TEXTS = {
   fr: {
     subject: 'Alice & Max · Vos réponses', hello: 'Bonjour {names},',
     intro: 'merci de nous avoir répondu ! Voici les réponses que nous avons enregistrées :',
-    sunday: 'Dimanche 19 septembre – Villa Marigola', monday: 'Samedi 18 septembre – mariage civil',
-    aperitif: 'Samedi 18 septembre – apéritif dînatoire de bienvenue', boat: 'Samedi 18 septembre – balade en bateau',
+    sunday: 'Dimanche 19 septembre – Villa Marigola', monday: 'Samedi 18 septembre – cérémonie civile',
+    aperitif: 'Samedi 18 septembre – apéritif dînatoire', boat: 'Samedi 18 septembre – balade en bateau',
     yes: 'Oui', no: 'Non', boatYes: 'Ça m\'intéresse', boatNo: 'Non merci',
     diet: 'Régime alimentaire', none: 'Aucun', vegetarian: 'Végétarien', vegan: 'Végan', allergies: 'Allergies', plusOne: '+1',
     change: 'Vous pouvez revoir ou modifier vos réponses jusqu\'au 30 avril 2027 ici :',
@@ -715,8 +715,8 @@ var RSVP_TEXTS = {
   en: {
     subject: 'Alice & Max · Your answers', hello: 'Hi {names},',
     intro: 'thank you for your reply! Here are the answers we have registered:',
-    sunday: 'Sunday 19 September – Villa Marigola', monday: 'Saturday 18 September – civil wedding',
-    aperitif: 'Saturday 18 September – welcome apericena', boat: 'Saturday 18 September – boat trip',
+    sunday: 'Sunday 19 September – Villa Marigola', monday: 'Saturday 18 September – civil ceremony',
+    aperitif: 'Saturday 18 September – apericena', boat: 'Saturday 18 September – boat trip',
     yes: 'Yes', no: 'No', boatYes: 'Interested', boatNo: 'No, thanks',
     diet: 'Dietary requirements', none: 'None', vegetarian: 'Vegetarian', vegan: 'Vegan', allergies: 'Allergies', plusOne: '+1',
     change: 'You can review or change your answers until 30 April 2027 here:',

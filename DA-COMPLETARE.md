@@ -15,7 +15,7 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 - [ ] Una riga sul programma della giornata (cerimonia, aperitivo, cena, festa)?
 
 ## 2. Il giorno prima (sabato 18)
-**Matrimonio civile**
+**Cerimonia civile**
 - [ ] Orario definitivo (oggi «da definire, tarda mattinata»)
 - [ ] Confermare i luoghi di sabato: municipio di Lerici (chiedere al Comune: giorno, orario, sala) e La Marinella (aperta a metà settembre? spazio riservato?). Poi togliere «da confermare» da «Il giorno prima» e dalla mappa, e aggiungere i link Google Maps
 - [ ] Dove si fa il rinfresco
@@ -28,7 +28,7 @@ Quello che è riservato deve arrivare dallo script Google, solo a chi ha il codi
 - [ ] Cosa portare (costume, crema solare, giacca leggera…)
 - [ ] Cosa succede se c'è brutto tempo
 
-**Apericena al tramonto**
+**Apericena**
 - [ ] Luogo (Lerici o San Terenzio) + link Maps
 - [ ] Orario (tramonto a metà settembre ≈ 19:15)
 - [x] Offerto da voi (scritto nell'RSVP)
