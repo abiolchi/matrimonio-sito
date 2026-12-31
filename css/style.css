@@ -168,17 +168,18 @@ main section[id] { scroll-margin-top: 112px; }
 .toggle summary::-webkit-details-marker { display: none; }
 .toggle summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 6px; border: solid var(--navy); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); transition: transform .2s; }
 .toggle[open] summary::after { transform: translateY(3px) rotate(225deg); }
-.toggle h3 { margin: 0; font-style: italic; font-size: 28px; }
+.toggle summary h3 { margin: 0; font-style: italic; font-size: 28px; }
 .toggle-body { padding: 0 4px 24px; }
 .toggle-body p { margin: 0 0 12px; }
 .toggle-body h4 { margin: 28px 0 8px; font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; }
 /* cosa fare in zona: quattro luoghi a due a due, le Cinque Terre in largo */
-.places { width: 100%; margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.places { width: 100%; margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .places .card-wide { grid-column: 1 / -1; }
 .places p { margin: 0; }
 .places .place-how { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); font-weight: 500; }
 .places .go-btn { margin-top: 8px; }
 .photo-credits { max-width: 760px; margin: 32px 0 0; font-size: 13px; line-height: 1.6; text-align: center; color: var(--navy-soft); }
+.toggle-body .photo-credits { margin: 20px 0 0; }
 .photo-credits a { color: inherit; }
 /* le nostre foto: un'anteprima di tre, che porta a foto.html */
 .our-title { margin: 56px 0 24px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 30px; line-height: 1.25; text-align: center; }
